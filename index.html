@@ -1612,6 +1612,27 @@ html body #app .wg.wk3 .wd .wn{font-size:calc(12px*var(--fs))!important}
 @media(max-width:640px){.toast{left:16px;right:16px;transform:none;width:auto;max-width:none;box-sizing:border-box;text-align:center;padding:9px 14px;border-radius:14px;font-size:calc(13px*var(--fs,1));line-height:1.3;overflow-wrap:anywhere}}
 html body #app .th>.sch{margin-left:auto!important}html body #app .th>.sch+.plus{margin-left:8px!important}
 </style>
+<style id="menu-min">
+.ml h6{margin:14px 14px 6px;font-size:calc(13px*var(--fs,1));font-weight:500;color:var(--mut)}
+.ml h6:first-child{margin-top:0}
+.ml .mc{background:var(--card);border-radius:14px;overflow:hidden}
+.ml .mr{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 16px;border:0;background:none;color:var(--tx);font:inherit;font-size:calc(16px*var(--fs,1));text-align:left;cursor:pointer}
+.ml .mr+.mr::before{content:"";position:absolute;top:0;left:50px;right:0;height:.5px;background:var(--bd)}
+.ml .mr:active{background:var(--fill)}
+.ml .mr:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+.ml .mr svg{flex:none;width:20px;height:20px;color:var(--mut)}
+.ml .mr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ml .mr small{font-size:calc(14px*var(--fs,1));color:var(--mut);white-space:nowrap}
+.ml .mr em{min-width:22px;padding:2px 7px;border-radius:99px;background:var(--ac);color:#fff;font-size:12px;font-style:normal;font-weight:600;text-align:center}
+.ml .mr.on,.ml .mr.on svg{color:var(--ac)}
+.ml .mr.on{font-weight:600}
+.ov.mv:focus{outline:none}
+@media (max-width:899px){
+body:has(>.ov.mv) nav.tabs{z-index:21!important}
+html body .ov.mv{padding:calc(8px + env(safe-area-inset-top,0px)) 14px calc(var(--dkh) + var(--dkb) + 8px)}
+html body .ov.mv .drw{max-height:100%;border-radius:22px;padding-bottom:16px}
+}
+</style>
 <nav class="tabs"><button data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h14V9.5"/></svg><span>Главная</span></button><button data-t="tires"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg><span>Шины</span></button><button data-t="cash"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/></svg><span>Касса</span></button><button data-t="sum"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Итоги</span></button><button data-t="more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg><span>Ещё</span></button></nav>
 <script>const BUD=[],BCAP=0,HIST=[];</script>
 <script>
@@ -2111,11 +2132,15 @@ function selEnd(x,n){if(!x)return;try{x.focus();x.setSelectionRange(n,n)}catch(e
 function toast(t,ms){document.querySelectorAll(".toast").forEach(z=>z.remove());const e=$(`<div class="toast">${esc(t)}</div>`);document.body.append(e);setTimeout(()=>e.remove(),ms||1800)}
 const GRP=["buy","rcv","sups","debt","ret"];
 function grpSeg(){const w=$(`<div class="seg s5" style="margin:4px 0 14px"></div>`);[["buy","Закупы"],["rcv","Приходы"],["sups","Поставщики"],["debt","Долги"],["ret","Брак"]].forEach(([k,l])=>{const b=$(`<button type="button" class="${tab===k?"on":""}">${l}</button>`);b.onclick=()=>{if(tab===k)return;tab=k;render();scrollTo(0,0)};w.append(b)});return w}
-function menu(){const o=$(`<div class="ov mv"><aside class="drw"><div class="dh"><div><b>Меню</b></div></div><div class="mgrid"></div></aside></div>`);
- const close=()=>{o.classList.add("out");setTimeout(()=>o.remove(),250)},g=o.querySelector(".mgrid"),mon=(S.exp||[]).filter(x=>x.d>=today().slice(0,8)+"01"&&x.d<=today()).reduce((q,x)=>q+x.a,0),nb=analyze().filter(x=>x.rec==="buy").length;
- [["exp","building","Расходы",`<span>За месяц</span> <b>${m(mon)}</b>`],["tinfo","chart","Информация о шинах",`<span>Закупать</span>: <b>${nb}</b>`],["count","check","Пересчет колес","<span>Сверка склада</span>"],["buy","brief","Закуп · Приход · Поставщики","<span>Покупка шин</span>"],["settings","gear","Настройки","<span>Смены, мастера, цены</span>"]].forEach(([t,i,l,sub])=>{const b=$(`<button class="mt${t==="settings"?" wide":""}" type="button" style="--c:${MC[i]}"><i>${IC[i]}</i><span class="tx"><b>${l}</b><small>${sub}</small></span></button>`);
-  b.onclick=()=>{close();invCur=null;backTo="more";tab=t;render();scrollTo(0,0)};g.append(b)});
- o.onclick=e=>{if(e.target===o)close()};document.body.append(o)}
+function menu(){const o=$(`<div class="ov mv"><aside class="drw"><div class="dh"><div><b>Меню</b></div></div><nav class="ml"></nav></aside></div>`);
+ const close=()=>{o.classList.add("out");setTimeout(()=>o.remove(),250)},g=o.querySelector(".ml"),mon=(S.exp||[]).filter(x=>x.d>=today().slice(0,8)+"01"&&x.d<=today()).reduce((q,x)=>q+x.a,0),nb=analyze().filter(x=>x.rec==="buy").length;
+ const cur=({rcvE:"rcv"})[tab]||tab;
+ [["Склад и закуп",[["tinfo","trend","Информация о шинах",nb?`<em>${nb}</em>`:""],["count","check","Пересчет колес"],["buy","brief","Закуп"],["rcv","archive","Приходы"],["sups","truck","Поставщики"],["debt","cash","Долги"],["ret","undo","Возврат брака"]]],
+  ["Управление",[["exp","wallet","Расходы",`<small>${m(mon)}</small>`],["arc","archive","Архив касс"],["settings","gear","Настройки"]]]].forEach(([h,L])=>{
+  g.append($(`<h6>${h}</h6>`));const c=$(`<div class="mc"></div>`);g.append(c);
+  L.forEach(([t,i,l,v])=>{const b=$(`<button class="mr${cur===t?" on":""}" type="button">${IC[i]}<span>${l}</span>${v||""}</button>`);
+   b.onclick=()=>{close();if(tab==="rcvE"&&rcv0){try{leaveRcv()}catch(e){}}if(t==="buy"&&tab==="buy"&&pur.pick)pur.pick=false;invCur=null;backTo="more";tab=t;render();scrollTo(0,0)};c.append(b)})});
+ o.onclick=e=>{if(e.target===o)close()};o.tabIndex=-1;o.onkeydown=e=>{if(e.key==="Escape")close()};document.body.append(o);o.focus({preventScroll:true})}
 const num=v=>parseFloat(String(v).replace(",","."));
 /* название услуги/товара на языке сайта; в продажах хранится русское, переводы остаются и после удаления */
 const nm=n=>{if(LANG==="ru"||!n)return n;const x=(S.catalog||[]).find(z=>z.n===n);return(x&&x[LANG])||((S.nameTr||{})[n]||{})[LANG]||n};
@@ -3716,7 +3741,7 @@ function rSum(a){
 (function(){const f=document.createElement("button");f.className="fab";f.id="fab";f.setAttribute("aria-label","Добавить");f.hidden=true;f.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';document.body.append(f);
  const g=()=>document.getElementById("addbtn")||document.getElementById("addbtn2");f.onclick=()=>{const b=g();b&&b.click()};
  const r0=render;render=function(){r0.apply(this,arguments);f.hidden=!g();saveDraft()}})();
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.t==="more"){menu();return}tab=b.dataset.t;render();scrollTo(0,0)});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{const om=document.querySelector(".ov.mv:not(.out)");if(om){om.classList.add("out");setTimeout(()=>om.remove(),250)}if(b.dataset.t==="more"){if(!om)menu();return}tab=b.dataset.t;render();scrollTo(0,0)});
 trMO.observe(document.body,TROPT);document.documentElement.lang=LANG;render();trTree(document.body);
 if(PIN)act("get");
 setInterval(()=>{if(PIN&&ready&&!busy&&!document.hidden)call("get").then(r=>{if(r.ok){const j=JSON.stringify(r.state);if(j===(window.__lj||JSON.stringify(S)))return;window.__lj=j;S=r.state;schedule()}})},20000);
