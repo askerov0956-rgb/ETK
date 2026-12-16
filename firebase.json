@@ -5,18 +5,9 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "*.zip"
-    ],
-    "headers": [
-      {
-        "source": "**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      }
+      "deploy.sh",
+      "**/*.xlsx",
+      "**/*.md"
     ]
   }
 }
