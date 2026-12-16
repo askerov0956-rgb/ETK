@@ -1795,7 +1795,7 @@ document.addEventListener("securitypolicyviolation",e=>{window.__csp=(e.violated
 async function sfetch(u,o){o=o||{};try{return await fetch(u,o)}catch(e1){return await new Promise((res,rej)=>{try{const x=new XMLHttpRequest();x.open(o.method||"GET",u);x.timeout=8000;if(o.headers)for(const k in o.headers)x.setRequestHeader(k,o.headers[k]);
  x.onload=()=>res({ok:x.status>=200&&x.status<300,status:x.status,text:async()=>x.responseText,json:async()=>JSON.parse(x.responseText)});x.onerror=()=>rej(e1);x.ontimeout=()=>rej(e1);x.send(o.body||null)}catch(e2){rej(e1)}})}}
 const QUOTA=1024*1024*1024,ST={s:SYNC_URL?"check":"off",t:"",bytes:null};
-const chips=new Set(),cards=new Set(),LBL={ok:"Онлайн",check:"Проверка",off:"Без базы",net:"Нет связи",denied:"Ошибка",bad:"Ошибка"};
+const chips=new Set(),cards=new Set(),LBL={ok:"Подключено",check:"Проверка",off:"Без базы",net:"Отключено",denied:"Ошибка",bad:"Ошибка"};
 const fmtB=b=>{const f=(x,d)=>x.toFixed(d).replace(".",",").replace(/,0+$/,"");if(b<1024)return b+" Б";if(b<1048576)return f(b/1024,1)+" КБ";if(b<1073741824*0.9999)return f(b/1048576,1)+" МБ";return f(b/1073741824,2)+" ГБ"};
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const localB=()=>{try{return new Blob([JSON.stringify(D)]).size}catch(e){return 0}};
@@ -1975,7 +1975,7 @@ let LANG=UI0.lang||"ru";
 const CYR=/[А-Яа-яЁё]/,CYC="А-Яа-яЁё";
 const LOCS={ru:"ru-RU",az:"az-AZ",en:"en-GB"},LOC=()=>LOCS[LANG]||"ru-RU";
 let TR={l:"",re:null,map:null};
-const I18N5=[["Сервер","Server","Server"],["Открыть следующую смену?","Növbəti növbə açılsın?","Open the next shift?"],["Да, открыть","Bəli, aç","Yes, open"],["Обнулить список?","Siyahı sıfırlansın?","Reset the list?"],["Обнулить список","Siyahını sıfırla","Reset list"],["Обнулить","Sıfırla","Reset"],["Список обнулён","Siyahı sıfırlandı","List reset"],
+const I18N5=[["Сервер","Server","Server"],["Подключено","Qoşulub","Connected"],["Отключено","Qoşulmayıb","Disconnected"],["Открыть следующую смену?","Növbəti növbə açılsın?","Open the next shift?"],["Да, открыть","Bəli, aç","Yes, open"],["Обнулить список?","Siyahı sıfırlansın?","Reset the list?"],["Обнулить список","Siyahını sıfırla","Reset list"],["Обнулить","Sıfırla","Reset"],["Список обнулён","Siyahı sıfırlandı","List reset"],
 ["Список «Закупать» очистится. Дальше размеры будут появляться по новым продажам, а счётчик «продано» пойдёт с сегодняшнего дня.","«Almaq lazımdır» siyahısı təmizlənəcək. Sonra ölçülər yeni satışlara görə görünəcək, «satılıb» sayğacı isə bu gündən başlayacaq.","The “Buy” list will be cleared. Sizes will then appear based on new sales, and the “sold” counter will start from today."],
 ["В какие дни недели продаж больше · за выбранный период","Həftənin hansı günlərində satış çoxdur · seçilmiş dövr üzrə","Which weekdays sell more · for the selected period"],
 ["Шины по радиусам","Radiuslar üzrə təkərlər","Tires by rim size"],["Нажмите на радиус — увидите размеры","Radiusa toxunun — ölçüləri görəcəksiniz","Tap a rim size to see the sizes"]];
