@@ -1731,9 +1731,9 @@ function api(req){
  else if(a==="delCDebt"){D.cdebts=(D.cdebts||[]).filter(z=>z.id!==req.id)}
  else if(a==="delCashMany"){const ids=new Set((req.ids||[]).filter(i=>{const c=D.cash.find(x=>x.id===i),g=c&&D.regs.find(x=>x.d===c.d&&x.sh===(c.sh||"d"));return !!g&&g.st==="o"})),L0=D.cash.filter(c=>ids.has(c.id));D.cash=D.cash.filter(c=>!ids.has(c.id));L0.forEach(c0=>{if(c0.tid&&!D.cash.some(c=>c.tid===c0.tid)){const t=row(c0.tid);if(t){t.s=0;t.sd="";t.ssh=""}}})}
  else if(a==="closeShift"){const r=ensureReg(req.d,req.sh,"c"),t=addDays(0),n1=shift(req.d,1);
-  r.st="c";r.ca=Date.now();if(req.cm==null)delete r.cm;else r.cm=Number(req.cm);D.regs.forEach(x=>{if(x.st==="o"){x.st="c";x.ca=Date.now()}});D.regs.forEach(x=>{delete x.rq});
+  r.st="c";r.ca=Date.now();if(req.cm==null)delete r.cm;else r.cm=Number(req.cm);delete r.rq;
   const bk=r.bk;delete r.bk;}
- else if(a==="openShift"){const pv=D.regs.find(x=>x.st==="o");D.regs.forEach(x=>{if(x.st==="o"){x.st="c";x.ca=Date.now()}});const r=ensureReg(req.d,req.sh,"c");if(noSales(r))r.w=wDef(req.sh);D.regs.forEach(x=>{delete x.rq});r.st="o";r.oa=Date.now();delete r.ca;delete r.cm;if(pv&&pv!==r)r.bk={d:pv.d,sh:pv.sh};else if(!pv)delete r.bk}
+ else if(a==="openShift"){const pv=D.regs.find(x=>x.st==="o"&&!x.rq);D.regs.forEach(x=>{if(x.st==="o"&&!x.rq){x.st="c";x.ca=Date.now()}});const r=ensureReg(req.d,req.sh,"c");if(noSales(r))r.w=wDef(req.sh);delete r.rq;r.st="o";r.oa=Date.now();delete r.ca;delete r.cm;if(pv&&pv!==r)r.bk={d:pv.d,sh:pv.sh};else if(!pv)delete r.bk}
  else if(a==="addCash"){const sh=shv(req.sh);ensureReg(req.d,sh,"c");D.cash.push({id:id(),d:req.d,sh:sh,s:req.s,a:Number(req.a),q:Number(req.q)||1,t:Date.now(),tid:req.tid||"",tl:req.tl||""});
   if(req.tid){const t=row(req.tid);if(t&&!t.s){t.s=1;t.sd=req.d}}}
  else if(a==="addSup"){const n=String(req.n||"").trim();if(n&&!D.sups.some(x=>x.n===n))D.sups.push({id:id(),n:n,ph:String(req.ph||"").trim(),ad:String(req.ad||"").trim()})}
@@ -3929,4 +3929,7 @@ window.liveRefresh=(n)=>{n=n||0;if(!PIN||!ready||document.hidden)return;if(busy)
 })();
 </script>
 <style>.login .ph{padding:12px}.login .ph>span{display:block;margin-bottom:8px}.login .ph>div{display:flex;gap:4px}.login .ph select{flex:none;width:72px;padding:0 4px;height:44px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:inherit;font-size:16px}.login .ph input.pc{flex:1;min-width:0;width:0;height:44px;padding:0;text-align:center;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:inherit;font-size:18px}</style>
+<script>/* авто-обновление */
+(function(){if(!/^http/.test(location.protocol))return;let tag;const chk=async()=>{try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"}),t=r.headers.get("etag");if(!tag){tag=t;return}if(t&&t!==tag&&!document.querySelector(".ov"))location.reload()}catch(e){}};chk();document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});setInterval(chk,300000)})();
+</script>
 </body></html>
