@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="light"><head><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Учёт шин"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no"><title>Учёт шин</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><meta name="description" content="Учёт шин, касса, закупы и итоги">
+<script>/* не владелец (кассир) — только страница кассира */try{var _u=localStorage.getItem("elit-uid");if(_u&&_u!=="ZoXXvQMsK4e61xELi1feUl5FaOh1")location.replace("kassir.html")}catch(e){}</script>
 <style>
 :root{--bg:#F2F2F7;--card:#fff;--tx:#000;--mut:#8A8A8E;--bd:rgba(60,60,67,.2);--fill:rgba(118,118,128,.12);--ac:#007AFF;--ok:#34C759;--bad:#FF3B30;--warn:#FF9500;color-scheme:light}
 :root[data-theme=dark]{--bg:#000;--card:#1C1C1E;--tx:#fff;--mut:#98989F;--bd:rgba(84,84,88,.65);--fill:rgba(118,118,128,.24);--ok:#30D158;--bad:#FF453A;--warn:#FF9F0A;color-scheme:dark}
@@ -1791,7 +1792,7 @@ function api(req){
  else if(a==="reset"){D=seed();migrate()}
  gcPh();if(!sv())return{ok:false,err:"память телефона заполнена — удалите лишние фото"};return{ok:true,state:JSON.parse(JSON.stringify(D))}}
 window.demoReset=()=>{const b=document.createElement("div");b.className="pi";b.textContent="Сбросить демо к исходным данным? Все изменения будут потеряны.";
- dlg("Сбросить демо",b,()=>{D=seed();migrate();sv();setDirty(true);try{localStorage.removeItem("draft-shiny-v1")}catch(e){}
+ dlg("Сбросить демо",b,()=>{D=seed();migrate();sv();OUT=[JSON.stringify({pin:"1234",act:"reset"})];saveOut();setDirty(true);try{localStorage.removeItem("draft-shiny-v1")}catch(e){}
   try{cart=[];pur={sup:"",items:[]};rcv0=null;LF={};lastB="";openR={};openS={};open={};edit={};qs="";TF={w:"",p:"",r:"",b:"",sup:"",n:"",st:"all",bmin:"",bmax:"",smin:"",smax:"",kit:""};tcond="all";cmode="sale";cinit=false;ht="buy";backTo="more";tab="home"}catch(e){}
   call("get").then(r=>{if(r.ok){S=r.state;ready=true}render();scrollTo(0,0);toast("Данные сброшены")})},"Сбросить")};
 /* ===== ОБЩАЯ БАЗА ДАННЫХ — одна и та же в обоих файлах =====
@@ -1799,17 +1800,43 @@ window.demoReset=()=>{const b=document.createElement("div");b.className="pi";b.t
 const DEFAULT_SYNC_URL="https://elit-teker-servisi-a7d5b-default-rtdb.europe-west1.firebasedatabase.app";
 const normUrl=u=>{u=String(u||"").trim().replace(/\/+$/,"");if(!u)return"";if(!/\.json$/i.test(u))u+="/elit-tekar.json";return u};
 let SYNC_URL=normUrl(DEFAULT_SYNC_URL);try{const sv=localStorage.getItem("elit-sync-url");if(sv==="-")SYNC_URL="";else if(sv)SYNC_URL=normUrl(sv)}catch(e){}if(/[?&]nosync\b/.test(location.search))SYNC_URL="";
-let rv=0,dirty=false,applying=false,pulled=false;try{dirty=localStorage.getItem(K+"-dirty")==="1"}catch(e){}
+let rv=0,dirty=false,applying=false,pulled=false,pushErr="",OUT=[],confirmAt=0;try{dirty=localStorage.getItem(K+"-dirty")==="1"}catch(e){}
+/* очередь правок, которые ещё не подтверждены базой: при любой синхронизации они проигрываются поверх свежих данных сервера */
+try{OUT=JSON.parse(localStorage.getItem(K+"-out")||"[]");if(!Array.isArray(OUT))OUT=[]}catch(e){OUT=[]}
+const saveOut=()=>{try{OUT.length?localStorage.setItem(K+"-out",JSON.stringify(OUT)):localStorage.removeItem(K+"-out")}catch(e){}};
+/* у каждой правки свой номер: проигрывание очереди поверх свежих данных не создаёт дублей */
+const DEV=Math.random().toString(36).slice(2,8),mkOid=()=>"o"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function applyOp(q){if(q.oid&&D.ops&&D.ops[q.oid])return{ok:true,state:JSON.parse(JSON.stringify(D))};const r=api(q);
+ if(q.oid&&r&&r.ok){D.ops=D.ops||{};D.ops[q.oid]=1;const ks=Object.keys(D.ops);if(ks.length>300)ks.slice(0,ks.length-300).forEach(x=>{delete D.ops[x]});sv()}return r}
 const setDirty=v=>{dirty=v;try{v?localStorage.setItem(K+"-dirty","1"):localStorage.removeItem(K+"-dirty")}catch(e){}};
 const getUI=()=>{try{return localStorage.getItem("ui-v1")||""}catch(e){return""}};
 async function pull(){if(!SYNC_URL)return;try{const r=await sfetch(SYNC_URL,{cache:"no-store"});if(!r.ok)return;const j=await r.json();
  const first=!pulled;pulled=true;
  if(j===null){setDirty(true);return}
- if(first&&dirty)return;
- if(j&&j.v>rv&&typeof j.d==="string"){D=JSON.parse(j.d);migrate();rv=j.v;try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}
-  if(j.u&&j.u!==getUI()){applying=true;try{localStorage.setItem("ui-v1",j.u);if(sessionStorage.getItem("ui-applied")!==j.u){sessionStorage.setItem("ui-applied",j.u);location.reload()}}catch(e){}applying=false}}}catch(e){}}
+ if(first&&dirty&&!OUT.length)setDirty(false);
+ /* правка остаётся в очереди, пока при следующем чтении мы не увидим её на сервере; если кто-то затёр — проигрываем и отправляем заново */
+ const conf=OUT.length>0&&Date.now()>=confirmAt;
+ if(j&&typeof j.d==="string"&&(j.v>rv||conf)){const sd=JSON.parse(j.d),newer=j.v>rv;
+  if(newer){D=sd;migrate();rv=j.v}
+  const sops=sd.ops||{};let miss=0;
+  OUT.forEach(q=>{try{const o=JSON.parse(q);if(o.oid&&!sops[o.oid])miss++;if(newer)applyOp(o)}catch(e){}});
+  if(miss)setDirty(true);else if(conf){OUT=[];saveOut()}
+  if(newer){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+  if(newer&&j.u&&j.u!==getUI()){applying=true;try{localStorage.setItem("ui-v1",j.u);if(sessionStorage.getItem("ui-applied")!==j.u){sessionStorage.setItem("ui-applied",j.u);location.reload()}}catch(e){}applying=false}}}catch(e){}}
 let myV=0;
-async function push(){if(!SYNC_URL||!pulled)return;const v=Math.max(Date.now(),rv+1);myV=v;try{const r=await sfetch(SYNC_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({v:v,d:JSON.stringify(D),u:getUI()})});if(r.ok){rv=v;setDirty(false);syncSoon()}}catch(e){}}
+async function push(){if(!SYNC_URL)return true;if(!pulled){pushErr="Нет связи с сервером";try{paint()}catch(e){}return false}if(!dirty)return true;
+ const base=SYNC_URL.replace(/\.json$/i,"");
+ for(let i=0;i<4;i++){
+  /* перед записью проверяем, не появилось ли на сервере что-то новее: если да — забираем и проигрываем наши правки сверху, а не затираем чужое */
+  try{const rr=await sfetch(base+"/v.json",{cache:"no-store"});if(rr.ok){const sv=await rr.json();if(typeof sv==="number"&&sv>rv)await pull()}}catch(e){}
+  const v=Math.max(Date.now(),rv+1),tk=DEV+"."+v;myV=v;let r;
+  try{r=await sfetch(SYNC_URL,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({v:v,t:tk,d:JSON.stringify(D),u:getUI()})})}catch(e){pushErr="Нет связи с сервером";break}
+  if(!r.ok){pushErr="Сервер не принял запись ("+r.status+")";if(r.status===401||r.status===403)break;continue}
+  /* после записи проверяем, что её не перезаписало другое устройство в ту же долю секунды */
+  let mine=false;try{const rr=await sfetch(base+"/t.json",{cache:"no-store"});mine=rr.ok&&(await rr.json())===tk}catch(e){pushErr="Нет связи с сервером";break}
+  if(mine){rv=v;confirmAt=Date.now()+2500;setDirty(false);pushErr="";try{paint()}catch(e){}syncSoon();return true}
+  pushErr="Конфликт записи, повторим позже"}
+ try{paint()}catch(e){}return false}
 let chain=Promise.resolve();
 try{const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(SYNC_URL&&pulled&&k==="ui-v1"&&!applying){setDirty(true);chain=chain.then(()=>push())}}}catch(e){}
 window.getSyncUrl=()=>SYNC_URL;
@@ -1830,18 +1857,18 @@ window.fbRemoveUser=async uid=>{const r=await sfetch(fbUsers(uid),{method:"DELET
 window.fbHasKey=()=>!!fbKey();
 window.fbLogged=()=>!!lsG("elit-rt");
 function fbOut(){lsS("elit-rt","");location.reload()}
-window.fbLogout=()=>{if(dirty&&!confirm("Есть несохранённые в облаке изменения. Всё равно выйти?"))return;if(!dirty)lsS(K,"");fbOut()};
+window.fbLogout=()=>{if(dirty&&OUT.length&&!confirm("Есть несохранённые в облаке изменения. Всё равно выйти?"))return;lsS(K,"");lsS(K+"-dirty","");lsS(K+"-out","");lsS("elit-uid","");lsS("elit-phone","");fbOut()};
 window.fbLogin=async(phone,password,key)=>{let n=String(phone).replace(/\D/g,"");if(n.length===10&&n[0]==="0")n="994"+n.slice(1);const email=n+"@elit-tekar.local";if(!FB_KEY&&key)lsS("elit-fb-key",key);
  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(fbKey()),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,returnSecureToken:true})});
  const j=await r.json();if(!r.ok)throw new Error(/TOO_MANY/.test(j.error&&j.error.message)?"Слишком много попыток, подождите":"Неверный номер, PIN или API Key");
- fbId=j.idToken;fbExp=Date.now()+j.expiresIn*1000;
+ fbId=j.idToken;lsS("elit-uid",j.localId);fbExp=Date.now()+j.expiresIn*1000;
  const t=await fetch(normUrl(DEFAULT_SYNC_URL)+"?auth="+fbId,{cache:"no-store"});
  if(!t.ok){fbId="";throw new Error("У этого пользователя нет доступа к базе (проверьте Rules)")}
  lsS("elit-rt",j.refreshToken)};
 async function fbToken(){if(fbId&&Date.now()<fbExp-60000)return fbId;const rt=lsG("elit-rt");if(!rt)return"";
  try{const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+encodeURIComponent(fbKey()),{method:"POST",body:new URLSearchParams({grant_type:"refresh_token",refresh_token:rt})});
  const j=await r.json();if(!r.ok){if(r.status===400)fbOut();return""}
- fbId=j.id_token;fbExp=Date.now()+j.expires_in*1000;return fbId}catch(e){return""}}
+ fbId=j.id_token;if(j.user_id)lsS("elit-uid",j.user_id);fbExp=Date.now()+j.expires_in*1000;return fbId}catch(e){return""}}
 async function sfetch(u,o){if(new URL(u,location.href).origin===new URL(DEFAULT_SYNC_URL).origin){const t=await fbToken();if(t)u+="?auth="+t}return rawFetch(u,o)}
 async function rawFetch(u,o){o=o||{};try{return await fetch(u,o)}catch(e1){return await new Promise((res,rej)=>{try{const x=new XMLHttpRequest();x.open(o.method||"GET",u);x.timeout=8000;if(o.headers)for(const k in o.headers)x.setRequestHeader(k,o.headers[k]);
  x.onload=()=>res({ok:x.status>=200&&x.status<300,status:x.status,text:async()=>x.responseText,json:async()=>JSON.parse(x.responseText)});x.onerror=()=>rej(e1);x.ontimeout=()=>rej(e1);x.send(o.body||null)}catch(e2){rej(e1)}})}}
@@ -1857,9 +1884,9 @@ function fillCard(c){let h='<div class="mut">Память базы данных<
  else if(ST.s==="check")h+='<div class="big">Проверка…</div>';
  else h+='<div class="big" style="color:var(--bad)">Нет данных</div><div class="mut">'+escH(ST.t)+'</div>';
  h+='<div class="mut wrapok" style="margin-top:8px;font-size:max(11px,calc(12px*var(--fs,1)))">На этом устройстве: '+fmtB(localB())+' · тариф Firebase Spark: 1 ГБ бесплатно</div>';c.innerHTML=h}
-const paintChip=c=>{c.className="sch "+ST.s;c.querySelector("b").textContent="Сервер: "+(LBL[ST.s]||"")};
+const paintChip=c=>{const bad=!!pushErr&&ST.s==="ok";c.className="sch "+(bad?"bad":ST.s);c.querySelector("b").textContent="Сервер: "+(bad?"не сохраняется":(LBL[ST.s]||""))};
 function paint(){chips.forEach(c=>{if(!c.isConnected){chips.delete(c);return}paintChip(c)});cards.forEach(c=>{if(!c.isConnected){cards.delete(c);return}fillCard(c)})}
-const stText=()=>ST.s==="off"?"База не подключена. Данные только на этом устройстве":ST.s==="ok"?"База подключена · занято "+fmtB(ST.bytes||0)+" из "+fmtB(QUOTA):ST.s==="check"?"Проверка подключения…":ST.t;
+const stText=()=>pushErr?pushErr+". Последние действия ещё не отправлены на сервер":ST.s==="off"?"База не подключена. Данные только на этом устройстве":ST.s==="ok"?"База подключена · занято "+fmtB(ST.bytes||0)+" из "+fmtB(QUOTA):ST.s==="check"?"Проверка подключения…":ST.t;
 window.syncChip=()=>{const c=document.createElement("div");c.innerHTML="<i></i><b></b>";c.onclick=()=>toast(stText(),4500);chips.add(c);paintChip(c);return c};
 window.storCard=()=>{const c=document.createElement("div");c.className="card pad";cards.add(c);fillCard(c);return c};
 let tickBusy=false,soonT=0;
@@ -1920,9 +1947,11 @@ window.setSync=()=>{const b=document.createElement("div");b.className="pi";
   try{localStorage.removeItem(K+"-rv")}catch(e){}location.reload()},"Сохранить")};
 window.google={script:{run:{withSuccessHandler(f){const r=Object.create(this);r.ok=f;return r},withFailureHandler(f){const r=Object.create(this);r.fail=f;return r},
  api(j){const ok=this.ok,fail=this.fail;chain=chain.then(async()=>{try{const req=JSON.parse(j);
-  if(SYNC_URL&&(!dirty||!pulled))await pull();
-  const res=api(req);
-  if(SYNC_URL&&res&&res.ok){if(req.act!=="get")setDirty(true);if(dirty){await push();res.state=JSON.parse(JSON.stringify(D))}}
+  const j2=req.act!=="get"&&SYNC_URL?(req.oid=mkOid(),JSON.stringify(req)):j;
+  if(SYNC_URL)await pull();
+  const res=SYNC_URL?applyOp(req):api(req);
+  if(SYNC_URL&&res&&res.ok){if(req.act!=="get"){OUT.push(j2);saveOut();setDirty(true)}
+   if(dirty){const sent=await push();if(!sent&&req.act!=="get"&&typeof toast==="function")toast("Не отправлено на сервер: "+pushErr,6000);res.state=JSON.parse(JSON.stringify(D))}}
   ok&&ok(res)}catch(e){fail&&fail(e)}})}}}};
 })();
 </script>
@@ -2027,7 +2056,7 @@ let LANG=UI0.lang||"ru";
 const CYR=/[А-Яа-яЁё]/,CYC="А-Яа-яЁё";
 const LOCS={ru:"ru-RU",az:"az-AZ",en:"en-GB"},LOC=()=>LOCS[LANG]||"ru-RU";
 let TR={l:"",re:null,map:null};
-const I18N5=[["Язык кассы","Kassanın dili","Register language"],["Касса переключается на этот язык, когда смену открывает этот мастер.","Bu usta növbəni açanda kassa bu dilə keçir.","The register switches to this language when this master opens the shift."],["Уведомления в Telegram","Telegram bildirişləri","Telegram notifications"],["Токен бота","Bot tokeni","Bot token"],["Подключить и проверить","Qoş və yoxla","Connect and test"],["Telegram подключён","Telegram qoşulub","Telegram connected"],["Telegram не подключён","Telegram qoşulmayıb","Telegram not connected"],["Отключить Telegram","Telegramı ayır","Disconnect Telegram"],["Сообщение в Telegram не отправлено — сообщите о закрытии сами","Telegram mesajı göndərilmədi — bağlanma barədə özünüz xəbər verin","Telegram message not sent — report the closing yourself"],["Ожидайте закрытия смены","Növbənin bağlanmasını gözləyin","Waiting for the shift to be closed"],["Закрыть дневную смену","Gündüz növbəsini bağla","Close the day shift"],["Закрыть ночную смену","Gecə növbəsini bağla","Close the night shift"],["Открыть дневную смену","Gündüz növbəsini aç","Open the day shift"],["Открыть ночную смену","Gecə növbəsini aç","Open the night shift"],["Сервер","Server","Server"],["Подключено","Qoşulub","Connected"],["Отключено","Qoşulmayıb","Disconnected"],["Открыть следующую смену?","Növbəti növbə açılsın?","Open the next shift?"],["Да, открыть","Bəli, aç","Yes, open"],["Обнулить список?","Siyahı sıfırlansın?","Reset the list?"],["Обнулить список","Siyahını sıfırla","Reset list"],["Обнулить","Sıfırla","Reset"],["Список обнулён","Siyahı sıfırlandı","List reset"],
+const I18N5=[["не сохраняется","saxlanmır","not saving"],["Конфликт записи, повторим позже","Yazma toqquşması, sonra təkrar edəcəyik","Write conflict, will retry later"],["Не отправлено на сервер","Serverə göndərilmədi","Not sent to the server"],["Сервер не принял запись","Server qeydi qəbul etmədi","The server rejected the write"],["Нет связи с сервером","Server ilə əlaqə yoxdur","No connection to the server"],["Последние действия ещё не отправлены на сервер","Son əməliyyatlar hələ serverə göndərilməyib","Recent actions have not been sent to the server yet"],["Выйти","Çıx","Log out"],["Выйти из аккаунта?","Hesabdan çıxılsın?","Log out?"],["Вы вошли как","Daxil olmusunuz:","Signed in as"],["Владелец","Sahib","Owner"],["Вы выйдете из аккаунта на этом устройстве.","Bu cihazda hesabdan çıxacaqsınız.","You will be signed out on this device."],["Язык кассы","Kassanın dili","Register language"],["Касса переключается на этот язык, когда смену открывает этот мастер.","Bu usta növbəni açanda kassa bu dilə keçir.","The register switches to this language when this master opens the shift."],["Уведомления в Telegram","Telegram bildirişləri","Telegram notifications"],["Токен бота","Bot tokeni","Bot token"],["Подключить и проверить","Qoş və yoxla","Connect and test"],["Telegram подключён","Telegram qoşulub","Telegram connected"],["Telegram не подключён","Telegram qoşulmayıb","Telegram not connected"],["Отключить Telegram","Telegramı ayır","Disconnect Telegram"],["Сообщение в Telegram не отправлено — сообщите о закрытии сами","Telegram mesajı göndərilmədi — bağlanma barədə özünüz xəbər verin","Telegram message not sent — report the closing yourself"],["Ожидайте закрытия смены","Növbənin bağlanmasını gözləyin","Waiting for the shift to be closed"],["Закрыть дневную смену","Gündüz növbəsini bağla","Close the day shift"],["Закрыть ночную смену","Gecə növbəsini bağla","Close the night shift"],["Открыть дневную смену","Gündüz növbəsini aç","Open the day shift"],["Открыть ночную смену","Gecə növbəsini aç","Open the night shift"],["Сервер","Server","Server"],["Подключено","Qoşulub","Connected"],["Отключено","Qoşulmayıb","Disconnected"],["Открыть следующую смену?","Növbəti növbə açılsın?","Open the next shift?"],["Да, открыть","Bəli, aç","Yes, open"],["Обнулить список?","Siyahı sıfırlansın?","Reset the list?"],["Обнулить список","Siyahını sıfırla","Reset list"],["Обнулить","Sıfırla","Reset"],["Список обнулён","Siyahı sıfırlandı","List reset"],
 ["Список «Закупать» очистится. Дальше размеры будут появляться по новым продажам, а счётчик «продано» пойдёт с сегодняшнего дня.","«Almaq lazımdır» siyahısı təmizlənəcək. Sonra ölçülər yeni satışlara görə görünəcək, «satılıb» sayğacı isə bu gündən başlayacaq.","The “Buy” list will be cleared. Sizes will then appear based on new sales, and the “sold” counter will start from today."],
 ["Хорошие и слабые дни недели · средняя продажа за день","Həftənin yaxşı və zəif günləri · bir günə orta satış","Good and weak weekdays · average sale per day"],["Хорошие дни: ","Yaxşı günlər: ","Good days: "],["Слабые дни: ","Zəif günlər: ","Weak days: "],["Хорошие дни","Yaxşı günlər","Good days"],["Слабые дни","Zəif günlər","Weak days"],["Лучше всего","Ən yaxşısı","Best"],["Слабее всего","Ən zəifi","Weakest"],["Лучшая смена","Ən yaxşı növbə","Best shift"],["Слабая смена","Zəif növbə","Weak shift"],["Когда продают больше всего","Satış ən çox nə vaxt olur","When sales are highest"],["Когда продают меньше всего","Satış ən az nə vaxt olur","When sales are lowest"],["Какая смена продаёт больше","Hansı növbə daha çox satır","Which shift sells more"],["Средняя продажа за смену","Bir növbəyə orta satış","Average sale per shift"],["Посчитано смен","Hesablanan növbə sayı","Shifts counted"],["Разница за одну смену","Bir növbəyə fərq","Difference per shift"],["Воскресенье","Bazar","Sunday"],["Понедельник","Bazar ertəsi","Monday"],["Вторник","Çərşənbə axşamı","Tuesday"],["Среда","Çərşənbə","Wednesday"],["Четверг","Cümə axşamı","Thursday"],["Пятница","Cümə","Friday"],["Суббота","Şənbə","Saturday"],
 ["Шины по радиусам","Radiuslar üzrə təkərlər","Tires by rim size"],["Нажмите на радиус — увидите размеры","Radiusa toxunun — ölçüləri görəcəksiniz","Tap a rim size to see the sizes"]];

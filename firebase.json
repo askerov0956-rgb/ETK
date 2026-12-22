@@ -7,7 +7,9 @@
       "**/node_modules/**",
       "deploy.sh",
       "**/*.xlsx",
-      "**/*.md"
+      "**/*.md",
+      "**/*.bak",
+      "**/*.before-deploy"
     ],
     "headers": [
       {

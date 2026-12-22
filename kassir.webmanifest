@@ -1,0 +1,13 @@
+{
+  "id": "/kassir.html",
+  "name": "Касса",
+  "short_name": "Касса",
+  "start_url": "/kassir.html",
+  "scope": "/kassir.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}
+  ]
+}
