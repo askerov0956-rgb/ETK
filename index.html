@@ -1945,10 +1945,10 @@ function fillCard(c){let h='<div class="mut">Память базы данных<
  else if(ST.s==="check")h+='<div class="big">Проверка…</div>';
  else h+='<div class="big" style="color:var(--bad)">Нет данных</div><div class="mut">'+escH(ST.t)+'</div>';
  h+='<div class="mut wrapok" style="margin-top:8px;font-size:max(11px,calc(12px*var(--fs,1)))">На этом устройстве: '+fmtB(localB())+' · тариф Firebase Spark: 1 ГБ бесплатно</div>';c.innerHTML=h}
-const paintChip=c=>{const bad=(!!pushErr||!!bkErr)&&ST.s==="ok";c.className="sch "+(bad?"bad":ST.s);c.querySelector("b").textContent="Сервер: "+(bad?(pushErr?"не сохраняется":"нет копии"):(LBL[ST.s]||""))};
+const paintChip=c=>{const bad=(!!pushErr||!!bkErr)&&ST.s==="ok";c.className="sch "+(bad?"bad":ST.s);c.querySelector("b").textContent="Database"};
 function paint(){chips.forEach(c=>{if(!c.isConnected){chips.delete(c);return}paintChip(c)});cards.forEach(c=>{if(!c.isConnected){cards.delete(c);return}fillCard(c)})}
 const stText=()=>bkErr&&!pushErr&&ST.s==="ok"?"Данные сохраняются, но резервная копия в базе не пишется ("+bkErr+"). Проверьте правила Firebase":pushErr?pushErr+". Последние действия ещё не отправлены на сервер":ST.s==="off"?"База не подключена. Данные только на этом устройстве":ST.s==="ok"?"База подключена · занято "+fmtB(ST.bytes||0)+" из "+fmtB(QUOTA):ST.s==="check"?"Проверка подключения…":ST.t;
-window.syncChip=()=>{const c=document.createElement("div");c.innerHTML="<i></i><b></b>";c.onclick=()=>toast(stText(),4500);chips.add(c);paintChip(c);return c};
+window.syncChip=()=>{const c=document.createElement("div");c.innerHTML="<i></i><b></b>";c.onclick=()=>{if(!PIN||!ready||document.querySelector(".ov"))return;const b=document.createElement("div");dbBlock(b);dlg("База данных",b,()=>{},"Готово")};chips.add(c);paintChip(c);return c};
 window.storCard=()=>{const c=document.createElement("div");c.className="card pad";cards.add(c);fillCard(c);return c};
 let tickBusy=false,soonT=0;
 async function syncTick(){loadUpdate();if(!SYNC_URL){ST.s="off";ST.t="";ST.bytes=null;paint();return}
@@ -2254,7 +2254,10 @@ function rSet(a){
  const sg=$(`<div class="seg hsc"></div>`);[["auto","Авто"],["day",IC.sun+" День"],["night",IC.moon+" Ночь"]].forEach(([k,l])=>{const b=$(`<button class="${UI0.mode===k?"on":""}">${l}</button>`);b.onclick=()=>{UI0.mode=k;applyUI();render()};sg.append(b)});a.append(sg);
  a.append($(`<div class="foot">«Авто» следует режиму телефона.</div>`));
  {const sr=$(`<div class="card"><div class="row" style="cursor:pointer;border-top:0"><div class="n">Настройки системы<div class="sub">Категории расходов, колёса и закуп, касса, товары и услуги, смены, мастера</div></div><i class="chev"></i></div></div>`);sr.onclick=()=>{sysOpen=true;render();scrollTo(0,0)};a.append(sr);a.append($(`<div style="height:16px"></div>`))}
- a.append($(`<div class="sech">База данных</div>`));
+ a.append($(`<div class="sech">База данных</div>`));dbBlock(a);
+}
+/* блок настройки базы: в Настройках и по нажатию на индикатор */
+function dbBlock(a){
   const dbc=$(`<div class="card"></div>`);
   const dbs=$(`<div class="row"><div class="n"><span class="dbs">${getSyncUrl()?"Проверка подключения…":"Общая база не подключена"}</span><div class="sub">${getSyncUrl()?esc(getSyncUrl()):"Данные хранятся только на этом устройстве"}</div></div></div>`);dbc.append(dbs);
   if(getSyncUrl()){const sp=dbs.querySelector(".dbs");syncProbe(getSyncUrl()).then(r=>{if(!sp.isConnected)return;sp.textContent=(r.s==="ok"?"✓ ":"✕ ")+r.t;sp.style.color=r.s==="ok"?"#16a34a":"var(--bad)"})}
