@@ -1697,6 +1697,217 @@ html body .ov .sech{margin-top:10px;margin-bottom:5px}
 .ov.pop .dlg .pr{min-height:60px;cursor:pointer}
 .ov.pop .stp button{width:48px;height:48px;flex:none}
 .ov.pop .df .btn{min-height:52px}
+
+@media screen and (min-width:900px){
+:root:not([data-theme=dark]) body[data-tab=cash]{--bg:#F4F6F9;--card:#fff;--tx:#3F4254;--mut:#8A8FA3;--bd:#E4E7EF;--fill:#F1F3F7;--ac:#1C84C6;--ok:#00A884}
+html body[data-tab=cash] main{max-width:1600px}
+html body[data-tab=cash] .pos-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:nowrap;min-height:72px;background:var(--card);border-radius:8px;padding:12px 16px;margin-bottom:16px}
+html body[data-tab=cash] .pos-top>*{margin:0!important}
+html body[data-tab=cash] .pos-top .seg.s5{flex:0 0 460px;height:40px;background:none;border:1px solid var(--bd);border-radius:6px;padding:0;gap:0}
+html body[data-tab=cash] .pos-top .seg.s5 button{border-radius:5px;box-shadow:none;min-height:36px}
+html body[data-tab=cash] .pos-top .seg.s5 button.on{background:var(--ac);color:#fff}
+html body[data-tab=cash] .pos-top .cdrow{flex:0 1 520px;min-width:0}
+html{scrollbar-gutter:stable}
+html body[data-tab=cash] .pos{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,44%);gap:16px;align-items:start}
+html body[data-tab=cash] .pos-l,html body[data-tab=cash] .pos-r{background:var(--card);border-radius:8px;padding:16px;min-width:0}
+html body[data-tab=cash] .pos .sech{margin:0 0 10px;text-transform:none;font-weight:600;color:var(--tx)}
+html body[data-tab=cash] .pos .tiles{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:14px!important;margin:0!important}
+html body[data-tab=cash] .pos .tile{position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;padding:0 0 10px!important;border:1px solid var(--bd)!important;border-radius:6px!important;background:var(--card)!important;box-shadow:none!important;text-align:left!important;min-height:0!important}
+html body[data-tab=cash] .pos .tile:hover{border-color:var(--ac)!important}
+html body[data-tab=cash] .pos .tile>:not(b):not(span):not(.bdg){width:100%!important;height:96px!important;margin:0!important;border-radius:5px 5px 0 0!important;display:grid;place-items:center}
+html body[data-tab=cash] .pos .tile>:not(b):not(span):not(.bdg) svg{width:44px;height:44px}
+html body[data-tab=cash] .pos .tile>b,html body[data-tab=cash] .pos .tile>span:not(.bdg){padding:0 10px;text-align:left!important}
+html body[data-tab=cash] .pos .tile>b{font-weight:500;font-size:14px}
+html body[data-tab=cash] .pos .tile>span{font-weight:700;color:var(--tx)!important;font-size:14px}
+html body[data-tab=cash] .pos-th{display:flex;justify-content:space-between;padding:10px 16px;border:1px solid var(--bd);background:var(--fill);color:var(--mut);font-size:13px;font-weight:600}
+html body[data-tab=cash] .pos-list{border:1px solid var(--bd);border-top:0;min-height:220px;max-height:46vh;overflow:auto;margin-bottom:16px}
+html body[data-tab=cash] .pos-list .card{margin:0;border:0;border-radius:0;box-shadow:none}
+html body[data-tab=cash] .pos-list .row::before{left:0}
+html body[data-tab=cash] .pos-r>.card.pad{border:0;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);border-radius:0;box-shadow:none;padding:14px 0;margin:0 0 14px}
+html body[data-tab=cash] .pos-act{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+html body[data-tab=cash] .pos-act .shrow{display:contents!important}
+html body[data-tab=cash] .pos-act .btn{width:auto!important;flex:0 0 auto!important;margin:0!important;border-radius:6px!important;padding:10px 20px!important}
+html body[data-tab=cash] .pos-act .btn.g{background:var(--card)!important;border:1px solid var(--ac);color:var(--ac)}
+}
+
+@media screen and (min-width:900px){
+:root:not([data-theme=dark]) body[data-tab=home]{--bg:#F4F6F9;--card:#fff;--tx:#3F4254;--mut:#8A8FA3;--bd:#E4E7EF;--fill:#F1F3F7;--ac:#1C84C6;--ok:#00A884}
+html body[data-tab=home] main{max-width:1600px}
+html body[data-tab=home] .card{border-radius:8px}
+html body[data-tab=home] .dash-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--card);border-radius:8px;padding:12px 16px;margin-bottom:16px}
+html body[data-tab=home] .dash-top>*{margin:0!important;width:auto!important;flex:0 1 auto}
+html body[data-tab=home] .wk2{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:0 0 16px!important}
+html body[data-tab=home] .wk2>.wd{position:relative;display:block!important;text-align:left!important;margin:0!important;padding:14px 62px 14px 16px!important;min-height:96px}
+html body[data-tab=home] .wk2>.wd>:first-child{position:absolute;top:14px;right:14px;margin:0!important}
+html body[data-tab=home] .wk2>.wd>.wn,html body[data-tab=home] .wk2>.wd>.wq,html body[data-tab=home] .wk2>.wd>.ws{text-align:left!important;margin:2px 0!important}
+html body[data-tab=home] .dash-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;align-items:start;margin-bottom:16px}
+html body[data-tab=home] .dash-col{min-width:0}
+html body[data-tab=home] .dash-col .sech{margin:0 4px 8px;text-transform:none;font-weight:600;color:var(--tx)}
+html body[data-tab=home] .dn{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 16px}
+html body[data-tab=home] .dn>div:last-child{align-self:stretch}
+html body[data-tab=home] .dn-ring{width:170px;height:170px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 52px,#000 53px);mask:radial-gradient(circle,transparent 52px,#000 53px)}
+html body[data-tab=home] .dn-li{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px}
+html body[data-tab=home] .dn-li i{width:14px;height:6px;border-radius:3px;flex:none}
+html body[data-tab=home] .dn-li span{flex:1;min-width:0}
+html body[data-tab=home] .dn-li em{font-style:normal;color:var(--mut);min-width:80px;text-align:right}
+html body[data-tab=home] .dash-low{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+}
+
+@media screen and (min-width:900px){
+/* склад: три строки вместо трёх узких плиток */
+html body[data-tab=home] main .wg.wk3.skl{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin:0!important}
+html body[data-tab=home] main .wg.wk3.skl .wd{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:auto auto;column-gap:12px!important;row-gap:2px!important;align-items:center!important;text-align:left!important;padding:14px 16px!important;min-height:0!important;margin:0!important}
+html body[data-tab=home] main .wg.wk3.skl .wd>:first-child{grid-area:1/1/3/2!important;width:40px!important;height:40px!important;margin:0!important}
+html body[data-tab=home] main .wg.wk3.skl .wd>.wn{grid-area:1/2!important;font-size:15px!important;font-weight:600;white-space:normal!important;margin:0!important;text-align:left!important}
+html body[data-tab=home] main .wg.wk3.skl .wd>.ws{grid-area:2/2!important;display:block!important;font-size:13px!important;color:var(--mut);white-space:normal!important;margin:0!important;text-align:left!important}
+html body[data-tab=home] main .wg.wk3.skl .wd>.wq{grid-area:1/3/3/4!important;font-size:22px!important;margin:0!important;text-align:right!important}
+/* показатели: последний ряд растягивается, без пустого места */
+html body[data-tab=home] main .wk2{display:flex!important;flex-wrap:wrap!important}
+html body[data-tab=home] main .wk2>.wd{flex:1 1 calc(25% - 16px)!important;min-width:0}
+/* график и диаграмма одной высоты */
+html body[data-tab=home] main .dash-r1{align-items:stretch}
+html body[data-tab=home] main .dash-r1 .card:last-child{flex:1;margin-bottom:0}
+html body[data-tab=home] main .dash-row>.dash-col{display:flex;flex-direction:column}
+/* шины по радиусам: график над списком, ничего не обрезается */
+html body[data-tab=home] main .pch{display:block!important}
+html body[data-tab=home] main .pch>*{width:100%!important;max-width:100%!important;min-width:0!important}
+html body[data-tab=home] main .pch svg{display:block;max-width:640px;height:auto;margin:0 auto}
+html body[data-tab=home] main .pch .hint{white-space:normal!important}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main .dash-top{display:flex!important;flex-wrap:wrap!important;gap:12px!important;align-items:center!important}
+html body[data-tab=home] main .dash-top>*{order:0!important;margin:0!important}
+html body[data-tab=home] main .dash-top>.seg{display:flex!important;flex:0 0 auto!important;height:42px;padding:3px!important;gap:2px!important;background:var(--fill)!important;border:1px solid var(--bd)!important;border-radius:8px!important;box-shadow:none!important}
+html body[data-tab=home] main .dash-top>.seg button{flex:0 0 auto!important;min-width:86px;height:34px;padding:0 14px!important;border-radius:6px!important;box-shadow:none!important;border:0!important;background:none!important;color:var(--mut)!important}
+html body[data-tab=home] main .dash-top>.seg button.on{background:var(--ac)!important;color:#fff!important}
+html body[data-tab=home] main .dash-top>.seg button::before,html body[data-tab=home] main .dash-top>.seg button::after,html body[data-tab=home] main .dash-top>.seg::before,html body[data-tab=home] main .dash-top>.seg::after{display:none!important}
+html body[data-tab=home] main .dash-top>:not(.seg){order:1!important;flex:0 0 auto!important;width:auto!important;min-width:220px;height:42px;margin-left:auto!important;padding:0 16px!important;display:flex!important;align-items:center;justify-content:center;gap:8px;border:1px solid var(--bd)!important;border-radius:8px!important;box-shadow:none!important}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main div.dash-top>div.seg.hper{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:96px!important;width:max-content!important;max-width:100%!important;gap:4px!important;overflow-x:auto!important}
+html body[data-tab=home] main div.dash-top>div.seg.hper>button{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0 8px!important;text-align:center!important;white-space:nowrap}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main .stock{display:flex;flex-direction:column;gap:10px}
+html body[data-tab=home] main .stock-row{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0;cursor:pointer}
+html body[data-tab=home] main .stock-row>:first-child{flex:none;margin:0}
+html body[data-tab=home] main .stock-mid{flex:1;min-width:0}
+html body[data-tab=home] main .stock-n{font-weight:600;font-size:15px}
+html body[data-tab=home] main .stock-s{font-size:13px;color:var(--mut)}
+html body[data-tab=home] main .stock-v{flex:none;font-size:22px;font-weight:700;white-space:nowrap}
+html body[data-tab=home] main .pch svg{width:100%!important;max-width:440px!important;max-height:230px}
+html body[data-tab=home] main .pch .rb{padding:4px 0!important}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main div.pch{padding:12px 14px!important}
+html body[data-tab=home] main div.pch .rb{padding:0!important}
+html body[data-tab=home] main div.pch .rh{min-height:26px;gap:8px;font-size:13px}
+html body[data-tab=home] main div.pch .rn{font-size:14px}
+}
+@media screen and (min-width:1100px){
+html body[data-tab=home] main div.pch{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start}
+html body[data-tab=home] main div.pch>.ph{grid-column:1/-1}
+html body[data-tab=home] main div.pch>.rch{grid-column:1;grid-row:2/4;align-self:center;margin:0!important}
+html body[data-tab=home] main div.pch>.hint{grid-column:2;grid-row:2;margin:0 0 4px!important}
+html body[data-tab=home] main div.pch>.bars{grid-column:2;grid-row:3}
+}
+
+@media screen and (min-width:900px){
+html.sdmin{--sw:76px!important}
+html body #side{background:#333436!important;border-right:0!important;--card:#4A4B4E;--tx:#F1F2F4;--mut:#C3C5CA;--tert:#9B9DA3;--bd:#4A4B4E;--fill:#404144;--hl:rgba(255,255,255,.08);--ac:#5FB4E8;color:#F1F2F4}
+html body #side .ni{color:#F1F2F4;border-radius:6px}
+html body #side .ni .ic{color:#D5D7DB}
+html body #side .ni.on{background:#3D6784!important;color:#fff!important}
+html body #side .ni.on .ic{color:#fff!important}
+html body #side .sd-bg{align-self:flex-end;flex:none;border:0;background:none;color:#fff;padding:6px;border-radius:6px;cursor:pointer}
+html body #side .sd-bg svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html body #side h6{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+html body #side h6::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+html body #side h6.shut::after{transform:rotate(-45deg)}
+html body #side .sd-off:not(.on){display:none!important}
+html.sdmin body #side{padding-left:10px!important;padding-right:10px!important;overflow-x:hidden}
+html.sdmin body #side .sd-bg{align-self:center}
+html.sdmin body #side .brand,html.sdmin body #side h6,html.sdmin body #side .sf{display:none!important}
+html.sdmin body #side .ni{display:flex!important;justify-content:center;padding:10px 0!important;gap:0}
+html.sdmin body #side .ni>:not(.ic){display:none!important}
+}
+@media (max-width:899px){#side .sd-bg{display:none}}
+
+@media screen and (min-width:900px){
+html body aside#side#side{background:#333436!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;color:#F1F2F4!important}
+html body aside#side#side::before,html body aside#side#side::after{display:none!important}
+html body aside#side#side .ni,html body aside#side#side .ni span,html body aside#side#side .ni.rs,html body aside#side#side .sd-bg{color:#F1F2F4!important;opacity:1!important;text-shadow:none!important}
+html body aside#side#side .ni{background:none!important;box-shadow:none!important;border:0!important}
+html body aside#side#side .ni:hover{background:rgba(255,255,255,.08)!important}
+html body aside#side#side .ni.on{background:#3D6784!important}
+html body aside#side#side .ni.on span{color:#fff!important}
+html body aside#side#side .ni .ic{color:#D5D7DB!important;opacity:1!important}
+html body aside#side#side h6,html body aside#side#side .brand span.t{color:#B4B7BD!important}
+html body aside#side#side .brand,html body aside#side#side .brand b,html body aside#side#side .brand .lg{color:#fff!important}
+html body aside#side#side .sf{border-top-color:#4A4B4E!important}
+html body[data-tab=home] main .dash-low{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important}
+html body[data-tab=home] main .dash-low>*{margin:0!important;height:100%}
+html body[data-tab=home] main .dash-low>.grid{grid-column:span 2;gap:16px}
+html body[data-tab=home] main .dash-low>.grid>.card{display:flex;flex-direction:column;justify-content:center}
+html body[data-tab=home] main .dash-low>.sech,html body[data-tab=home] main .dash-low>.card:has(.row){grid-column:1/-1;height:auto}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main .dash-rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 0}
+html body[data-tab=home] main .dash-rest>.grh{grid-column:1/-1}
+html body[data-tab=home] main .dash-rest>.row{padding-top:6px;padding-bottom:6px;min-height:0;border-top:1px solid var(--bd)}
+html body[data-tab=home] main .dash-rest>.row::before{display:none}
+html body[data-tab=home] main .dash-col>.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+html body[data-tab=home] main .dash-col>.grid>.card{margin:0;height:auto}
+html body[data-tab=home] main .dash-col>.stock~.card{margin:10px 0 0;height:auto}
+}
+
+@media screen and (min-width:900px){
+/* без пустот: колонки одной высоты, дальше ряды во всю ширину */
+html body[data-tab=home] main .dash-row:not(.dash-r1){align-items:stretch}
+html body[data-tab=home] main .dash-row:not(.dash-r1)>.dash-col{display:flex;flex-direction:column}
+html body[data-tab=home] main .dash-row:not(.dash-r1)>.dash-col>.card:last-child{flex:1;margin-bottom:0}
+html body[data-tab=home] main .dash-col>.stock{flex:1;display:flex;flex-direction:column}
+html body[data-tab=home] main .dash-col>.stock>.stock-row{flex:1}
+html body[data-tab=home] main .dash-rest{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:0 0 16px}
+html body[data-tab=home] main .dash-low{display:flex!important;flex-wrap:wrap;gap:16px;align-items:stretch!important}
+html body[data-tab=home] main .dash-low>*{flex:1 1 100%;height:auto!important}
+html body[data-tab=home] main .dash-low>.grid{flex:2 1 420px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+html body[data-tab=home] main .dash-low>.grid+.card{flex:1 1 260px}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main .dash-rest{display:flex!important;flex-wrap:wrap}
+html body[data-tab=home] main .dash-rest>.grh{flex:1 1 100%!important;width:100%!important}
+html body[data-tab=home] main .dash-rest>.row{flex:1 1 240px}
+html body[data-tab=home] main .dn{gap:12px;padding:16px}
+html body[data-tab=home] main .dn-ring{width:140px;height:140px;-webkit-mask:radial-gradient(circle,transparent 42px,#000 43px);mask:radial-gradient(circle,transparent 42px,#000 43px)}
+html body[data-tab=home] main .dash-r1>.dash-col:first-child>.card:last-child{display:flex;flex-direction:column}
+html body[data-tab=home] main .dash-r1>.dash-col:first-child>.card:last-child>:last-child{margin-top:auto;margin-bottom:auto}
+html body[data-tab=home] main .dash-top>.fbar{order:1!important;margin:0 0 0 auto!important;width:auto!important;flex:0 0 auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;position:static!important}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main div.dash-top.dash-top{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;min-height:0}
+html body[data-tab=home] main div.dash-top.dash-top>div.seg{height:40px!important;margin:0!important;padding:3px!important}
+html body[data-tab=home] main div.dash-top.dash-top>div.seg button{height:32px!important;min-height:0!important;font-size:13px!important;white-space:nowrap}
+html body[data-tab=home] main div.dash-top.dash-top>div.seg:not(.hper)>button{min-width:0!important;padding:0 12px!important}
+html body[data-tab=home] main div.dash-top.dash-top>div.seg.hper{flex:1 1 400px!important;width:auto!important;max-width:520px!important;grid-auto-columns:minmax(0,1fr)!important;gap:2px!important}
+html body[data-tab=home] main div.dash-top.dash-top>div.seg.hper>button{padding:0 4px!important}
+html body[data-tab=home] main div.dash-top.dash-top>:not(.seg){flex:0 0 auto!important;min-width:0!important;width:auto!important;height:40px!important;margin:0 0 0 auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body[data-tab=home] main div.dash-top.dash-top>:not(.seg) .dint{margin:0!important;padding:0!important}
+html body[data-tab=home] main div.dash-top.dash-top>:not(.seg) button{height:40px!important;margin:0!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;border-radius:8px!important;box-shadow:none!important}
+}
+
+@media screen and (min-width:900px){
+html body[data-tab=home] main div.dash-top.dash-top>div.seg.seg{height:40px!important;min-height:0!important;max-height:40px!important;box-sizing:border-box!important;align-items:center!important;align-content:center!important}
+html body[data-tab=home] main div.dash-top.dash-top>div.seg.hper{flex:1 1 0!important;min-width:310px!important}
+html body[data-tab=home] main div.dash-top.dash-top>:not(.seg) button,html body[data-tab=home] main div.dash-top.dash-top>:not(.seg) button *{font-size:13px!important}
+}
 </style>
 <nav class="tabs"><button data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h14V9.5"/></svg><span>Главная</span></button><button data-t="tires"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg><span>Шины</span></button><button data-t="cash"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/></svg><span>Касса</span></button><button data-t="sum"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Итоги</span></button><button data-t="more"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/></svg><span>Ещё</span></button></nav>
 <script>const BUD=[],BCAP=0,HIST=[];</script>
@@ -2204,6 +2415,7 @@ const PAT=[
  [/(^|· )от (?=\d)/g,"$1tarix: ","$1from "],[/(^|· )до (?=\d)/g,"$1son tarix: ","$1until "]];
 I18N5.push(...[["Свет", "İşıq", "Electricity"], ["Последний оплаченный", "Son ödənilmiş", "Last paid"], ["Предыдущий показатель", "Əvvəlki göstərici", "Previous reading"], ["Новый показатель", "Yeni göstərici", "New reading"], ["Новый показатель должен быть больше предыдущего", "Yeni göstərici əvvəlkindən böyük olmalıdır", "The new reading must be higher than the previous one"], ["К оплате", "Ödəniləcək", "To pay"], ["Потрачено", "Sərf olunub", "Used"], ["Оплатить", "Ödə", "Pay"], ["Оплата сохранена", "Ödəniş saxlanıldı", "Payment saved"], ["В первый раз впишите оба показателя. Дальше предыдущий будет подставляться сам.", "İlk dəfə hər iki göstəricini yazın. Sonra əvvəlki avtomatik qoyulacaq.", "Enter both readings the first time. After that the previous one is filled in."], ["История оплат", "Ödəniş tarixçəsi", "Payment history"], ["Отменить последнюю оплату", "Son ödənişi ləğv et", "Undo last payment"], ["Категории расходов", "Xərc kateqoriyaları", "Expense categories"], ["Добавить категорию", "Kateqoriya əlavə et", "Add category"], ["Категорий нет", "Kateqoriya yoxdur", "No categories"], ["без категории", "kateqoriyasız", "no category"], ["кВт·ч", "kVt·saat", "kWh"]]);
 I18N5.push(["выберите","seçin","choose"]);
+I18N5.push(["Радиусы","Radiuslar","Radii"],["Размеры","Ölçülər","Sizes"]);
 I18N5.push(["Все категории","Bütün kateqoriyalar","All categories"],["Мои долги поставщикам","Təchizatçılara borclarım","My supplier debts"]);
 I18N5.push(["Фильтр по категориям","Kateqoriya üzrə filtr","Filter by category"],["Мои долги","Borclarım","My debts"],["Сбросить","Sıfırla","Reset"]);
 I18N5.push(["Шины и склад","Təkərlər və anbar","Tires and stock"],["Закупки","Alışlar","Purchasing"],["Деньги","Pul","Money"],["Приложение","Tətbiq","App"],["Номер: 050 123 45 67","Nömrə: 050 123 45 67","Number: 050 123 45 67"],["Проверьте номер телефона","Telefon nömrəsini yoxlayın","Check the phone number"],["Номер телефона","Telefon nömrəsi","Phone number"],["Язык","Dil","Language"],["Тема","Mövzu","Theme"],["Вход", "Giriş", "Sign in"],["Сменить PIN-код", "PIN kodu dəyiş", "Change PIN"],["PIN-код", "PIN kod", "PIN code"],["Старый PIN", "Köhnə PIN", "Old PIN"],["Новый PIN", "Yeni PIN", "New PIN"],["Повторите PIN", "PIN-i təkrarlayın", "Repeat PIN"],["Введите старый PIN", "Köhnə PIN-i daxil edin", "Enter the old PIN"],["Новый PIN должен состоять из 6 цифр", "Yeni PIN 6 rəqəmdən ibarət olmalıdır", "The new PIN must be 6 digits"],["Новые PIN не совпадают", "Yeni PIN-lər uyğun gəlmir", "The new PINs do not match"],["Старый PIN неверный", "Köhnə PIN səhvdir", "The old PIN is wrong"],["PIN изменён", "PIN dəyişdirildi", "PIN changed"],["Основные","Əsas","General"],["Товары и расходы","Mallar və xərclər","Goods and expenses"],["Товары и услуги","Məhsul və xidmətlər","Items and services"],["купить: ","almaq: ","buy: "],["за месяц: ","ay ərzində: ","this month: "]);
@@ -2635,7 +2847,7 @@ function rSales(a,mid){
  const pct=S.pct,L=S.cash.filter(c=>c.d>=hFrom&&c.d<=hTo&&(hSh==="all"||shOf(c)===hSh));
  const tot=L.reduce((x,c)=>x+c.a,0),qty=L.reduce((x,c)=>x+(c.q||1),0),pr=tot*(100-pct)/100,R=sumRegs(hFrom,hTo,hSh);
  {const s0=shSeg(hSh,k=>{hSh=k;render()},true);s0.classList.add("hcmp");a.append(s0)}
- const sg=$(`<div class="seg hsc hcmp hper"></div>`);RGS().forEach(r=>{const b=$(`<button class="${hFrom===r[1]&&hTo===r[2]?"on":""}">${r[0]}</button>`);b.onclick=()=>{hFrom=r[1];hTo=r[2];hAll=r[0]==="Всё";render()};sg.append(b)});a.append(sg);
+ const sg=$(`<div class="seg hsc hcmp hper"></div>`);RGS().forEach(r=>{const b=$(`<button class="${(r[0]==="Всё"?hAll:!hAll&&hFrom===r[1]&&hTo===r[2])?"on":""}">${r[0]}</button>`);b.onclick=()=>{hFrom=r[1];hTo=r[2];hAll=r[0]==="Всё";render()};sg.append(b)});a.append(sg);
  const CHV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--mut)"><path d="M6 9l6 6 6-6"/></svg>',p=$(`<div class="card form dint"><div class="dstack"><button type="button" class="dpill dsingle">${CALIC}<span class="dtx">${rangeTxt(hFrom,hTo)}</span>${CHV}</button></div></div>`);p.querySelector("button").onclick=()=>rangePicker(hFrom,hTo,(x,y)=>{hFrom=x;hTo=y;hAll=false;render()});
  const hm=$(`<div class="hmain"></div>`),drow=$(`<div class="hleft"></div>`);drow.append(p);hm.append(drow);a.append(hm);
  {const q0=L.filter(e=>!e.rf).reduce((x,c)=>x+(c.q||1),0),wk0=$(`<div class="wg wk3 wk2"></div>`),mk=(ic,icn,lb,val,sub,col)=>$(`<div class="card wd">${ib(ic,icn)}<div class="wn">${lb}</div><div class="wq" style="font-size:calc(17px*var(--fs,1))${col?";color:"+col:""}">${val}</div></div>`);
@@ -2728,7 +2940,41 @@ function rHome(a){
  {const CO=(S.cdebts||[]).map(x=>({x:x,l:cdLeft(x)})).filter(z=>z.l>0.004);if(CO.length){const od=CO.filter(z=>{const d=dDays(z.x.due);return d!==null&&d<0}).length,cw=$(`<div class="card"><div class="row" style="cursor:pointer"><div class="n"><b>Клиенты должны</b><div class="sub" style="${od?"color:var(--bad)":""}">открытых долгов: ${CO.length}${od?" · просрочено "+od:""}</div></div><b style="color:var(--bad)">${m(CO.reduce((q,z)=>q+z.l,0))}</b><i class="chev"></i></div></div>`);cw.onclick=()=>{cmode="debt";tab="cash";render();scrollTo(0,0)};a.append($(`<div class="sech">Долги клиентов</div>`));a.append(cw)}}
  a.append($(`<div class="grid"><div class="card pad"><div class="mut">Продано за 30 дн</div><div class="big">${s30} шт</div></div><div class="card pad"><div class="mut">Выручка за 30 дн</div><div class="big">${m(r30)}</div></div></div>`));
  a.append(storCard());
+ homeLayout(a);
 }
+/* главная на компьютере: те же блоки в виде дашборда */
+function homeLayout(a){
+ if(!matchMedia("(min-width:900px)").matches)return;
+ const q=c=>a.querySelector(":scope>"+c),first=q(".hcmp"),hm=q(".hmain"),skl=q(".wg.skl"),cat=q(".wg:not(.skl)");
+ if(!first||!hm||!skl||!cat)return;
+ const D=c=>{const e=document.createElement("div");e.className=c;return e},all=[...a.children],from=all.indexOf(first),
+  top=D("dash-top"),r1=D("dash-row"),r2=D("dash-row"),chart=D("dash-col"),pos=D("dash-col"),side=D("dash-col"),don=D("card dn"),low=D("dash-low");
+ const hmI=all.indexOf(hm),sklT=skl.previousElementSibling,catT=cat.previousElementSibling,posT=cat.nextElementSibling,list=posT.nextElementSibling;
+ const head=all.slice(from,hmI),charts=all.slice(hmI+1,all.indexOf(sklT)),foot=list.nextElementSibling&&list.nextElementSibling.matches(".foot")?list.nextElementSibling:null,rest=all.slice(all.indexOf(foot||list)+1);
+ const kpi=hm.querySelector(".wk2"),drow=hm.querySelector(".hleft"),bal=drow.querySelector(":scope>.bal");
+ if(bal)kpi.prepend(bal);
+ top.append(...head,...drow.children);
+ chart.append(...charts);
+ /* диаграмма из карточек «Продано за период», по количеству */
+ const C=["#FFA22B","#C4291C","#238BC8","#00A884","#FF3B30","#8E5BD9","#8A8FA3"],
+  it=[...cat.children].map(e=>{const t=c=>(e.querySelector(c)||{}).textContent||"";return{n:t(".wn"),q:t(".wq"),s:t(".ws"),v:parseInt(t(".wq"))||0}}).sort((x,y)=>y.v-x.v),
+  sum=it.reduce((x,i)=>x+Math.max(0,i.v),0);let at=0;
+ const g=it.map((i,k)=>{const b=at;at+=sum?Math.max(0,i.v)/sum*100:0;return C[k%C.length]+" "+b+"% "+at+"%"}).join(",");
+ don.innerHTML=`<div class="dn-ring" style="background:${sum?"conic-gradient("+g+")":"var(--fill)"}"></div><div>${it.map((i,k)=>`<div class="dn-li"><i style="background:${C[k%C.length]}"></i><span>${esc(i.n)}</span><b>${esc(i.q)}</b><em>${esc(i.s)}</em></div>`).join("")}</div>`;
+ side.append(catT,don,sklT,skl);
+ pos.append(posT,list);if(foot)pos.append(foot);
+ r1.classList.add("dash-r1");r1.append(chart,D("dash-col"));r1.lastChild.append(catT,don);
+ r2.append(pos,side);low.append(...rest);
+ const st=D("stock");
+ [...skl.children].forEach(e=>{const t=c=>e.querySelector(":scope>"+c),r=D("card stock-row"),mid=D("stock-mid"),n=D("stock-n"),sub=D("stock-s"),v=D("stock-v");
+  n.textContent=t(".wn").textContent;sub.textContent=t(".ws").textContent;v.textContent=t(".wq").textContent;v.style.color=t(".wq").style.color;
+  mid.append(n,sub);r.append(e.firstElementChild,mid,v);r.onclick=e.onclick;st.append(r)});
+ skl.replaceWith(st);
+ const grh=list.querySelector(":scope>.grh");
+ if(grh&&list.querySelector(":scope>.pch")){const rest2=D("card dash-rest");while(grh.nextSibling)rest2.append(grh.nextSibling);rest2.prepend(grh);low.dataset.r="1";low.rest=rest2}
+ hm.remove();cat.remove();
+ a.append(top,kpi,r1,r2);if(low.rest)a.append(low.rest);a.append(low);if(foot)a.append(foot)}
+matchMedia("(min-width:900px)").addEventListener("change",()=>{if(tab==="home")render()});
 let ht="buy";let backTo="more";
 /* список «Закупать» в PDF: размеры по радиусам и пустая колонка для заказа */
 function buyPdfPages(L){
@@ -3173,6 +3419,8 @@ function tireTools(){
  ex.onclick=()=>{close();exportTires()};
  dl.onclick=()=>{close();delRimDlg()};
  ca.onclick=close;o.onclick=e=>{if(e.target===o)close()};document.body.append(o)}
+const deskW=()=>matchMedia("(min-width:900px)").matches;let drwY=0;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&tab==="tires"&&deskW()&&!document.querySelector(".ov")&&Object.values(open).some(Boolean)){open={};render()}});
 function rTires(a){if(!NW())tcond="all";
  const fx=i=>(tcond==="all"||(tcond==="u"?!!i.u:!i.u))&&tfOk(i),G0=groups().map(g=>({size:g.size,items:g.items.filter(i=>!i.s&&fx(i)),sold:TF.st==="all"?g.items.filter(i=>i.s&&fx(i)):[]})).filter(g=>g.items.length||g.sold.length),T=G0.reduce((x,g)=>{const q=st(g);return[x[0]+q.t,x[1]+q.s,x[2]+q.l]},[0,0,0]);
  const sb=$(`<div class="srch tsrch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sq" data-sz="1" type="search" inputmode="numeric" enterkeyhint="search" autocomplete="off" placeholder="Размер" value="${esc(qs)}"><span class="sdv"></span><input id="sb" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" placeholder="Фирма" value="${esc(qb)}"><button type="button" class="sx" aria-label="Очистить"${qs||qb?"":" hidden"}><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button type="button" class="fb">Фильтры${tfCount()?`<span class="fbn">${tfCount()}</span>`:""}</button><button type="button" class="fb tm" aria-label="Действия" style="font-size:calc(22px*var(--fs,1));line-height:1;padding:0 2px 0 12px">⋮</button></div>`);
@@ -3186,12 +3434,15 @@ function rTires(a){if(!NW())tcond="all";
  const rc=$(`<div class="chips hs" style="padding:0 0 12px;border:0"></div>`);["all",...new Set(G0.map(g=>rimOf(g.size)))].forEach(r=>{const b=$(`<button class="chip ${rimF===r?"on":""}">${r==="all"?"Все радиусы":r}</button>`);b.onclick=()=>{rimF=r;render()};rc.append(b)});rimF="all";
  const SQ=qs||qb,dq=qs.replace(/\D/g,""),bq0=qb.trim().toLowerCase(),mq=i=>(!qs.trim()||(dq?String(i.size).replace(/\D/g,"").includes(dq):String(i.size).toLowerCase().includes(qs.trim().toLowerCase())))&&(!bq0||(String(i.b)+" "+(i.n||"")).toLowerCase().includes(bq0)),G=SQ?G0.map(g=>({size:g.size,items:g.items.filter(mq),sold:g.sold.filter(mq)})).filter(g=>g.items.length||g.sold.length):G0.filter(g=>rimF==="all"||rimOf(g.size)===rimF);
  {const L=G0.flatMap(g=>g.items).filter(i=>!i.df),K=kitSt(L),kq=K.kq+K.pq,nb=NW()?`<div class="its">новых ${G0.reduce((x,g)=>x+g.items.filter(i=>!i.df&&!i.u).length,0)} · б/у ${G0.reduce((x,g)=>x+g.items.filter(i=>!i.df&&i.u).length,0)}</div>`:"",tl=(t,v,sub,c)=>`<div class="itl"><div class="itk">${t}</div><div class="itv"${c?` style="color:${c}"`:""}>${v}</div><div class="its">${sub}</div></div>`;
- a.append($(`<div class="itw"><div class="itg" style="margin-top:0">${tl("Комплектов",K.k,K.kq+" шт","var(--ac)")+tl("Пар",K.p,K.pq+" шт","var(--ac)")+tl("Штучных",L.length-kq,"шт")+tl("Всего",L.length,"шт")}</div></div>`))}
- const pc=S.tires.filter(t=>t.df&&!t.rt).length,rl=$(`<div class="itw"><div class="itl itr"><div class="itx"><div class="itk">К возврату поставщику</div><div class="its">${pc?"шины с браком, ещё не возвращены":"нет шин к возврату"}</div></div><div class="itv" style="color:${pc?"var(--bad)":"var(--mut)"}">${pc} шт</div><i class="chev"></i></div></div>`);rl.onclick=()=>{backTo="tires";tab="ret";render();scrollTo(0,0)};a.append(rl);
- let lr="";G.forEach(g=>{const rm=rimOf(g.size);if(rm!==lr){lr=rm;const z=G0.filter(x=>rimOf(x.size)===rm).reduce((x,y)=>{const q=st(y);return[x[0]+q.t,x[1]+q.l]},[0,0]);const ro=openR[rm]||!!SQ,tb=$(`<div class="card" style="margin-bottom:8px${ro?";background:color-mix(in srgb,var(--ac) 10%,var(--card))":""}"><div class="gh"><b style="font-size:calc(17px*var(--fs,1));font-weight:700;flex:none;min-width:44px">${rm}</b><span class="rgrp" style="flex:1"><span class="rav">в наличии <b style="color:${z[1]?"var(--ok)":"var(--mut)"};font-size:calc(17px*var(--fs,1))">${z[1]}</b> шт</span>${(()=>{const K=kitSt(G0.filter(x=>rimOf(x.size)===rm).flatMap(x=>x.items));return K.k||K.p?`<b class="rkit" style="color:var(--ac)">${K.k&&K.p?"компл. "+K.k+" · пар "+K.p:kitSub(K)}</b>`:""})()}</span><i class="chev ${ro?"o":""}"></i></div></div>`);tb.onclick=()=>{openR[rm]=!openR[rm];render()};a.append(tb)}
+ a.append($(`<div class="itw statw"><div class="itg" style="margin-top:0">${tl("Комплектов",K.k,K.kq+" шт","var(--ac)")+tl("Пар",K.p,K.pq+" шт","var(--ac)")+tl("Штучных",L.length-kq,"шт")+tl("Всего",L.length,"шт")}</div></div>`))}
+ const pc=S.tires.filter(t=>t.df&&!t.rt).length,rl=$(`<div class="itw retw"><div class="itl itr"><div class="itx"><div class="itk">К возврату поставщику</div><div class="its">${pc?"шины с браком, ещё не возвращены":"нет шин к возврату"}</div></div><div class="itv" style="color:${pc?"var(--bad)":"var(--mut)"}">${pc} шт</div><i class="chev"></i></div></div>`);rl.onclick=()=>{backTo="tires";tab="ret";render();scrollTo(0,0)};a.append(rl);
+ let lr="",lrFirst=0;G.forEach(g=>{const rm=rimOf(g.size);if(rm!==lr){lr=rm;const z=G0.filter(x=>rimOf(x.size)===rm).reduce((x,y)=>{const q=st(y);return[x[0]+q.t,x[1]+q.l]},[0,0]);const ro=openR[rm]||!!SQ,tb=$(`<div class="card rimh${ro?" open":""}" style="margin-bottom:8px${ro?";background:color-mix(in srgb,var(--ac) 10%,var(--card))":""}"><div class="gh"><b style="font-size:calc(17px*var(--fs,1));font-weight:700;flex:none;min-width:44px">${rm}</b><span class="rgrp" style="flex:1"><span class="rav">в наличии <b style="color:${z[1]?"var(--ok)":"var(--mut)"};font-size:calc(17px*var(--fs,1))">${z[1]}</b> шт</span>${(()=>{const K=kitSt(G0.filter(x=>rimOf(x.size)===rm).flatMap(x=>x.items));return K.k||K.p?`<b class="rkit" style="color:var(--ac)">${K.k&&K.p?"компл. "+K.k+" · пар "+K.p:kitSub(K)}</b>`:""})()}</span><i class="chev ${ro?"o":""}"></i></div></div>`);if(!lrFirst){lrFirst=1;a.append($(`<div class="szh rh">Радиусы</div>`))}
+   if(ro)a.append($(`<div class="szh sz"><span>Размеры</span> <b>${rm}</b></div>`));
+   tb.onclick=()=>{const v=!openR[rm];if(deskW()){openR={};open={}}openR[rm]=v;render()};a.append(tb)}
   if(!(openR[rm]||SQ))return;
-  const q=st(g),o=open[g.size]||!!SQ,av=avg(g.items),c=$(`<div class="card"><div class="gh sgh"><b>${esc(g.size)}</b><span>${q.t?"осталось "+q.l+" из "+q.t+(av!==null?" · ~"+av+" дн":""):"нет в наличии"}${(()=>{const t=kitSub(kitSt(g.items));return t?" · "+t:""})()}${g.sold.length?" · продано "+g.sold.length:""} </span><i class="chev ${o?"o":""}"></i></div></div>`);
-  c.firstChild.onclick=()=>{open[g.size]=!o;render()};
+  const q=st(g),o=open[g.size]||!!SQ,av=avg(g.items),c=$(`<div class="card szc"><div class="gh sgh"><b>${esc(g.size)}</b><span>${q.t?"осталось "+q.l+" из "+q.t+(av!==null?" · ~"+av+" дн":""):"нет в наличии"}${(()=>{const t=kitSub(kitSt(g.items));return t?" · "+t:""})()}${g.sold.length?" · продано "+g.sold.length:""} </span><i class="chev ${o?"o":""}"></i></div></div>`);
+  c.firstChild.onclick=()=>{if(deskW()){if(SQ){qs=qb="";openR={[rm]:true};open={[g.size]:true}}else open={[g.size]:!o};drwY=0}else open[g.size]=!o;render()};
+  if(o&&!SQ){c.classList.add("drw-on");c.onscroll=()=>drwY=c.scrollTop;setTimeout(()=>c.scrollTop=drwY,0);if(deskW()){const bg=$(`<div class="drw-bg"></div>`);bg.onclick=()=>{open={};render()};a.append(bg,$(`<div class="szph"></div>`))}}
   if(o)kitView(g.items).forEach(it=>{
    const prl=[it.sup?"поставщик "+esc(it.sup):"",hasP(it.buy)?"закуп "+m(it.buy):"",hasP(it.sell)?"продажа "+m(it.sell):""].filter(Boolean).join(" · "),ag=age(it),sub=it.s?("продано"+(it.sd?" "+fd(it.sd):"")+(ag!==null?" · за "+ag+" дн":"")):("добавлено "+fd(it.a)+(ag!==null?" · лежит "+ag+" дн":""));
    const r=$(`<div class="row ${it.s?"s":""}${it.df?" df":""}">${phOf(it)?`<img class="tph" src="${esc(phOf(it))}" alt="">`:""}<div class="n" style="cursor:pointer">${esc(it.b)}${it.kid?`<div><span class="tag" style="margin:3px 0 0;font-size:calc(13px*var(--fs,1));font-weight:600;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">${it._kl===it._ko?(it._ko===2?"Пара":"Комплект")+" · "+it._ko+" шт":(it._ko===2?"Была пара (":"Был комплект (")+it._ko+" шт) · осталось "+it._kl+" шт"}</span></div>`:""}${it.u?`<span class="tag">б/у</span>`:""}${it.lf?`<span class="tag" style="background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)">от клиента</span>`:""}${it.df?`<span class="tag ${it.rt?"":"bad"}">${it.rt?"возвращён":"брак"}</span>`:""}<div class="sub" style="text-decoration:none">${sub}</div>${prl?`<div class="sub pr2">${prl}</div>`:""}</div></div>`);
@@ -3672,7 +3923,8 @@ function rCDebts(a){
  a.append(c);
  a.append($(`<div class="foot">Нажмите на клиента, чтобы внести оплату или отметить долг оплаченным. Продажа в долг записывается в чек целиком, а здесь хранится, сколько клиент ещё должен.</div>`))}
 function rCash(a){
- const nOpenD=(S.cdebts||[]).filter(x=>cdLeft(x)>0.004).length,md=$(`<div class="seg s5"><button class="${cmode==="sale"?"on":""}">Продажа</button><button class="${cmode==="chk"?"on":""}">Смены</button><button class="${cmode==="debt"?"on":""}">Долги${nOpenD?` <span class="cnt">${nOpenD}</span>`:""}</button><button class="${cmode==="ret"?"on":""}">${IC.undo} Возврат</button></div>`),[mb1,mb3,mb4,mb2]=md.querySelectorAll("button");mb1.onclick=()=>{cmode="sale";render()};mb3.onclick=()=>{cmode="chk";render()};mb4.onclick=()=>{cmode="debt";render()};mb2.onclick=()=>{cmode="ret";render()};a.append(md);
+ const nOpenD=(S.cdebts||[]).filter(x=>cdLeft(x)>0.004).length,md=$(`<div class="seg s5"><button class="${cmode==="sale"?"on":""}">Продажа</button><button class="${cmode==="chk"?"on":""}">Смены</button><button class="${cmode==="debt"?"on":""}">Долги${nOpenD?` <span class="cnt">${nOpenD}</span>`:""}</button><button class="${cmode==="ret"?"on":""}">${IC.undo} Возврат</button></div>`),[mb1,mb3,mb4,mb2]=md.querySelectorAll("button");mb1.onclick=()=>{cmode="sale";render()};mb3.onclick=()=>{cmode="chk";render()};mb4.onclick=()=>{cmode="debt";render()};mb2.onclick=()=>{cmode="ret";render()};
+ if(matchMedia("(min-width:900px)").matches){const t=document.createElement("div");t.className="pos-top";t.append(md);a.append(t)}else a.append(md);
  if(cmode==="chk"){rChecks(a);return}
  if(cmode==="debt"){rCDebts(a);return}
  if(cmode==="ret"){rRefund(a);return}
@@ -3698,7 +3950,7 @@ function rCash(a){
  if(isOpen){const A=shA(),ix=A.findIndex(x=>x.id===csh),nx=(A[ix<0||ix>=A.length-1?0:ix+1]||{n:""}).n,b=$(`<button class="btn" style="flex:1;margin:0;background:var(--bad);color:#fff">Закрыть ${esc(shAcc(csh))}</button>`);
   b.onclick=()=>afterBusy(()=>splitPop(curL(),getReg(cdate,csh),{title:"Закрытие смены",ok:"Закрыть смену",note:"После закрытия я предложу открыть смену «"+nx+"».",run:async cm=>{const cd0=cdate,cs0=csh,nr=nextReg(cdate,csh);await act("closeShift",{d:cd0,sh:cs0,cm});goTo(nr);toast("Смена «"+shN(cs0)+"» · "+fdl(cd0)+" закрыта",3000);
        const q=dlg("Открыть следующую смену?",$(`<div class="pi">Смена «${esc(shN(cs0))}» закрыта.<br>Открыть смену «${esc(shN(nr.sh))}» · ${fdl(nr.d)}?</div>`),async()=>{await act("openShift",{d:nr.d,sh:nr.sh});goTo(nr);toast("Смена «"+shN(nr.sh)+"» · "+fdl(nr.d)+" открыта",3000)},"Да, открыть");q.classList.add("mid");q.querySelector(".cn").textContent="Нет"}}));shRow.append(b)}
- else{if(reg){const sb2=$(`<button class="btn g" style="margin-bottom:10px">${IC.pencil} Расчёт с мастером</button>`);sb2.onclick=()=>afterBusy(()=>splitPop(curL(),getReg(cdate,csh),{title:"Расчёт смены",ok:"Сохранить",run:cm=>act("setSplit",{d:cdate,sh:csh,cm})}));FB.push(sb2)}const b=$(`<button class="btn" style="flex:1;margin:0;background:var(--ac);color:#fff">Открыть смену «${esc(shN(csh))}»</button>`);
+ else{if(reg){const sb2=$(`<button class="btn g" style="margin-bottom:10px">${IC.pencil} Расчёт с мастером</button>`);sb2.onclick=()=>afterBusy(()=>splitPop(curL(),getReg(cdate,csh),{title:"Расчёт смены",ok:"Сохранить",run:cm=>act("setSplit",{d:cdate,sh:csh,cm})}));FB.push(sb2)}const b=$(`<button class="btn" style="flex:1;margin:0;background:var(--ok);color:#fff">Открыть смену «${esc(shN(csh))}»</button>`);
   const go=()=>{const d0=cdate,s0=csh;return act("openShift",{d:d0,sh:s0}).then(()=>toast("Смена «"+shN(s0)+"» · "+fdl(d0)+" открыта",3000))};
   b.onclick=()=>op?confirmDel("Закрыть «"+shN(op.sh)+" "+fdl(op.d)+"» и открыть эту",go):go();shRow.append(b)}
  a.append($(`<div class="sech">Быстрая продажа</div>`));
@@ -3710,7 +3962,37 @@ function rCash(a){
  punchedList(a,L);
  a.append($(`<div style="height:20px"></div>`));
   FB.forEach(z=>{z.style.marginTop="12px";z.style.marginBottom="0";a.append(z)});
- a.append($(`<div style="height:16px"></div>`))}
+ a.append($(`<div style="height:16px"></div>`));posLayout(a)}
+/* касса на компьютере: товары слева, чек справа (только перестановка готовых блоков) */
+function posLayout(a){
+ if(!matchMedia("(min-width:900px)").matches)return;
+ const q=c=>a.querySelector(":scope>"+c),top=q(".pos-top"),shd=q(".cdrow"),row=q(".shrow"),gr=q(".tiles"),sold=q(".sold"),sc=[...a.children].find(e=>e.querySelector(":scope>.kpi"));
+ if(!top||!shd||!row||!gr||!sold||!sc)return;
+ const D=c=>{const e=document.createElement("div");e.className=c;return e},pos=D("pos"),l=D("pos-l"),r=D("pos-r"),list=D("pos-list"),act=D("pos-act");
+ const xc=row.nextElementSibling!==sc&&row.nextElementSibling.classList.contains("card")?row.nextElementSibling:null,after=[];
+ for(let e=sold.nextElementSibling;e;e=e.nextElementSibling)if(e.matches("button"))after.push(e);
+ top.append(shd);
+ l.append(gr.previousElementSibling,gr);
+ const title=sold.previousElementSibling,th=D("pos-th");th.innerHTML="<span>Название</span><span>Сумма</span>";
+ list.append(sold);if(xc)list.append(xc);
+ act.append(...after,row);
+ r.append(title,th,list,sc,act);pos.append(l,r);a.append(pos)}
+matchMedia("(min-width:900px)").addEventListener("change",()=>{if(tab==="cash")render()});
+/* боковое меню: сворачивается целиком и по разделам, выбор запоминается в браузере */
+function sideExtra(side,nav){
+ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ const bg=document.createElement("button");bg.type="button";bg.className="sd-bg";bg.setAttribute("aria-label","Меню");
+ bg.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+ const mini=v=>{document.documentElement.classList.toggle("sdmin",v);bg.setAttribute("aria-expanded",!v)};
+ bg.onclick=()=>{const v=!document.documentElement.classList.contains("sdmin");mini(v);set("sdMin",v?"1":"")};
+ side.prepend(bg);mini(get("sdMin")==="1");
+ nav.querySelectorAll(".ni").forEach(b=>b.title=b.textContent.trim());
+ const shut=new Set((get("sdShut")||"").split(",").filter(Boolean));
+ nav.querySelectorAll("h6").forEach((h,i)=>{const k=String(i),items=[];for(let e=h.nextElementSibling;e&&e.tagName!=="H6";e=e.nextElementSibling)items.push(e);
+  const draw=()=>{const c=shut.has(k);h.classList.toggle("shut",c);h.setAttribute("aria-expanded",!c);items.forEach(e=>e.classList.toggle("sd-off",c))};
+  h.tabIndex=0;h.setAttribute("role","button");
+  h.onclick=()=>{shut.has(k)?shut.delete(k):shut.add(k);set("sdShut",[...shut].join(","));draw()};
+  h.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();h.click()}};draw()})}
 const afterBusy=f=>{const t=()=>busy?setTimeout(t,30):f();t()};
 const curL=()=>S.cash.filter(c=>c.d===cdate&&shOf(c)===csh);
 function goReg(o){cdate=o.d;csh=o.sh;cinit=true;tab="cash";render();scrollTo(0,0)}
@@ -4115,6 +4397,7 @@ window.liveRefresh=(n)=>{n=n||0;if(!PIN||!ready||document.hidden)return;if(busy)
   b.onclick=()=>{if(tab==="rcvE"&&rcv0){try{leaveRcv()}catch(e){}}
    if(n[0]==="buy"&&tab==="buy"&&pur.pick){pur.pick=false}
    invCur=null;backTo="more";tab=n[0];render();scrollTo(0,0)};nav.append(b)});
+ sideExtra(side,nav);
  const lg=side.querySelector(".lang");[["ru","RU"],["az","AZ"],["en","EN"]].forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.dataset.l=k;b.textContent=l;b.onclick=()=>{if(LANG!==k)setLang(k)};lg.append(b)});
   document.body.append(side);
  const sync=()=>{try{const nb=analyze().filter(x=>x.rec==="buy").length,ti=side.querySelector('.ni[data-t="tinfo"]');if(ti){let c=ti.querySelector(".cnt");if(nb>0){if(!c){c=document.createElement("span");c.className="cnt";c.style.cssText="flex:none;margin-left:auto";ti.append(c)}c.textContent=nb}else if(c)c.remove()}}catch(e){}
@@ -4246,7 +4529,7 @@ window.liveRefresh=(n)=>{n=n||0;if(!PIN||!ready||document.hidden)return;if(busy)
 const short=t=>t.replace(new RegExp(" ?"+new Date().getFullYear(),"g"),"").replace(/ г\./g,"");
 const pack=()=>{if(document.body.dataset.tab==="settings")return;
  const groups=[];let g=[];const end=()=>{if(g.length)groups.push(g);g=[]};
- for(const el of [...app.children].flatMap(c=>c.classList.contains("topfix")?[...c.children]:[c])){if(el.classList.contains("fbar")||el.classList.contains("fhide")||el.style.display==="none"){end();continue}
+ for(const el of [...app.children].flatMap(c=>c.classList.contains("topfix")?[...c.children]:[c])){if(el.classList.contains("dash-top")||el.classList.contains("pos-top")||el.classList.contains("fbar")||el.classList.contains("fhide")||el.style.display==="none"){end();continue}
   const d=el.matches(".dint")?el:el.querySelector(".dint:not(.fhide)");
   if(el.matches(".seg.hper,.seg.fdd"))g.push({seg:el,at:el});
   else if(el.matches(".seg")){el.classList.add("fpill");end()}
@@ -4315,4 +4598,82 @@ html body #app#app .login .btn{margin-top:4px!important;border-radius:999px}
 :root[data-theme=dark] body #app#app .login input.le,:root[data-theme=dark] body #app#app .login input.lp{background:#1C1C1E;border-color:transparent;color:#F5F5F7}
 :root[data-theme=dark] body #app#app .login input::placeholder{color:#8E8E93}
 :root[data-theme=dark] body #app#app .login input.le:focus,:root[data-theme=dark] body #app#app .login input.lp:focus{background:#242426;border-color:#48484A!important}
-</style><style>html body .login .brandlogo{margin-top:7vh}</style><style>html body #app#app .login .card{position:relative;top:calc(-1 * clamp(0px,100dvh - 610px,108px))}</style><style>html body #app#app .login .btn{position:relative;top:calc(-1 * clamp(0px,100dvh - 610px,38px))}</style></body></html>
+</style><style>html body .login .brandlogo{margin-top:7vh}</style><style>html body #app#app .login .card{position:relative;top:calc(-1 * clamp(0px,100dvh - 610px,108px))}</style><style>html body #app#app .login .btn{position:relative;top:calc(-1 * clamp(0px,100dvh - 610px,38px))}</style><style id="desk-2026">
+@media screen and (min-width:900px){
+html body #side#side{margin:12px 0 12px 12px;top:12px!important;bottom:12px!important;height:calc(100vh - 24px)!important;box-sizing:border-box;border-radius:28px;overflow-x:hidden;scrollbar-width:thin;
+ background:radial-gradient(260px 220px at 0% 0%,rgba(90,170,255,.38),transparent 70%),radial-gradient(280px 260px at 110% 45%,rgba(175,130,255,.28),transparent 70%),radial-gradient(260px 240px at 0% 100%,rgba(80,220,200,.30),transparent 70%),rgba(255,255,255,.45)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.75)!important;
+ box-shadow:inset 0 1px 1px #fff,inset 0 -10px 24px -16px rgba(255,255,255,.9),0 0 0 .5px rgba(30,50,90,.14),0 18px 44px -20px rgba(30,50,90,.4)}
+html body #side#side button,html body #side#side a{border-radius:14px;transition:background .15s,box-shadow .15s}
+html body #side#side button:hover{background:rgba(255,255,255,.55)!important}
+html body #side#side button.on,html body #side#side button.act,html body #side#side button[aria-current]{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55))!important;color:var(--ac)!important;font-weight:700;box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(30,50,90,.12),0 8px 18px -10px rgba(30,50,90,.45)}
+html body #side#side button.on *,html body #side#side button.act *,html body #side#side button[aria-current] *{color:var(--ac)!important}
+:root[data-theme=dark] body #side#side{background:radial-gradient(260px 220px at 0% 0%,rgba(60,130,255,.30),transparent 70%),radial-gradient(280px 260px at 110% 45%,rgba(150,90,255,.22),transparent 70%),radial-gradient(260px 240px at 0% 100%,rgba(30,180,170,.22),transparent 70%),rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 44px -20px #000}
+:root[data-theme=dark] body #side#side button:hover{background:rgba(255,255,255,.08)!important}
+:root[data-theme=dark] body #side#side button.on,:root[data-theme=dark] body #side#side button.act,:root[data-theme=dark] body #side#side button[aria-current]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+html body #app#app{padding-bottom:48px}
+html body #app#app .th h1,html body #app#app .th h2{font-size:34px!important;letter-spacing:-.025em;font-weight:800}
+html body #app#app .card{border:1px solid color-mix(in srgb,var(--bd) 70%,transparent)!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -20px rgba(16,24,40,.28)!important}
+html body #app#app .card .row{transition:background .15s}
+html body #app#app .card .row:hover{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+html body #app#app .big{font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html body #app#app .sech{font-size:18px;font-weight:800;margin-top:22px}
+html body #app#app .seg{background:var(--fill)!important;border-radius:16px!important;padding:4px;gap:4px}
+html body #app#app .seg button{border-radius:12px!important;min-height:40px}
+html body .btn{min-height:46px;border-radius:14px!important}
+html body button{cursor:pointer}
+html body button{transition:transform .15s,filter .15s,box-shadow .15s}
+html body .btn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 10px 22px -12px rgba(16,24,40,.45)}
+html body button:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+html body #app#app :has(>.tile){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;gap:14px!important}
+html body #app#app .tile{width:auto!important;min-height:128px;border-radius:20px!important;border:1px solid var(--bd)!important;background:var(--card)!important;transition:transform .15s,border-color .15s,box-shadow .15s}
+html body #app#app .tile b{font-size:17px}
+html body #app#app .tile:hover{transform:translateY(-3px);border-color:var(--ac)!important;box-shadow:0 16px 30px -18px color-mix(in srgb,var(--ac) 70%,transparent)}
+html body .ov{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body .ov:not(.cen):not(.mv){align-items:center!important;justify-content:center!important}
+html body .ov .sh{width:min(640px,92vw)!important;max-height:88vh!important;border-radius:24px!important}
+html body .ov .dlg{border-radius:24px!important;box-shadow:0 30px 80px -24px rgba(0,0,0,.45)}
+html body .ov.cen .dlg:not(.wide){max-width:480px}
+}
+@media screen and (min-width:900px) and (prefers-reduced-motion:reduce){html body button{transition:none!important;transform:none!important}}
+</style>
+<style id="desk-xfab">@media screen and (min-width:900px){
+html body #app#app .fab.xfab{position:static!important;display:flex!important;align-items:center;justify-content:center;gap:8px;width:max-content;height:44px;margin:4px 0 12px auto;padding:0 18px;border-radius:14px;font:inherit;font-weight:700;box-shadow:0 8px 18px -10px color-mix(in srgb,var(--ac) 80%,transparent)}
+html body #app#app .fab.xfab svg{width:20px;height:20px}
+html body #app#app .fab.xfab::after{content:attr(title)}
+}</style>
+<style id="desk-tires">.szh,.szph{display:none}
+@media screen and (min-width:900px){
+html body[data-tab=tires] #app#app>.szh{display:block;font-size:18px;font-weight:800;padding-top:6px}
+html body[data-tab=tires] #app#app>.szh.sz{order:1;border-top:2px solid var(--bd);padding-top:20px;margin-top:14px!important}
+html body[data-tab=tires] #app#app>.szph{display:block;order:1;grid-column:span 2;min-height:84px}
+html body[data-tab=tires] #app#app{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;align-content:start;max-width:1280px}
+html body[data-tab=tires] #app#app>*{grid-column:1/-1;min-width:0;margin:0!important}
+html body[data-tab=tires] #app#app>.statw{grid-column:span 6}
+html body[data-tab=tires] #app#app>.retw{grid-column:span 2}
+html body[data-tab=tires] #app#app :is(.statw,.retw) :is(.itg,.itl){height:100%;box-sizing:border-box;margin:0}
+html body[data-tab=tires] #app#app>.retw .itr{flex-wrap:wrap;align-content:center;cursor:pointer}
+html body[data-tab=tires] #app#app>.retw .itk{white-space:normal;line-height:1.2}
+html body[data-tab=tires] #app#app>.rimh{grid-column:span 1;cursor:pointer;transition:transform .15s,border-color .15s}
+html body[data-tab=tires] #app#app>.rimh:hover{transform:translateY(-2px);border-color:var(--ac)!important}
+html body[data-tab=tires] #app#app>.rimh .gh{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;text-align:center}
+html body[data-tab=tires] #app#app>.rimh .gh>b{font-size:22px!important}
+html body[data-tab=tires] #app#app>.rimh .rgrp{display:flex;flex-direction:column;align-items:center;font-size:12px}
+html body[data-tab=tires] #app#app>.rimh .rkit,html body[data-tab=tires] #app#app>.rimh .chev{display:none}
+html body[data-tab=tires] #app#app>.rimh.open{background:var(--ac)!important}
+html body[data-tab=tires] #app#app>.rimh.open *{color:#fff!important}
+html body[data-tab=tires] #app#app>.szc{order:1;grid-column:span 2;align-self:start;cursor:pointer}
+html body[data-tab=tires] #app#app>.szc:hover{border-color:var(--ac)!important}
+html body[data-tab=tires] #app#app>.szc .sgh{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:16px 18px;align-items:center}
+html body[data-tab=tires] #app#app>.szc .sgh>b{font-size:19px;grid-column:1}
+html body[data-tab=tires] #app#app>.szc .sgh>span{grid-column:1;grid-row:2;margin:0}
+html body[data-tab=tires] #app#app>.szc .sgh>.chev{grid-column:2;grid-row:1/3}
+html body[data-tab=tires] #app#app>.foot{order:2}
+html body[data-tab=tires] #app#app>.szc.drw-on{position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92vw);max-height:min(760px,86vh);overflow-y:auto;overscroll-behavior:contain;cursor:default;background:var(--card)!important;box-shadow:0 30px 90px -20px rgba(0,0,0,.45)!important}
+html body[data-tab=tires] #app#app>.drw-bg{position:fixed;inset:0;z-index:17;background:rgba(16,22,34,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html body[data-tab=tires] #app#app>.drw-on>.sgh{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--bd);cursor:pointer}
+html body[data-tab=tires] #app#app>.drw-on>.sgh>.chev{display:none}
+html body[data-tab=tires] #app#app>.drw-on>.sgh::after{content:"✕";grid-column:2;grid-row:1/3;width:36px;height:36px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+html body[data-tab=tires] #app#app>.drw-on .row{cursor:pointer;padding-top:14px;padding-bottom:14px}
+}</style>
+</body></html>
