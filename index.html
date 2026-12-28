@@ -1952,7 +1952,7 @@ const row=x=>D.tires.find(t=>t.id===x);
 function cdAdd(req,rc,sh){const b=req.debt;if(!b)return;
  const tot=Math.round(req.items.reduce((s,x)=>s+(Number(x.a)||0),0)*100)/100,paid=Math.min(tot,Math.max(0,Number(b.paid)||0)),left=Math.round((tot-paid)*100)/100;
  if(left<=0.004)return;
- D.cdebts.push({id:id(),rc:rc,sh:sh,d:req.d,name:String(b.name||"").trim(),ph:String(b.ph||"").trim(),a:left,tot:tot,paid0:paid,due:b.due||"",n:String(b.note||"").trim(),it:req.items.map(x=>(x.tl||x.s)+((Number(x.q)||1)>1?" ×"+x.q:"")).join(", "),pays:[]})}
+ D.cdebts.push({id:id(),rc:rc,sh:sh,d:req.d,name:String(b.name||"").trim(),ph:String(b.ph||"").trim(),a:left,tot:tot,paid0:paid,dm:1,due:b.due||"",n:String(b.note||"").trim(),it:req.items.map(x=>(x.tl||x.s)+((Number(x.q)||1)>1?" ×"+x.q:"")).join(", "),pays:[]})}
 function api(req){
  if(String(req.pin)!=="1234")return{ok:false,err:"pin"};
  const a=req.act;
@@ -1989,11 +1989,11 @@ function api(req){
   else if(a==="loanOpDel"){if(x)x.ops=x.ops.filter(o=>o.id!==req.op)}
   else if(a==="loanDel")D.loans=D.loans.filter(z=>z!==x)}
  else if(a==="addExp")D.exp.push({id:id(),d:req.d,n:req.n,a:Number(req.a),c:req.c||"",o:req.o||D.objs[0].id})
- else if(a==="editExp"){const x=D.exp.find(z=>z.id===req.id);if(x){x.d=req.d;x.n=req.n;x.a=Number(req.a);x.c=req.c||"";x.o=req.o||x.o;(D.power||[]).forEach(p=>{if(p.exp===x.id){p.sum=x.a;p.d=x.d}})}}
+ else if(a==="editExp"){const e=D.exp.find(z=>z.id===req.id),b=e&&e.dbt&&D.debts.find(z=>z.id===e.dbt),i=b?b.pays.findIndex(p=>p.d===e.d&&p.v===e.a):-1;if(i>=0)b.pays[i]={d:req.d,v:Number(req.a)};const x=D.exp.find(z=>z.id===req.id);if(x){x.d=req.d;x.n=req.n;x.a=Number(req.a);x.c=req.c||"";x.o=req.o||x.o;(D.power||[]).forEach(p=>{if(p.exp===x.id){p.sum=x.a;p.d=x.d}})}}
  else if(a==="addObj")D.objs.push({id:id(),n:req.n})
  else if(a==="renObj"){const o=D.objs.find(z=>z.id===req.id);if(o)o.n=req.n}
  else if(a==="delObj"){if(D.objs.length>1){const rest=D.objs.filter(z=>z.id!==req.id);D.exp.forEach(x=>{if(x.o===req.id)x.o=rest[0].id});D.objs=rest}}
- else if(a==="delExp"){D.exp=D.exp.filter(x=>x.id!==req.id);D.power=(D.power||[]).filter(p=>p.exp!==req.id)}
+ else if(a==="delExp"){const e=D.exp.find(z=>z.id===req.id),b=e&&e.dbt&&D.debts.find(z=>z.id===e.dbt),i=b?b.pays.findIndex(p=>p.d===e.d&&p.v===e.a):-1;if(i>=0)b.pays.splice(i,1);D.exp=D.exp.filter(x=>x.id!==req.id);D.power=(D.power||[]).filter(p=>p.exp!==req.id)}
  else if(a==="powerPay"){const P=D.power=D.power||[],last=P[P.length-1],prev=last?last.cur:Number(req.prev),cur=Number(req.cur);
   if(!(prev>=0&&cur>prev))return{ok:false,err:"новый показатель должен быть больше предыдущего"};
   const r=powerCalc(cur-prev),eid=id();D.exp.push({id:eid,d:req.d,n:"Свет: "+prev+" → "+cur,a:r.sum,c:"Свет",o:D.objs[0].id});P.push({id:id(),d:req.d,prev,cur,kwh:r.kwh,sum:r.sum,exp:eid});
@@ -2010,11 +2010,12 @@ function api(req){
  else if(a==="delItem"){const it=D.catalog.find(x=>x.id===req.id);if(it){D.nameTr=D.nameTr||{};D.nameTr[it.n]={az:it.az||"",en:it.en||""}}D.catalog=D.catalog.filter(x=>x.id!==req.id)}
  else if(a==="toDebt"){const c=D.cash.find(x=>x.id===req.id);if(c&&!c.rf&&!(c.rc&&(D.cdebts||[]).some(z=>z.rc===c.rc))){D.cdebts=D.cdebts||[];const rc=(D.rcN||0)+1;D.rcN=rc;c.rc=rc;cdAdd({d:c.d,debt:req.debt,items:[{s:c.s,a:c.a,q:c.q,tl:c.tl}]},rc,c.sh||"d")}}
   else if(a==="addCashMany"){const sh=shv(req.sh);ensureReg(req.d,sh,"c");const rc=(D.rcN||0)+1;D.rcN=rc;cdAdd(req,rc,sh);req.items.forEach((x,j)=>{D.cash.push({id:id(),rc:rc,d:req.d,sh:sh,s:x.s,a:Number(x.a),q:Number(x.q)||1,t:(req.at||Date.now())+j,tid:x.tid||"",tl:x.tl||"",cat:x.cat||"service",cost:Number(x.cost)||0,lf:x.lf?1:0});if(x.tid){const t=row(x.tid);if(t&&!t.s){t.s=1;t.sd=req.d}}})}
- else if(a==="payCDebt"){const x=(D.cdebts||[]).find(z=>z.id===req.id);if(x){const v=Math.max(0,Number(req.v)||0);if(v){x.pays=x.pays||[];x.pays.push({d:req.d,v:v});const left=Math.round((x.a-x.pays.reduce((q,p)=>q+p.v,0))*100)/100;if(left<=0.004)x.pd=req.d}}}
- else if(a==="undoCPay"){const x=(D.cdebts||[]).find(z=>z.id===req.id);if(x&&(x.pays||[]).length){x.pays.pop();delete x.pd}}
+ else if(a==="mcLoan"){const c=D.cash.find(x=>x.id===req.id);if(c)mcLoanAdd(D,c)}
+ else if(a==="payCDebt"){const x=(D.cdebts||[]).find(z=>z.id===req.id);if(x){const v=Math.max(0,Number(req.v)||0);if(v){x.pays=x.pays||[];x.pays.push({d:req.d,v:v,sh:req.sh,md:req.md});if(req.sh)ensureReg(req.d,req.sh,"c");const left=Math.round((x.a-(x.off||0)-x.pays.reduce((q,p)=>q+p.v,0))*100)/100;if(left<=0.004){x.pd=req.d;x.psh=req.sh}}}}
+ else if(a==="undoCPay"){const x=(D.cdebts||[]).find(z=>z.id===req.id);if(x&&(x.pays||[]).length){x.pays.pop();delete x.pd;delete x.psh}}
  else if(a==="editCDebt"){const x=(D.cdebts||[]).find(z=>z.id===req.id);if(x){x.name=String(req.name||"").trim()||x.name;x.ph=String(req.ph||"").trim()||x.ph;x.due=req.due||"";x.n=String(req.n||"").trim()}}
  else if(a==="delCDebt"){D.cdebts=(D.cdebts||[]).filter(z=>z.id!==req.id)}
- else if(a==="delCashMany"){const ids=new Set((req.ids||[]).filter(i=>{const c=D.cash.find(x=>x.id===i),g=c&&D.regs.find(x=>x.d===c.d&&x.sh===(c.sh||"d"));return !!g&&g.st==="o"})),L0=D.cash.filter(c=>ids.has(c.id));D.cash=D.cash.filter(c=>!ids.has(c.id));L0.forEach(c0=>{if(c0.tid&&!D.cash.some(c=>c.tid===c0.tid)){const t=row(c0.tid);if(t){t.s=0;t.sd="";t.ssh=""}}})}
+ else if(a==="delCashMany"){const ids=new Set((req.ids||[]).filter(i=>{const c=D.cash.find(x=>x.id===i),g=c&&D.regs.find(x=>x.d===c.d&&x.sh===(c.sh||"d"));return !!g&&g.st==="o"})),L0=D.cash.filter(c=>ids.has(c.id));D.cash=D.cash.filter(c=>!ids.has(c.id));L0.forEach(c0=>{if(c0.tid&&!D.cash.some(c=>c.tid===c0.tid)){const t=row(c0.tid);if(t){t.s=0;t.sd="";t.ssh=""}}});undoSale(D,L0)}
  else if(a==="closeShift"){const r=ensureReg(req.d,req.sh,"c"),t=addDays(0),n1=shift(req.d,1);
   r.st="c";r.ca=Date.now();if(req.cm==null)delete r.cm;else r.cm=Number(req.cm);
   const bk=r.bk;delete r.bk;}
@@ -2031,7 +2032,7 @@ function api(req){
  else if(a==="draftRcv"){D.rdr=D.rdr||[];const ls=(req.lines||[]).map(x=>({size:x.size,b:x.b,buy:pn(x.buy),q:Math.min(500,Math.max(1,parseInt(x.q)||1)),sell:pn(x.sell),n:String(x.n||""),u:x.u?1:0,kit:x.kit?1:0,ok:x.ok?1:0,ph:""})),r=D.rdr.find(z=>z.id===req.id);
   if(!ls.length)D.rdr=D.rdr.filter(z=>z.id!==req.id);else{const o={id:req.id,pid:req.pid||"",sup:String(req.sup||""),d:req.d,man:req.man?1:0,lines:ls};if(r)Object.assign(r,o);else D.rdr.push(o)}}
  else if(a==="addDebt")D.debts.push({id:id(),sup:String(req.sup||"").trim(),a:Number(req.a)||0,d:req.d,due:req.due||"",n:req.n||"",pays:[]})
- else if(a==="payDebt"){const x=D.debts.find(z=>z.id===req.id);if(x){const v=Math.max(0,Number(req.v)||0);if(v){x.pays.push({d:req.d,v});D.exp.push({id:id(),d:req.d,n:"Оплата долга: "+x.sup,a:v,c:"Долги поставщикам",o:D.objs[0].id})}if(req.due!==undefined)x.due=req.due}}
+ else if(a==="payDebt"){const x=D.debts.find(z=>z.id===req.id);if(x){const v=Math.max(0,Number(req.v)||0);if(v){x.pays.push({d:req.d,v});D.exp.push({id:id(),d:req.d,n:"Оплата долга: "+x.sup,a:v,c:"Долги поставщикам",o:D.objs[0].id,dbt:x.id,man:x.pid?0:1})}if(req.due!==undefined)x.due=req.due}}
  else if(a==="editPurchase"){const p=D.purch.find(z=>z.id===req.id);if(p&&!p.rcv){let tot=0,cnt=0;(req.items||[]).forEach(x=>{const q=Math.min(500,Math.max(1,parseInt(x.q)||1)),c=pn(x.buy);tot+=q*(c||0);cnt+=q});
   tot=Math.round(tot*100)/100;const paid=Math.max(0,Number(req.paid)||0),left=Math.round((tot-paid)*100)/100;
   p.items=(req.items||[]).map(x=>({kit:x.kit?1:0,u:x.u?1:0,size:x.size,b:x.b,buy:pn(x.buy),q:Math.min(500,Math.max(1,parseInt(x.q)||1))}));p.cnt=cnt;p.tot=tot;p.paid=paid;p.due=req.due||"";if(p.draft&&req.d)p.d=req.d;delete p.draft;
@@ -2050,8 +2051,8 @@ function api(req){
  else if(a==="makeKit"){let ids=(req.ids||[]).filter(i=>row(i));ids=ids.length>=4?ids.slice(0,4):ids.length>=2?ids.slice(0,2):[];const k=id();ids.forEach(i=>{row(i).kid=k})}
  else if(a==="unKit")D.tires.forEach(t=>{if(t.kid===req.kid)delete t.kid});
  else if(a==="delDebt")D.debts=D.debts.filter(z=>z.id!==req.id)
- else if(a==="refund"){const c=D.cash.find(x=>x.id===req.id);if(c&&!c.rf){c.rf=req.d;c.rfm=Number(req.mc)||0;c.rsh=req.sh||c.sh;if(c.tid){const t=row(c.tid);if(t){t.s=0;t.sd="";t.ssh="";if(req.sup){t.df=req.d;t.dn=String(req.note||"").trim()||"возврат от клиента";t.rt=""}}}}}
- else if(a==="delCheck"&&D.cash.filter(c=>c.rc===req.rc).every(c=>{const g=D.regs.find(x=>x.d===c.d&&x.sh===(c.sh||"d"));return !!g&&g.st==="o"})){D.cdebts=(D.cdebts||[]).filter(x=>x.rc!==req.rc);const L0=D.cash.filter(c=>c.rc===req.rc);D.cash=D.cash.filter(c=>c.rc!==req.rc);L0.forEach(c0=>{if(c0.tid&&!D.cash.some(c=>c.tid===c0.tid)){const t=row(c0.tid);if(t){t.s=0;t.sd="";t.ssh=""}}})}
+ else if(a==="refund"){const c=D.cash.find(x=>x.id===req.id),Z=c&&c.rc?(D.cdebts||[]).find(q=>q.rc===c.rc):null;if(c&&!c.rf&&(D.regs||[]).some(g=>g.d===c.d&&g.sh===(c.sh||"d")&&g.st==="o")&&(!Z||D.cash.filter(q=>q.rc===c.rc).length===1)){/* возврат в день продажи: как будто продажи не было */if(Z)D.cdebts=D.cdebts.filter(q=>q!==Z);D.cash=D.cash.filter(q=>q!==c);if(c.tid&&!D.cash.some(q=>q.tid===c.tid)){const t=row(c.tid);if(t){t.s=0;t.sd="";t.ssh="";if(req.sup){t.df=req.d;t.dn=String(req.note||"").trim()||"возврат от клиента";t.rt=""}}}}else if(c&&!c.rf){refundDebts(D,c,req);c.rf=req.d;c.rfm=Number(req.mc)||0;if(req.cut&&req.cut.length)c.cut=req.cut;c.rsh=req.sh||c.sh;c.rsup=req.sup?1:0;/* возврат в другой день: деньги клиенту идут в расходы этого дня */c.rfx=1;{const v=Math.round((c.a-(c.rfo||0))*100)/100;if(v>0)D.exp.push({id:id(),d:req.d,n:"Возврат: "+(c.tl||c.s)+" (продано "+String(c.d).split("-").reverse().join(".")+")",a:v,c:"Возврат",o:D.objs[0].id,sale:c.id})}if(c.tid){const t=row(c.tid);if(t){t.s=0;t.sd="";t.ssh="";if(req.sup){t.df=req.d;t.dn=String(req.note||"").trim()||"возврат от клиента";t.rt=""}}}}}
+ else if(a==="delCheck"&&D.cash.filter(c=>c.rc===req.rc).every(c=>{const g=D.regs.find(x=>x.d===c.d&&x.sh===(c.sh||"d"));return !!g&&g.st==="o"})){D.cdebts=(D.cdebts||[]).filter(x=>x.rc!==req.rc);const L0=D.cash.filter(c=>c.rc===req.rc);D.cash=D.cash.filter(c=>c.rc!==req.rc);L0.forEach(c0=>{if(c0.tid&&!D.cash.some(c=>c.tid===c0.tid)){const t=row(c0.tid);if(t){t.s=0;t.sd="";t.ssh=""}}});undoSale(D,L0)}
   else if(a==="delCash"){const c0=D.cash.find(c=>c.id===req.id);D.cash=D.cash.filter(c=>c.id!==req.id);if(c0&&c0.tid&&!D.cash.some(c=>c.tid===c0.tid)){const t=row(c0.tid);if(t){t.s=0;t.sd="";t.ssh=""}}}
  else if(a==="setSplit"){const r=D.regs.find(x=>x.d===req.d&&x.sh===req.sh);if(r){if(req.cm==null)delete r.cm;else r.cm=Number(req.cm)}}
  else if(a==="editCash"){const c=D.cash.find(x=>x.id===req.id),g=c&&D.regs.find(x=>x.d===c.d&&x.sh===(c.sh||"d"));if(c&&!c.rf&&g&&g.st==="o"&&!(c.rc&&(D.cdebts||[]).some(z=>z.rc===c.rc))){c.a=Math.max(0,Number(req.a)||0);c.q=c.tid?c.q:Math.max(1,Math.round(Number(req.q))||c.q||1)}}
@@ -2266,7 +2267,7 @@ window.google={script:{run:{withSuccessHandler(f){const r=Object.create(this);r.
   const j2=req.act!=="get"&&SYNC_URL?(req.oid=mkOid(),req.at=Date.now(),HELD.test(req.act)&&(req.hold=1),JSON.stringify(req)):j;
   if(SYNC_URL&&!(HELD.test(req.act)&&pulled))await pull();
   let j3=j2;if(SYNC_URL&&req.hold){const c=D.cash.find(x=>req.act==="delCheck"?x.rc===req.rc:x.id===(req.id||(req.ids||[])[0]));if(c){req.hd=c.d;req.hs=c.sh||"d";if(req.act==="delCheck")req.ids=D.cash.filter(x=>x.rc===req.rc).map(x=>x.id);j3=JSON.stringify(req)}}
-    if(SYNC_URL&&!req.hold&&/^(refund|delCash|payCDebt|undoCPay|editCDebt|delCDebt)$/.test(req.act)){const w=OUT.map(q=>JSON.parse(q)).find(o=>o.hold&&(o.made||[]).includes(req.id));if(w){req.hold=1;req.hd=w.hd||w.d;req.hs=w.hs||w.sh||"d";j3=JSON.stringify(req)}}
+    if(SYNC_URL&&!req.hold&&/^(refund|mcLoan|delCash|payCDebt|undoCPay|editCDebt|delCDebt)$/.test(req.act)){const w=OUT.map(q=>JSON.parse(q)).find(o=>o.hold&&(o.made||[]).includes(req.id));if(w){req.hold=1;req.hd=w.hd||w.d;req.hs=w.hs||w.sh||"d";j3=JSON.stringify(req)}}
    const ids=()=>(D.cash||[]).concat(D.cdebts||[]).map(x=>x.id),had=req.hold?new Set(ids()):null;
    const res=SYNC_URL?applyOp(req):api(req);
    if(had&&res&&res.ok){const o=JSON.parse(j3);o.made=ids().filter(x=>!had.has(x));j3=JSON.stringify(o)}
@@ -2329,13 +2330,107 @@ const isTire=e=>!!e.tid||e.cat==="tire"||e.s==="Продажа шины",isCostl
 function calc(E,pct,lim){const p=pct/100;let nt=0,tp=0,tc=0,cost=0;
  E.forEach(e=>{if(isCostly(e)){tp+=e.a;const k=(e.cost||0)*e.q;cost+=k;tc+=(e.a-k)*p}else nt+=e.a});
  const sales=nt+tp,comm=sales<(lim!=null?lim:(S.lim!=null?S.lim:30))?sales:nt*p+tc,inc=sales-comm;return{sales,comm,inc,cost,profit:inc-cost}}
-const applyCm=(k,g)=>{if(g&&g.cm!=null){k.comm=g.cm;k.inc=k.sales-g.cm;k.profit=k.inc-k.cost}return k};
+/* долги клиентов: доля мастера начисляется только после полной оплаты (для долгов с меткой dm) */
+const dOld=x=>!x.rc||!!(x.pd&&!x.rfa&&!(x.pays||[]).some(q=>q.md))||!S.cash.some(c=>c.rc===x.rc);
+function dInfo(x){const r2=v=>Math.round(v*100)/100,L=S.cash.filter(c=>c.d===x.d&&shOf(c)===x.sh),k=calc(L,S.pct,limOf(x.sh));
+  /* старые уже закрытые долги считаются по-прежнему, чтобы прошлые итоги не менялись */
+  if(dOld(x))return{share:k.sales>0?r2(Math.min(x.tot,k.sales)*k.comm/k.sales):0,cost:0,held:k.sales>0?r2(Math.min(x.tot,k.sales)*k.comm/k.sales):0};
+  const c=calc(L.filter(q=>q.rc===x.rc),S.pct,0);
+  return{share:r2(c.comm),cost:c.cost,held:k.sales<limOf(x.sh)?Math.min(x.tot,k.sales):r2(c.comm)}}
+/* деньги по долгу попадают в отчёт тогда, когда получены; сначала они покрывают себестоимость */
+function dMoney(g){const r2=v=>Math.round(v*100)/100,r={debt:0,back:0,ch:0,cr:0};
+  (S.cdebts||[]).forEach(x=>{if(!x.dm||dOld(x))return;const C=dInfo(x).cost,cv=(v,i)=>Math.min(v,i==null?C:dCap(x,i,C));let paid=x.paid0||0;
+   if(x.d===g.d&&x.sh===g.sh){r.debt+=x.a;r.ch+=C-cv(paid)}
+   (x.pays||[]).forEach((q,i)=>{if(q.d===g.d&&q.sh===g.sh){r.back+=q.v;r.cr+=cv(r2(paid+q.v),i)-cv(paid,i)}paid=r2(paid+q.v)})});
+  return r}
+function dShare(x){return dInfo(x).share}
+/* доля мастера по оплатам долга: сначала оплата покрывает себестоимость, остаток делится */
+function dRel(x){const r2=v=>Math.round(v*100)/100,f=dInfo(x),F0=x.fz||[],k=F0.length?1:x.tot?(x.tot-(x.rfa||0))/x.tot:0,out=[];
+  /* отрезок начисления: с start до T денег мастеру идёт от V0 до F; возврат начинает новый отрезок, прошлое не меняется */
+  let F=r2(f.share*k),C=f.cost*k,T=F0.length?x.tot:x.tot-(x.rfa||0),V0=0,P0=0,paid=x.paid0||0,done=0,n=0;
+  const cum=p=>{const s=Math.max(P0,C);return T>s?r2(V0+(F-V0)*Math.min(1,Math.max(0,(p-s)/(T-s)))):(p>=T-0.004?F:V0)};
+  const freeze=()=>F0.filter(z=>Math.min(z.n,(x.pays||[]).length)===n).forEach(z=>{const c=S.cash.find(q=>q.id===z.id);if(!c)return;const own=(isCostly(c)?c.a-(c.cost||0)*(c.q||1):c.a)*S.pct/100,left=Math.max(0,r2(T-paid));
+    F=r2(F-own+(c.rfm||0));C-=z.cost;T=r2(T-Math.min(left,c.a));V0=done;P0=paid});
+  /* деньги, внесённые сразу при продаже, делятся в смене продажи (кроме смен с расчётом вручную) */
+  {const g0=getReg(x.d,x.sh);if(paid>0&&!dOld(x)&&!(g0&&g0.cm!=null)){done=cum(paid);if(done>0)out.push({d:x.d,sh:x.sh,v:done,got:0,p0:1,x:x})}}
+  freeze();
+  (x.pays||[]).forEach(q=>{paid=r2(paid+q.v);n++;if(q.md){const v=r2(cum(paid)-done);done=r2(done+v);out.push({d:q.d,sh:q.md==="s"?q.sh:"",v:v,got:q.v,x:x})}freeze()});
+  if(x.pd&&r2(F-done)>0.004)out.push({d:x.pd,sh:x.psh||"",v:r2(F-done),got:0,x:x});
+  return out}
+/* закуп, который ещё покрывают оплаты по долгу (без возвращённых позиций) */
+const dCap=(x,i,C)=>C-(x.fz||[]).filter(z=>z.n<=i).reduce((q,z)=>q+z.cost,0);
+const dNow=(f,t)=>(S.cdebts||[]).filter(x=>x.dm).flatMap(dRel).filter(e=>!e.sh&&e.d>=f&&e.d<=t);
+function dAdj(g){const r={held:0,rel:0,heldL:[],relL:[],debt:0,back:0,ref:0,cutL:[]};
+  (S.cash||[]).forEach(c=>(c.cut||[]).forEach(q=>{if(q.d===g.d&&q.sh===g.sh){r.rel-=q.v;r.cutL.push([c,q.v])}}));
+ (S.cash||[]).forEach(c=>{if(!c.rfx&&c.rf===g.d&&c.rsh===g.sh)r.ref+=c.a-(c.rfo||0)});
+ (S.cdebts||[]).forEach(x=>{const own=x.d===g.d&&x.sh===g.sh;
+  if(own)r.debt+=x.a;
+  (x.pays||[]).forEach(q=>{if(q.d===g.d&&q.sh===g.sh)r.back+=q.v});
+  if(!x.dm)return;
+  if(own){const v=Math.round((dInfo(x).held-dRel(x).reduce((q,e)=>q+(e.p0?e.v:0),0))*100)/100;r.held+=v;r.heldL.push([x,v])}
+  {const v=Math.round(dRel(x).filter(e=>!e.p0&&e.d===g.d&&e.sh===g.sh).reduce((q,e)=>q+e.v,0)*100)/100;r.rel+=v;if(v>0)r.relL.push([x,v])}});
+ return r}
+function dRows(g,sales){const a=dAdj(g);if(!(a.debt||a.back||a.held||a.rel||a.ref||a.cutL.length))return"";
+ const t=(l,v)=>`<div class="tot"><span>${l}</span><b>${v}</b></div>`;
+ return `<div style="margin-top:8px">${a.debt?t("Продано в долг",m(a.debt)):""}${a.back?t("Возврат долгов","+"+m(a.back)):""}${a.ref?t("Возвраты клиентам","−"+m(a.ref)):""}${t("Получено деньгами",m(sales-a.debt+a.back-a.ref))}${a.heldL.map(([x,v])=>t("Мастер ждёт оплату: "+esc(x.name),m(v))).join("")}${a.relL.map(([x,v])=>t("Мастеру за долг: "+esc(x.name),"+"+m(v))).join("")}${a.cutL.map(([c,v])=>t("Снято за возврат: "+esc(c.tl||nm(c.s)),"−"+m(v))).join("")}</div>`}
+/* в «По мастерам» доля за долг уходит тому, кто продал, а не тому, кто принял оплату */
+function dSeller(mm,from,to,sh){const names=(d,s2)=>{const g=getReg(d,s2),w=String((g||{}).w||"").split(",").map(x=>x.trim()).filter(Boolean);return w.length?w:["Без мастера"]},
+  add=(w,v)=>{mm[w]=mm[w]||{c:0,s:0,n:0};mm[w].c+=v};
+  (S.cdebts||[]).forEach(x=>{if(!x.dm)return;const o=names(x.d,x.sh);dRel(x).forEach(e=>{if(e.d<from||e.d>to||!(sh==="all"||(e.sh||x.sh)===sh))return;
+   if(e.sh){const g=getReg(e.d,e.sh);if(!g||g.cm!=null)return;const p=names(e.d,e.sh);p.forEach(w=>add(w,-e.v/p.length))}
+   o.forEach(w=>add(w,e.v/o.length))})});
+  (S.cash||[]).forEach(c=>(c.cut||[]).forEach(q=>{if(q.d<from||q.d>to||!(sh==="all"||q.sh===sh))return;const g=getReg(q.d,q.sh);if(!g||g.cm!=null)return;
+   const p=names(q.d,q.sh),o=names(c.d,shOf(c));p.forEach(w=>add(w,q.v/p.length));o.forEach(w=>add(w,-q.v/o.length))}))}
+/* оплата долга: спрашиваем, добавить в смену или поделить сразу */
+function payC(o){const x=(S.cdebts||[]).find(z=>z.id===o.id);if(!x)return;
+  const open=(S.regs||[]).find(g=>g.st==="o"),SH=shA(),r2=v=>Math.round(v*100)/100;
+  let md="",d=open?open.d:today(),sh=open?open.sh:SH[0].id;
+  const body=$(`<div><div class="pi">Оплата долга: ${m(o.v)}</div><div class="seg pm" style="margin:0 0 12px"><button type="button" data-m="s">Добавить в смену</button><button type="button" data-m="n">Поделить сразу</button></div><div class="paybx" hidden><label class="pr"><span>Дата</span><input class="pdt" type="date" value="${d}" style="width:auto"></label><div class="seg psh" style="margin:8px 0"></div></div><div class="pinfo"></div></div>`),
+   box=body.querySelector(".paybx"),seg=body.querySelector(".psh"),info=body.querySelector(".pinfo");
+  SH.forEach(z=>{const b=$(`<button type="button">${esc(shN(z.id))}</button>`);b.onclick=()=>{sh=z.id;upd()};b.dataset.s=z.id;seg.append(b)});
+  const part=()=>{const c=Object.assign({},x,{pays:(x.pays||[]).concat({d:d,v:o.v,sh:sh,md:md})});if(r2(cdLeft(x)-o.v)<=0.004){c.pd=d;c.psh=md==="s"?sh:""}
+    const a=dRel(x).reduce((q,e)=>q+e.v,0),b=dRel(c).reduce((q,e)=>q+e.v,0);return r2(b-a)};
+  const upd=()=>{body.querySelectorAll(".pm button").forEach(b=>b.classList.toggle("on",b.dataset.m===md));seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.s===sh));box.hidden=md!=="s";
+    if(!md){info.innerHTML=`<div class="pr nt"><span>Выберите, как записать деньги</span></div>`;return}
+    const mc=x.dm?part():0,g=getReg(d,sh);
+    info.innerHTML=(md==="s"?`<div class="pr nt"><span>Добавляю ${m(o.v)} за ${fdl(d)}, смена «${esc(shN(sh))}». Разделите при закрытии смены.</span></div>${g&&g.st!=="o"&&d<=today()&&(g.ca||d<today())?`<div class="pr nt"><span style="color:var(--warn)">Эта смена уже закрыта, её итоги изменятся.</span></div>`:""}`:`<div class="pr nt"><span>Деньги не попадут в смену, а сразу пойдут в отчёт за сегодня.</span></div>`)+`<div class="pr"><span>Мастеру</span><b>${m(mc)}</b></div><div class="pr"><span>Мне</span><b style="color:var(--ok)">${m(r2(o.v-mc))}</b></div>`};
+  body.querySelectorAll(".pm button").forEach(b=>b.onclick=()=>{md=b.dataset.m;upd()});
+  body.querySelector(".pdt").onchange=e=>{d=e.target.value||today();upd()};upd();
+  {const i=body.querySelector(".pdt"),row=i.closest("label"),pick=e=>{e.preventDefault();i.focus();try{i.showPicker()}catch(_){}};i.style.cssText="width:auto;cursor:pointer;border:1px solid var(--tx);border-radius:10px;padding:8px 12px";row.style.cursor="pointer";row.onclick=pick}
+  dlg(esc(x.name),body,()=>{if(!md){toast("Выберите, как записать деньги");return false}
+    if(md==="s"){const g=getReg(d,sh);if(g&&g.cm!=null){toast("В этой смене расчёт изменён вручную. Выберите другую смену",4000);return false}}
+    act("payCDebt",{id:x.id,v:o.v,d:md==="s"?d:today(),sh:md==="s"?sh:"",md:md}).then(()=>toast(cdLeft((S.cdebts||[]).find(z=>z.id===x.id)||{a:0})<=0.004?"Долг оплачен":"Оплата записана"))},"Записать")}
+/* возврат продажи: списывает неоплаченный долг клиента, а долю мастера записывает ему в «Дал в долг» */
+function refundDebts(D,c,req){const r2=v=>Math.round(v*100)/100;
+ const z=c.rc&&(D.cdebts||[]).find(q=>q.rc===c.rc);
+ if(z){const left=r2(z.a-(z.off||0)-(z.pays||[]).reduce((q,p)=>q+p.v,0));
+  if(left>0.004){c.rfo=Math.min(left,c.a);z.off=r2((z.off||0)+Math.min(left,c.a));if(z.dm){z.rfa=r2((z.rfa||0)+c.a);(z.fz=z.fz||[]).push({id:c.id,n:(z.pays||[]).length,cost:isCostly(c)?(c.cost||0)*(c.q||1):0});if(left-c.a<=0.004){z.pd=req.d;z.psh=(D.regs||[]).some(g=>g.d===req.d&&g.sh===req.sh&&g.st==="o")?req.sh:""}}}}
+ c.rfw=String(req.why||"").trim();c.rfn=1}
+/* запись доли мастера в «Дал в долг» — только после ответа «Да» */
+function mcLoanAdd(D,c){const r2=v=>Math.round(v*100)/100,mc=r2(c.rfm||0);if(!c.rf||c.rfl||!(mc>0))return;c.rfl=1;
+ const g=(D.regs||[]).find(x=>x.d===c.d&&x.sh===(c.sh||"d")),w=String((g||{}).w||"").split(",").map(x=>x.trim()).filter(Boolean);if(!w.length)w.push("Мастер");
+ D.loans=D.loans||[];let rest=mc;const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),dt=v=>String(v||"").split("-").reverse().join(".");
+ w.forEach((name,i)=>{const a=i===w.length-1?r2(rest):r2(mc/w.length);rest-=a;
+  const note="Возврат: "+(c.tl||c.s)+". Продано "+dt(c.d)+" за "+c.a+" ₼, возвращено "+dt(c.rf)+". Мастер должен вернуть "+a+" ₼. Причина: "+(c.rfw||"не указана");
+  let x=D.loans.find(q=>String(q.name).trim()===name);if(!x){x={id:uid(),name:name,ops:[]};D.loans.push(x)}
+  x.ops.push({id:uid(),t:"add",a:a,d:c.rf,note:note,sale:c.id})})}
+/* удаление продажи: убирает всё, что было записано вместе с ней и с её возвратом */
+function loanOfSale(L,c){const dt=v=>String(v||"").split("-").reverse().join("."),head="Возврат: "+(c.tl||c.s)+". Продано "+dt(c.d)+" за "+c.a+" ₼, возвращено "+dt(c.rf)+".",R=[];
+ if(c.rf&&c.rfl)(L||[]).forEach(x=>{let o=x.ops.find(q=>q.sale===c.id);if(!o)o=x.ops.find(q=>q.t==="add"&&!q.sale&&q.d===c.rf&&String(q.note||"").startsWith(head));if(o)R.push([x,o])});
+ return R}
+function undoSale(D,L0){L0.forEach(c=>{if(c.rfx)D.exp=(D.exp||[]).filter(x=>x.sale!==c.id);
+  loanOfSale(D.loans,c).forEach(([x,o])=>{x.ops=x.ops.filter(q=>q!==o);if(!x.ops.length)D.loans=D.loans.filter(z=>z!==x)});
+  if(c.rf&&c.tid&&c.rsup!==0&&!D.cash.some(q=>q.tid===c.tid)){const t=D.tires.find(y=>y.id===c.tid);if(t&&t.df===c.rf&&!t.rt){t.df="";t.dn=""}}})}
+const applyCm=(k,g)=>{if(g){const a=dAdj(g);k.comm=g.cm!=null?g.cm:Math.round((k.comm+a.rel-a.held)*100)/100;const n=dMoney(g),r2=v=>Math.round(v*100)/100;k.raw=k.sales;k.sales=r2(k.sales-n.debt+n.back);k.cost=r2(k.cost-n.ch+n.cr);k.inc=k.sales-k.comm;k.profit=k.inc-k.cost}return k};
+const supPay=e=>e.c==="Долги поставщикам"&&!e.man;
 function sumRegs(f,t,sh){const r={sales:0,comm:0,inc:0,cost:0,profit:0,patch:0,thread:0};
  (S.regs||[]).filter(g=>g.d>=f&&g.d<=t&&(sh==="all"||g.sh===sh)).forEach(g=>{const E=S.cash.filter(c=>c.d===g.d&&shOf(c)===g.sh),k=applyCm(calc(E,S.pct,limOf(g.sh)),g);for(const x in k)r[x]+=k[x];E.forEach(c=>{if(c.cat==="patch")r.patch+=c.q;if(c.cat==="thread")r.thread+=c.q})});
- S.cash.filter(c=>c.rf&&c.rf>=f&&c.rf<=t&&(sh==="all"||c.rsh===sh)).forEach(c=>{const v=c.a-(c.rfm||0),k=isTire(c)?(c.cost||0)*(c.q||1):0;r.sales-=c.a;r.comm-=c.rfm||0;r.inc-=v;r.cost-=k;r.profit-=v-k});
- r.exp=sh==="all"?(S.exp||[]).filter(x=>x.d>=f&&x.d<=t).reduce((q,x)=>q+x.a,0):0;r.net=r.inc-r.exp;return r}
+ S.cash.filter(c=>c.rf&&c.rf>=f&&c.rf<=t&&(sh==="all"||c.rsh===sh)).forEach(c=>{const z=c.rc&&(S.cdebts||[]).find(q=>q.rc===c.rc&&q.dm),back=z&&!dOld(z)?c.a-(c.rfo||0):c.a,gone=c.rfx?0:back,v=gone-(c.rfm||0),fi=z&&c.rfx?(z.fz||[]).findIndex(f=>f.id===c.id):-1,k=fi<0?Math.min(back,isTire(c)?(c.cost||0)*(c.q||1):0):(()=>{const F=z.fz[fi],P=(z.paid0||0)+(z.pays||[]).slice(0,F.n).reduce((s,q)=>s+q.v,0),M=dInfo(z).cost-z.fz.slice(0,fi).reduce((s,f)=>s+f.cost,0);return Math.min(P,M)-Math.min(P,M-F.cost)})();if(c.rfx)r.profit-=c.a-(c.rfo||0);r.sales-=gone;r.comm-=c.rfm||0;r.inc-=v;r.cost-=k;r.profit-=v-k});
+ if(sh==="all")dNow(f,t).forEach(e=>{const C=dOld(e.x)?0:dInfo(e.x).cost;let paid=e.x.paid0||0,c=0;if(e.got){for(const [i,q] of e.x.pays.entries()){const n=paid+q.v;if(q.md==="n"&&q.d===e.d&&q.v===e.got){const M=dCap(e.x,i,C);c=Math.min(n,M)-Math.min(paid,M);break}paid=n}}
+   const got=dOld(e.x)?0:e.got;r.sales+=got;r.comm+=e.v;r.inc+=got-e.v;r.cost+=c;r.profit+=got-e.v-c});
+  r.exp=sh==="all"?(S.exp||[]).filter(x=>x.d>=f&&x.d<=t&&!supPay(x)).reduce((q,x)=>q+x.a,0):0;r.net=r.inc-r.exp;return r}
 const gc=(l,v,c)=>`<div class="card pad"><div class="mut" ${c?`style="color:${c}"`:""}>${l}</div><div class="big">${m(v)}</div></div>`;
-const kp=(L,reg)=>{const k=applyCm(calc(L,S.pct,limOf(reg?reg.sh:csh)),reg);return `<div class="kpi"><div><div class="mut">Всего</div><div class="big">${m(k.sales)}</div></div><div><div class="mut">Мастеру</div><div class="big">${m(k.comm)}</div></div><div><div class="mut" style="color:var(--ok)">Мне</div><div class="big" style="color:var(--ok)">${m(k.inc)}</div></div></div>`};
+const kp=(L,reg)=>{const k=applyCm(calc(L,S.pct,limOf(reg?reg.sh:csh)),reg);return `<div class="kpi"><div><div class="mut">Всего</div><div class="big">${m(k.sales)}</div></div><div><div class="mut">Мастеру</div><div class="big">${m(k.comm)}</div></div><div><div class="mut" style="color:var(--ok)">Мне</div><div class="big" style="color:var(--ok)">${m(k.inc)}</div></div></div>${reg?dRows(reg,k.raw):""}`};
 function expSheet(done,title,withObj,x){
  const card=$(`<div class="card form"><label class="fr"><span>Название</span><input placeholder="необязательно" value="${x?esc(x.n):""}"></label><label class="fr req"><span>Сумма, ₼</span><input type="number" inputmode="decimal" value="${x?x.a:""}"></label><label class="fr req"><span>Категория</span><select><option value="">выберите</option>${[...new Set((S.expCats||[]).concat(x&&x.c?[x.c]:[]))].map(k=>`<option value="${esc(k)}" ${x&&x.c===k?"selected":""}>${esc(k)}</option>`).join("")}</select></label><label class="fr"><span>Дата</span><input type="date" value="${x?x.d:(expSheet.d||today())}"></label></div>`);
  const body=document.createElement("div");body.append(card);
@@ -2421,9 +2516,13 @@ I18N5.push(["Фильтр по категориям","Kateqoriya üzrə filtr","
 I18N5.push(["Шины и склад","Təkərlər və anbar","Tires and stock"],["Закупки","Alışlar","Purchasing"],["Деньги","Pul","Money"],["Приложение","Tətbiq","App"],["Номер: 050 123 45 67","Nömrə: 050 123 45 67","Number: 050 123 45 67"],["Проверьте номер телефона","Telefon nömrəsini yoxlayın","Check the phone number"],["Номер телефона","Telefon nömrəsi","Phone number"],["Язык","Dil","Language"],["Тема","Mövzu","Theme"],["Вход", "Giriş", "Sign in"],["Сменить PIN-код", "PIN kodu dəyiş", "Change PIN"],["PIN-код", "PIN kod", "PIN code"],["Старый PIN", "Köhnə PIN", "Old PIN"],["Новый PIN", "Yeni PIN", "New PIN"],["Повторите PIN", "PIN-i təkrarlayın", "Repeat PIN"],["Введите старый PIN", "Köhnə PIN-i daxil edin", "Enter the old PIN"],["Новый PIN должен состоять из 6 цифр", "Yeni PIN 6 rəqəmdən ibarət olmalıdır", "The new PIN must be 6 digits"],["Новые PIN не совпадают", "Yeni PIN-lər uyğun gəlmir", "The new PINs do not match"],["Старый PIN неверный", "Köhnə PIN səhvdir", "The old PIN is wrong"],["PIN изменён", "PIN dəyişdirildi", "PIN changed"],["Основные","Əsas","General"],["Товары и расходы","Mallar və xərclər","Goods and expenses"],["Товары и услуги","Məhsul və xidmətlər","Items and services"],["купить: ","almaq: ","buy: "],["за месяц: ","ay ərzində: ","this month: "]);
 I18N5.push(["Экспорт в Excel","Excel-ə ixrac","Export to Excel"],["Нужен интернет для экспорта в Excel","Excel-ə ixrac üçün internet lazımdır","Internet is required to export to Excel"]);
 I18N5.push(["Экспорт в PDF","PDF-ə ixrac","Export to PDF"],["Выгружено размеров: ","İxrac edilən ölçü: ","Sizes exported: "]);
+I18N5.push(["Добавить в смену", "Növbəyə əlavə et", "Add to shift"],["Поделить сразу", "Dərhal böl", "Split now"],["Долги, поделённые сразу", "Dərhal bölünən borclar", "Debts split right away"],["Выберите, как записать деньги", "Pulu necə yazacağınızı seçin", "Choose how to record the money"],["Деньги не попадут в смену, а сразу пойдут в отчёт за сегодня.", "Pul növbəyə düşməyəcək, birbaşa bugünkü hesabata gedəcək.", "The money skips the shift and goes straight into today's report."],["Разделите при закрытии смены.", "Növbəni bağlayanda bölün.", "Split it when closing the shift."],["Эта смена уже закрыта, её итоги изменятся.", "Bu növbə artıq bağlanıb, yekunları dəyişəcək.", "This shift is already closed; its totals will change."],["В этой смене расчёт изменён вручную. Выберите другую смену", "Bu növbədə hesablaşma əl ilə dəyişdirilib. Başqa növbə seçin", "The split of this shift was edited by hand. Choose another shift"],["Дата не может быть в будущем", "Tarix gələcəkdə ola bilməz", "The date cannot be in the future"],["Добавляю ", "Əlavə edirəm: ", "Adding "]);
+const I18NFIX=[["(продаётся небыстро, ~", "(yavaş satılır, ~", "(sells slowly, ~"], ["). В какую фирму перенести все её колёса?", "). Bütün təkərləri hansı brendə keçirilsin?", "). Which brand should all its wheels be moved to?"], ["). Проверьте правила Firebase", "). Firebase qaydalarını yoxlayın", "). Check the Firebase rules"], ["+ шины и товары с закупом", "+ alış qiyməti olan təkərlər və mallar", "+ tires and goods with purchase cost"], [", вам ", ", sizə ", ", to you "], [". Новое название применится ко всем шинам, закупам и приходам этой фирмы. Если такая фирма уже есть, они объединятся.", ". Yeni ad bu brendin bütün təkərlərinə, alışlarına və mədaxillərinə tətbiq olunacaq. Belə brend artıq varsa, onlar birləşəcək.", ". The new name applies to all tires, purchases and arrivals of this brand. If such a brand already exists, they will be merged."], ["6 цифр", "6 rəqəm", "6 digits"], ["· за ", "· ", "· for "], ["· занято ", "· tutulub ", "· used "], ["· пар", "· cüt", "· pairs"], ["пар", "cüt", "pairs"], ["Пар", "Cüt", "Pairs"], ["» за ", "» — ", "» for "], ["» колёс: ", "» brendində təkər sayı: ", "” wheels: "], ["База подключена · занято ", "Baza qoşulub · tutulub ", "Database connected · used "], ["Базу отключить нельзя: все данные должны сохраняться в облаке", "Bazanı ayırmaq olmaz: bütün məlumatlar buludda saxlanmalıdır", "The database cannot be disconnected: all data must be saved to the cloud"], ["Выбрано: ", "Seçilib: ", "Selected: "], ["Выбрать даты…", "Tarixləri seçin…", "Choose dates…"], ["Выгружено размеров: ", "İxrac edilən ölçü: ", "Sizes exported: "], ["Выйти из аккаунта", "Hesabdan çıx", "Log out"], ["ГБ", "GB", "GB"], ["МБ", "MB", "MB"], ["КБ", "KB", "KB"], ["Данные сохранены на устройстве и отправятся автоматически.", "Məlumatlar cihazda saxlanılıb və avtomatik göndəriləcək.", "Data is saved on the device and will be sent automatically."], ["Данные сохраняются, но резервная копия в базе не пишется (", "Məlumatlar saxlanılır, amma bazada ehtiyat nüsxə yazılmır (", "Data is saved, but the backup is not being written to the database ("], ["Данных стало заметно меньше, а копию сделать не удалось — запись остановлена, чтобы ничего не потерять", "Məlumat xeyli azalıb, nüsxə isə yaradılmadı — heç nə itməsin deyə yazma dayandırıldı", "There is much less data and a backup could not be made — saving is stopped so nothing is lost"], ["Есть изменения, которые ещё не отправлены в базу. Закройте смену, дождитесь сохранения и повторите", "Bazaya hələ göndərilməmiş dəyişikliklər var. Növbəni bağlayın, saxlanmanı gözləyin və təkrar edin", "Some changes have not been sent to the database yet. Close the shift, wait for saving and try again"], ["Закупать: размер быстро продаётся (за ", "Almaq lazımdır: ölçü tez satılır (", "Buy: the size sells quickly (within "], [" дн или быстрее) — остаток не проверяется, показано сколько продано; либо за 2 месяца были продажи, а запаса меньше чем на месяц; либо размера нет в наличии, а недавно он продавался. Долгие: продаётся ", " gün və ya daha tez) — qalıq yoxlanmır, satılan say göstərilir; ya son 2 ayda satış olub, ehtiyat isə bir aydan az qalıb; ya da ölçü anbarda yoxdur, amma bu yaxınlarda satılıb. Uzun satılanlar: ", " days or faster) — stock is not checked, the number sold is shown; or there were sales in the last 2 months and stock covers less than a month; or the size is out of stock but sold recently. Slow: sells in "], [" дн и дольше или есть шины, лежащие столько же.", " gün və daha uzun müddətə satılır, ya da bu qədər müddət qalan təkərlər var.", " days or longer, or some tires have been in stock that long."], ["За всё время", "Bütün dövr ərzində", "All time"], ["за всё время", "bütün dövr ərzində", "all time"], ["Итого за ", "Yekun: ", "Total for "], ["На этом устройстве: ", "Bu cihazda: ", "On this device: "], ["Не удалось сменить PIN: ", "PIN-i dəyişmək alınmadı: ", "Could not change the PIN: "], ["Неверный номер, PIN или API Key", "Nömrə, PIN və ya API Key səhvdir", "Wrong number, PIN or API Key"], ["Нет связи. Проверьте интернет", "Bağlantı yoxdur. İnterneti yoxlayın", "No connection. Check the internet"], ["Одинаковые строки объединены: ", "Eyni sətirlər birləşdirildi: ", "Identical rows merged: "], ["Оплата долга: ", "Borc ödənişi: ", "Debt payment: "], ["Ошибка базы: ", "Baza xətası: ", "Database error: "], ["Переименование меняет название у всех шин, закупов и приходов этой фирмы. При удалении фирмы все её колёса переносятся в другую фирму, которую вы выберете.", "Adın dəyişdirilməsi bu brendin bütün təkərlərində, alışlarında və mədaxillərində adı dəyişir. Brend silinəndə onun bütün təkərləri seçdiyiniz başqa brendə keçir.", "Renaming changes the name on all tires, purchases and arrivals of this brand. When a brand is deleted, all its wheels move to another brand you choose."], ["Показать все · ", "Hamısını göstər · ", "Show all · "], ["Проверьте продажу · ", "Satışı yoxlayın · ", "Check the sale · "], ["Продать", "Sat", "Sell"], ["Размеры", "Ölçülər", "Sizes"], ["Расх. (общие)", "Xərc (ümumi)", "Exp. (shared)"], ["Слишком много попыток, подождите", "Cəhdlər çoxdur, gözləyin", "Too many attempts, please wait"], ["Список пуст", "Siyahı boşdur", "The list is empty"], ["Страница блокирует запросы (CSP).", "Səhifə sorğuları bloklayır (CSP).", "The page blocks requests (CSP)."], ["Страница открыта внутри другого сайта или предпросмотра — откройте её напрямую.", "Səhifə başqa saytın və ya önbaxışın içində açılıb — onu birbaşa açın.", "The page is opened inside another site or a preview — open it directly."], ["Строк: ", "Sətir: ", "Rows: "], ["У фирмы «", "«", "Brand “"], ["У этого пользователя нет доступа к базе (проверьте Rules)", "Bu istifadəçinin bazaya girişi yoxdur (Rules-u yoxlayın)", "This user has no access to the database (check Rules)"], ["Учёт шин, касса, закупы и итоги", "Təkər uçotu, kassa, alışlar və yekunlar", "Tire tracking, register, purchases and totals"], ["Учёт шин", "Təkər uçotu", "Tire tracking"], ["Фирм пока нет", "Hələ brend yoxdur", "No brands yet"], ["Фирма для переноса", "Keçiriləcək brend", "Brand to move to"], ["Фирма удалена, колёса перенесены в «", "Brend silindi, təkərlər bura keçirildi: «", "Brand deleted, wheels moved to “"], ["Цифры / буквы", "Rəqəmlər / hərflər", "Digits / letters"], ["Шина добавлена, но не найдена в списке — выберите её вручную", "Təkər əlavə edildi, amma siyahıda tapılmadı — onu əl ilə seçin", "Tire added but not found in the list — select it manually"], ["быстро продаётся, ~", "tez satılır, ~", "sells quickly, ~"], ["журнал правок не пишется", "dəyişiklik jurnalı yazılmır", "the change log is not being written"], ["записан в долг: ", "borca yazıldı: ", "recorded as debt: "], ["записан: ", "yazıldı: ", "recorded: "], ["копия не пишется", "nüsxə yazılmır", "the backup is not being written"], ["купить: ", "almaq: ", "buy: "], ["месяцев: ", "ay sayı: ", "months: "], ["не берём", "götürmürük", "not taking"], ["неделя с ", "həftə: ", "week from "], ["по дням", "günlər üzrə", "by day"], ["по неделям", "həftələr üzrə", "by week"], ["после закупа шин", "təkər alışından sonra", "after tire purchases"], ["продаж: ", "satış: ", "sales: "], ["смену «", "«", "shift “"], ["убран из списка", "siyahıdan çıxarıldı", "removed from the list"], ["— нажмите «Сохранить» ещё раз, чтобы сохранить всё равно", "— hər halda saxlamaq üçün «Yadda saxla» düyməsini bir daha basın", "— press “Save” again to save anyway"], ["Расходы входят в чистую прибыль во вкладке «Итоги». Карандаш изменяет расход, корзина удаляет.", "Xərclər «Yekunlar» bölməsində xalis mənfəətə daxildir. Qələm xərci dəyişir, səbət silir.", "Expenses are included in net profit in the “Summary” tab. The pencil edits an expense, the bin deletes it."]];
+I18N5.push(["Снято за возврат: ", "Qaytarışa görə çıxıldı: ", "Deducted for return: "],["Со смены ", "Növbədən: ", "From shift "],[" снимется у мастера ", " ustadan çıxılacaq ", " will be taken from the master "],["Доля мастера по этому долгу пересчитается сама.", "Bu borc üzrə ustanın payı özü yenidən hesablanacaq.", "The master's share of this debt is recalculated automatically."],[", долг оплачен. Клиенту отдаёте ", ", borc ödənilib. Müştəriyə verirsiniz ", ", the debt is paid. You give the client "],["Ещё мастер должен вернуть ", "Usta əlavə qaytarmalıdır ", "The master must also return "]);
+I18N5.push(["Получено деньгами: ","Nağd alınıb: ","Money received: "],["Из них закуп: ","O cümlədən alış dəyəri: ","Of which purchase cost: "],["Продано в долг","Borca satılıb","Sold on credit"]);
 function trBuild(l){
  if(TR.l===l)return;const i=l==="az"?1:2,map={};
- I18N.concat(I18N2,I18N4,I18N5).forEach(e=>{if(e[i]!=null&&e[0])map[e[0]]=e[i]});
+ I18N.concat(I18N2,I18N4,I18N5,I18NFIX).forEach(e=>{if(e[i]!=null&&e[0])map[e[0]]=e[i]});
  Object.keys(map).slice().forEach(k=>{if(k.length<=2)return;const v=map[k],a=k[0],lo=a.toLocaleLowerCase("ru"),up=a.toLocaleUpperCase("ru");
   if(a!==lo){const k2=lo+k.slice(1);if(!(k2 in map))map[k2]=v.charAt(0).toLocaleLowerCase(l)+v.slice(1)}
   else if(a!==up){const k2=up+k.slice(1);if(!(k2 in map))map[k2]=v.charAt(0).toLocaleUpperCase(l)+v.slice(1)}});
@@ -2606,17 +2705,24 @@ function priceBlock(o){
  if(isI){tv.onfocus=()=>tv.select();tv.oninput=()=>{man=true;const t=num(tv.value);pi.value=t>=0?r2(t/gq()):""}}
  upd();return{body,pi,gq,upd,tot:()=>{const t=man?num(tv.value):NaN;return t>=0?t:null}}}
 function splitPop(L,reg,o){
- const lm=limOf(reg?reg.sh:csh),k=calc(L,S.pct,lm),sales=k.sales,r2=v=>Math.round(v*100)/100,auto=r2(k.comm),start=reg&&reg.cm!=null?reg.cm:auto;
- const body=$(`<div><div class="pr"><span>Всего за смену</span><b class="big">${m(sales)}</b></div><label class="pr pv"><span>Мастеру, ₼</span><input class="cm" type="number" inputmode="decimal" value="${r2(start)}"></label><label class="pr pv"><span>Мне, ₼</span><input class="mine" type="number" inputmode="decimal" value="${r2(sales-start)}"></label><div class="pr nt"><span class="sn"></span></div></div>`);
+ const lm=limOf(reg?reg.sh:csh),k=calc(L,S.pct,lm),sales=k.sales,r2=v=>Math.round(v*100)/100,auto=(()=>{const g=reg&&getReg(reg.d,reg.sh),sv=g&&g.cm;if(g)g.cm=null;const v=r2(applyCm(Object.assign({},k),reg&&Object.assign({},reg,{cm:null})).comm);if(g)g.cm=sv;return v})(),start=reg&&reg.cm!=null?reg.cm:auto;
+ const d0=reg&&dAdj(reg),base=r2(sales-(d0?d0.debt-d0.back+d0.ref:0));
+ const body=$(`<div><div class="pr"><span>${base!==sales?"Деньгами за смену":"Всего за смену"}</span><b class="big">${m(base)}</b></div><label class="pr pv"><span>Мастеру, ₼</span><input class="cm" type="number" inputmode="decimal" value="${r2(start)}"></label><label class="pr pv"><span>Мне, ₼</span><input class="mine" type="number" inputmode="decimal" value="${r2(base-start)}"></label><div class="pr nt"><span class="sn"></span></div></div>`);
  const cm=body.querySelector(".cm"),mi=body.querySelector(".mine"),sn=body.querySelector(".sn");
  const info=()=>{const c=num(cm.value)||0,nt=L.filter(e=>!isCostly(e)).reduce((x,e)=>x+e.a,0),tp=L.filter(isCostly).reduce((x,e)=>x+e.a,0),nc=L.filter(e=>isTire(e)&&!(e.cost>0)&&!e.lf).length,base=r2(nt+tp-k.cost);
-   sn.innerHTML="<b>Расчёт по системе</b><br>Услуги и товары "+m(nt)+(tp?" + шины и товары с закупом "+m(tp):"")+(k.cost>0?" − закуп "+m(k.cost):"")+" = "+m(base)+"<br>"+(sales<lm?"Смена меньше "+lm+" ₼ — всё мастеру: "+m(auto):"Мастеру "+S.pct+"% = "+m(auto))+"<br>Мне: "+m(r2(sales-auto))+" (всего "+m(sales)+" − мастеру "+m(auto)+")"+(k.cost>0?"<br>Мне после закупа: "+m(r2(sales-c-k.cost)):"")+(nc?"<br><span style=\"color:var(--warn)\">У "+nc+" шт. проданных шин не указан закуп — он считается как 0 ₼.</span>":"")+(o.note?"<br>"+o.note:"")};
-  cm.oninput=()=>{mi.value=r2(sales-(num(cm.value)||0));info()};
- mi.oninput=()=>{cm.value=r2(sales-(num(mi.value)||0));info()};
+   if(d0&&(d0.debt||d0.back)){const got=r2(sales-d0.debt+d0.back-d0.ref),cost=applyCm(Object.assign({},k),Object.assign({},reg,{cm:null})).cost;
+    sn.innerHTML="<b>Расчёт по системе</b><br>Получено деньгами: "+m(got)+"<br>Мастеру: "+m(auto)+"<br>Мне: "+m(r2(got-auto))+(cost>0?"<br>Из них закуп: "+m(cost):"")+(o.note?"<br>"+o.note:"");return}
+   sn.innerHTML="<b>Расчёт по системе</b><br>Услуги и товары "+m(nt)+(tp?" + шины и товары с закупом "+m(tp):"")+(k.cost>0?" − закуп "+m(k.cost):"")+" = "+m(base)+"<br>"+(sales<lm?"Смена меньше "+lm+" ₼ — всё мастеру: "+m(auto):"Мастеру "+S.pct+"% = "+m(auto))+"<br>Мне: "+m(r2(base-auto))+" ("+(base!==sales?"деньгами ":"всего ")+m(base)+" − мастеру "+m(auto)+")"+(k.cost>0?"<br>Мне после закупа: "+m(r2(base-c-k.cost)):"")+(nc?"<br><span style=\"color:var(--warn)\">У "+nc+" шт. проданных шин не указан закуп — он считается как 0 ₼.</span>":"")+(o.note?"<br>"+o.note:"")};
+  cm.oninput=()=>{mi.value=r2(base-(num(cm.value)||0));info()};
+ mi.oninput=()=>{cm.value=r2(base-(num(mi.value)||0));info()};
  [cm,mi].forEach(i=>i.onfocus=()=>i.select());
- const rs=$(`<button class="lnk" type="button" style="padding:4px 0 8px">Вернуть расчёт по системе</button>`);rs.onclick=()=>{cm.value=auto;mi.value=r2(sales-auto);info()};body.append(rs);
+ const rs=$(`<button class="lnk" type="button" style="padding:4px 0 8px">Вернуть расчёт по системе</button>`);rs.onclick=()=>{cm.value=auto;mi.value=r2(base-auto);info()};body.append(rs);
+ const da=reg&&dAdj(reg),money=da&&(da.debt||da.back||da.ref||da.held||da.rel||da.cutL.length);
+ if(money){const bx=$(`<div class="card pad">${dRows(reg,sales)}</div>`);
+  body.insertBefore(bx,sn.closest(".pr"));
+}
  info();
- dlg(o.title,body,()=>{const c=num(cm.value);if(cm.value===""||!(c>=0)||c>sales+.005){cm.focus();return false}o.run(Math.abs(c-auto)<.005?null:r2(c))},o.ok).classList.add("mid");
+ dlg(o.title,body,()=>{const c=num(cm.value);if(cm.value===""||!(c>=0)||c>Math.max(sales,auto)+.005){cm.focus();return false}o.run(Math.abs(c-auto)<.005?null:r2(c))},o.ok).classList.add("mid");
  setTimeout(()=>cm.focus(),300)}
 const hasP=v=>v!==""&&v!=null;
 /* всё, что пробили, сразу записывается в кассу */
@@ -2659,17 +2765,19 @@ function saleBtns(r,id){
  [["Изменить",IC.pencil,"var(--ac)","",()=>editSale(id)],["Продажа в долг",IC.cash,"var(--warn)","",()=>toDebt(id)],["Оформить возврат",IC.undo,"var(--warn)","norf",()=>afterBusy(()=>{const z=S.cash.find(y=>y.id===id);if(z&&!z.rf)refundPop(z)})],["Удалить",TR,"var(--bad)","",()=>delSale(id)]].forEach(([l,ic,c,cl,fn])=>{const b=$(`<button type="button" class="${cl}" aria-label="${l}" title="${l}" style="width:34px;height:34px;border:0;border-radius:10px;background:var(--fill);color:${c};padding:8px;display:flex">${ic}</button>`);const v=b.querySelector("svg");if(v){v.style.width="18px";v.style.height="18px"}b.onclick=e=>{e.stopPropagation();fn()};w.append(b)});
  r.append(w)}
 function punchedList(a,L){
- const E=L.filter(x=>!x.rf),G=[],by={};
+ const E=L.filter(x=>!x.rf||x.rfx),G=[],by={};
  E.forEach(x=>{const k=x.tid?"\u0001tire":x.s;let g=by[k];if(!g){g=by[k]={k,n:x.tid?"Продажа шины":nm(x.s),q:0,a:0,L:[]};G.push(g)}g.q+=x.q||1;g.a+=x.a;g.L.push(x)});
  a.append($(`<div class="sech">Пробито за смену · ${shI(csh)} ${fdl(cdate)}</div>`));
  const c=$(`<div class="card sold"></div>`);a.append(c);
- if(!G.length){c.append($(`<div class="pad mut">Пока ничего не пробито</div>`));return}
+ const RB=L.filter(x=>x.rf&&!x.rfx),back=()=>{if(!RB.length)return;a.append($(`<div class="sech">Возвращённые продажи</div>`));const rc=$(`<div class="card"></div>`);
+  RB.forEach((x,i)=>{const r=$(`<div class="row"><div class="n">${esc(x.tl||nm(x.s))}<span class="tag bad">возврат ${fd(x.rf)}</span></div><b>${m(x.a)}</b></div>`);if(!i)r.style.borderTop="0";delBtn(r,x.id);rc.append(r)});a.append(rc)};
+ if(!G.length){c.append($(`<div class="pad mut">Пока ничего не пробито</div>`));back();return}
  G.forEach((g,i)=>{const one=g.L.length===1,op=!!openG[g.k],debt=g.L.some(hasDebt),
-  r=$(`<div class="row" style="cursor:pointer"><div class="n">${esc(g.n)}${debt?`<span class="tag wn">в долг</span>`:""}<div class="sub">${g.q} шт${one&&g.L[0].tl?" · "+esc(g.L[0].tl):""}</div></div><b>${m(g.a)}</b>${one?"":`<i class="chev ${op?"o":""}"></i>`}</div>`);if(one)saleBtns(r,g.L[0].id);
+  r=$(`<div class="row" style="cursor:pointer"><div class="n">${esc(g.n)}${debt?`<span class="tag wn">в долг</span>`:""}${g.L.some(x=>x.rf)?`<span class="tag bad">возврат</span>`:""}<div class="sub">${g.q} шт${one&&g.L[0].tl?" · "+esc(g.L[0].tl):""}</div></div><b>${m(g.a)}</b>${one?"":`<i class="chev ${op?"o":""}"></i>`}</div>`);if(one)(g.L[0].rf?delBtn:saleBtns)(r,g.L[0].id);
   if(!i)r.style.borderTop="0";r.onclick=()=>{if(one)saleMenu(g.L[0].id);else{openG[g.k]=!op;render()}};c.append(r);
-  if(!one&&op)g.L.slice().reverse().forEach(x=>{const d=$(`<div class="row" style="cursor:pointer;background:var(--fill);padding-left:30px"><div class="n">${x.tl?esc(x.tl):(x.q||1)+" шт"}${hasDebt(x)?`<span class="tag wn">в долг</span>`:""}<div class="sub">${[x.t?hm(x.t):"",x.rc?"чек № "+x.rc:""].filter(Boolean).join(" · ")}</div></div><b>${m(x.a)}</b></div>`);saleBtns(d,x.id);d.onclick=()=>saleMenu(x.id);c.append(d)})});
+  if(!one&&op)g.L.slice().reverse().forEach(x=>{const d=$(`<div class="row" style="cursor:pointer;background:var(--fill);padding-left:30px"><div class="n">${x.tl?esc(x.tl):(x.q||1)+" шт"}${hasDebt(x)?`<span class="tag wn">в долг</span>`:""}<div class="sub">${[x.t?hm(x.t):"",x.rc?"чек № "+x.rc:""].filter(Boolean).join(" · ")}</div></div><b>${m(x.a)}</b></div>`);(x.rf?delBtn:saleBtns)(d,x.id);d.onclick=()=>saleMenu(x.id);c.append(d)})});
  const q=G.reduce((x,g)=>x+g.q,0),t=G.reduce((x,g)=>x+g.a,0);
- c.append($(`<div class="row"><div class="n"><b>Итого</b><div class="sub">${q} шт</div></div><b class="big">${m(t)}</b></div>`))}
+ c.append($(`<div class="row"><div class="n"><b>Итого</b><div class="sub">${q} шт</div></div><b class="big">${m(t)}</b></div>`));back()}
 /* окна с плиток: крупные поля, сумма на кнопке; клавиатура только по нажатию на ячейку */
 function easyPop(o,b){o.classList.add("mid","pop");fitMid(o);const db=o.querySelector(".db"),dn=o.querySelector(".dn"),pi=db.querySelector(".pi2");
  dn.innerHTML="<span>Добавить</span> <span></span>";const sum=dn.lastElementChild;
@@ -2859,7 +2967,7 @@ function rSales(a,mid){
   wk0.append(mk("air",IC.chart,"Профит",m(pf),"доход − расходы",ok2(pf)));
   const lf=pf-R.cost,lt=mk("thread",IC.trend,"Чистый профит",m(lf),"после закупа шин",ok2(lf));
   wk0.append(lt);
-  {const BT=sumRegs("0000-01-01","9999-12-31","all"),bv=BT.inc-BT.exp,bl=mk("balance",IC.wallet||IC.cash,"Баланс счёта",m(bv),"за всё время",ok2(bv));bl.classList.add("bal");drow.append(bl)}
+  {const BT=sumRegs("0000-01-01","9999-12-31","all"),bv=BT.inc-BT.exp-(S.purch||[]).filter(p=>!p.draft).reduce((q,p)=>q+(p.paid||0),0)-(S.exp||[]).filter(supPay).reduce((q,e)=>q+e.a,0)-(S.cdebts||[]).filter(x=>!x.dm).reduce((q,x)=>q+Math.max(0,cdLeft(x)),0),bl=mk("balance",IC.wallet||IC.cash,"Баланс счёта",m(bv),"за всё время, без долгов",ok2(bv));bl.classList.add("bal");drow.append(bl)}
   hm.append(wk0)}
  revChart(a,hFrom,hTo,hSh);
  if(mid)mid();
@@ -2899,7 +3007,7 @@ function revChart(a,from,to,sh){
   B=[],ix={};
  for(let d=new Date(d0);d<=d1;d.setDate(d.getDate()+1)){const k=keyOf(F(d));if(!(k in ix)){ix[k]=B.length;B.push({k,v:0})}}
  const add=(q,v)=>{if(!q||q<from||q>to)return;const b=B[ix[keyOf(q)]];if(b)b.v+=v};
- S.cash.forEach(c=>{if(sh==="all"||shOf(c)===sh)add(c.d,c.a);if(c.rf&&(sh==="all"||(c.rsh||shOf(c))===sh))add(c.rf,-c.a)});
+ S.cash.forEach(c=>{if(sh==="all"||shOf(c)===sh)add(c.d,c.a);if(c.rf&&!c.rfx&&(sh==="all"||(c.rsh||shOf(c))===sh))add(c.rf,-c.a)});
  const total=B.reduce((x,b)=>x+b.v,0),D=mode==="m"&&B.length>24?B.slice(-24):B,multiY=mode==="m"&&(D.length>12);
  D.forEach(b=>{const q=mode==="m"?P(b.k+"-01"):P(b.k);b.lb=mode==="d"?String(q.getDate()):mode==="w"?String(q.getDate()).padStart(2,"0")+"."+String(q.getMonth()+1).padStart(2,"0"):q.toLocaleDateString(LOC(),{month:"short"})+(multiY?" ’"+String(q.getFullYear()).slice(2):"");
   b.tt=mode==="d"?fdl(b.k):mode==="w"?"неделя с "+fdl(b.k):q.toLocaleDateString(LOC(),{month:"long",year:"numeric"})});
@@ -3004,7 +3112,9 @@ async function exportSizes(L){
  for(let i=0;i<n;i++)rows.push(H.map(h=>by[h][i]||""));
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=H.map(()=>({wch:9}));XLSX.utils.book_append_sheet(wb,ws,"Размеры");
  saveXLSX(wb,"razmery_"+today()+".xlsx")}
-function rTinfo(a){
+let TI={tab:"all",q:"",k:"size",dir:1,page:0,per:10,set:false,sel:new Set()};
+/* телефон: прежний экран; компьютер (от 900px): таблица */
+function rTinfoM(a){
  const fast=S.fast||14,slow=S.slow||30,A=analyze();
  const nd=A.reduce((x,g)=>x+g.n,0);
  const SC=[
@@ -3029,6 +3139,70 @@ function rTinfo(a){
   if(z[0]==="buy"&&z[2].length){const rb=$(`<button class="btn g sm" type="button" style="margin:10px 0 0;padding:4px 12px;min-height:0;height:28px;width:auto;color:var(--bad);font-size:calc(13px*var(--fs,1))">Обнулить список</button>`);rb.onclick=()=>dlg("Обнулить список?",$(`<div class="pi">Список «Закупать» очистится. Дальше размеры будут появляться по новым продажам, а счётчик «продано» пойдёт с сегодняшнего дня.</div>`),()=>{act("buyList",{op:"reset",d:today()}).then(()=>toast("Список обнулён",3000))},"Обнулить");c.append(rb)}
   if(!z[2].length)c.append($(`<div class="mut">${z[4]}</div>`));a.append(c)}
  else a.append($(`<div class="foot" style="margin-top:2px">Нажмите на вкладку, чтобы открыть. Повторное нажатие скроет.</div>`))
+}
+const tiWide=matchMedia("(min-width:900px)");
+tiWide.addEventListener("change",()=>{if(tab==="tinfo")render()});
+function rTinfo(a){
+ if(!tiWide.matches){rTinfoM(a);return}
+ const fast=S.fast||14,slow=S.slow||30,A=analyze(),dash=v=>v===null?"—":v+" дн";
+ const st=x=>x.rec==="buy"?["Закупать","var(--ok)"]:x.cls==="slow"?["Долгий","var(--bad)"]:x.cls==="fast"?["Быстрый","var(--ac)"]:["—","var(--mut)"];
+ const COL=[["size","Размер",x=>x.size],["rim","Диаметр",x=>rimN(x.size)],["ns","Продано",x=>x.ns],["stock","На складе",x=>x.stock],["recent","За 2 мес.",x=>x.recent],["av","Срок продажи",x=>x.av],["oldest","Самая старая",x=>x.stock?x.oldest:null],["st","Статус",x=>st(x)[0]],["why","Комментарий",x=>x.why]];
+ const w=$(`<div class="ti"><style>body[data-tab=tinfo] main#app{max-width:1280px}
+.ti{font-size:calc(13px*var(--fs,1))}.ti .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ti .sp{flex:1}
+.ti button,.ti select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:7px 14px;cursor:pointer}
+.ti button:disabled{opacity:.4;cursor:default}.ti .gr{background:var(--ok);border-color:var(--ok);color:#fff}.ti .or{background:var(--warn);border-color:var(--warn);color:#fff}.ti .on{border-color:var(--ac);color:var(--ac);font-weight:700}
+.ti input.q{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:8px 12px;flex:1;max-width:320px;min-width:150px}
+.ti .bx{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:10px;margin-bottom:14px}.ti .sc{overflow-x:auto;background:var(--card);border:1px solid var(--bd)}
+.ti table{border-collapse:collapse;width:100%;white-space:nowrap}.ti th,.ti td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd)}.ti th{cursor:pointer;font-weight:600;border-right:1px solid var(--bd)}
+.ti td:nth-child(even){background:var(--fill)}.ti .sum td{font-weight:700;background:var(--card)}.ti .lk{color:var(--ac);font-weight:600}.ti input[type=checkbox]{width:16px;height:16px}
+/* веб-версия: таблица как в макете; мобильная (<900px) не меняется */
+@media (min-width:900px){
+body[data-tab=tinfo] main#app{max-width:none}
+body[data-tab=tinfo] .th{border-bottom:1px solid var(--bd);margin-bottom:16px;padding-bottom:6px}
+body[data-tab=tinfo] .th h1.lt{font-size:calc(19px*var(--fs,1));font-weight:600}
+.ti .top{min-height:42px;margin-bottom:14px;gap:16px}.ti .top .q{max-width:260px;border-color:transparent;padding:10px 14px;margin-right:12px}
+.ti .gr,.ti .or{padding:8px 18px;font-weight:600}
+.ti .tb{padding:10px 8px;margin-bottom:18px;border-color:transparent;gap:12px}
+.ti .tb button,.ti .bx button{padding:6px 16px}
+.ti .sc{border:0;border-radius:6px 6px 0 0}
+.ti th{font-size:calc(12px*var(--fs,1));border:0;padding:16px 12px;background:linear-gradient(var(--bd),var(--bd)) right center/1px 45% no-repeat}
+.ti td{padding:11px 12px}.ti tbody td:nth-child(2){background:var(--card)}
+.ti th:first-child,.ti td:first-child{padding-left:22px;width:1%}
+.ti .sum td,.ti .sum td:nth-child(even){background:var(--card);font-weight:600;padding:14px 12px}
+.ti tbody tr:not(.sum):hover td{box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--ac) 7%,transparent)}
+.ti .ft{margin:0!important;padding:12px 18px;gap:22px;background:var(--card);border-top:1px solid var(--bd);border-radius:0 0 6px 6px;color:var(--mut)}
+.ti .ft select,.ti .ft button{border:0;background:transparent;padding:4px 8px}.ti .ft .pv,.ti .ft .nx{font-size:22px;line-height:1}
+}
+</style></div>`);
+ const top=$(`<div class="r top"><b style="font-size:calc(16px*var(--fs,1))">Всего: <span class="n"></span></b><button class="gr xl">⊕ Excel</button><span class="sp"></span><input class="q" type="search" placeholder="Размер шины" value="${esc(TI.q)}"><button class="or cf">Настройка ▾</button></div>`);
+ const set=$(`<div class="bx r"${TI.set?"":" hidden"}><label>Быстро: до, дней <input class="q f1" type="number" style="max-width:90px;min-width:0" value="${fast}"></label><label>Долго: от, дней <input class="q f2" type="number" style="max-width:90px;min-width:0" value="${slow}"></label><button class="rs" style="color:var(--bad)">Обнулить список «Закупать»</button></div>`);
+ const bar=$(`<div class="bx r tb" style="margin-bottom:14px"><button class="del">Убрать из «Закупать»</button><button class="xl2">Экспорт</button><span class="sp"></span></div>`);
+ const sc=$(`<div class="sc"></div>`),ft=$(`<div class="r ft" style="justify-content:flex-end;margin-top:10px"><label>Строк на странице: <select>${[10,25,50,100].map(n=>`<option${n===TI.per?" selected":""}>${n}</option>`).join("")}</select></label><span class="pg"></span><button class="pv" aria-label="Назад">‹</button><button class="nx" aria-label="Вперёд">›</button></div>`);
+ w.append(top,set,bar,sc,ft);a.append(w);
+ let rows=[];const picked=()=>{const p=rows.filter(x=>TI.sel.has(x.size));return p.length?p:rows};
+ const draw=()=>{
+  const nz=v=>String(v).toLowerCase().replace(/[\s\/r]/g,""),col=COL.find(c=>c[0]===TI.k)[2];
+  rows=A.filter(x=>(TI.tab==="all"||(TI.tab==="buy"?x.rec==="buy":x.cls==="slow"))&&nz(x.size).includes(nz(TI.q))).sort((p,q)=>{const u=col(p),v=col(q);if(u===v)return 0;if(u===null)return 1;if(v===null)return -1;return TI.dir*(typeof u==="number"?u-v:String(u).localeCompare(String(v),"ru"))});
+  const pages=Math.max(1,Math.ceil(rows.length/TI.per));TI.page=Math.min(TI.page,pages-1);
+  const L=rows.slice(TI.page*TI.per,(TI.page+1)*TI.per),sum=k=>rows.reduce((q,x)=>q+x[k],0);
+  sc.innerHTML=`<table><thead><tr><th><input type="checkbox" class="all" aria-label="Выбрать все"${L.length&&L.every(x=>TI.sel.has(x.size))?" checked":""}></th><th style="cursor:default">№</th>${COL.map(c=>`<th data-k="${c[0]}">${c[1]}${TI.k===c[0]?(TI.dir>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody><tr class="sum"><td></td><td></td><td>Итого</td><td></td><td>${sum("ns")}</td><td>${sum("stock")}</td><td>${sum("recent")}</td><td colspan="4"></td></tr>${L.map((x,i)=>`<tr><td><input type="checkbox" data-s="${esc(x.size)}" aria-label="${esc(x.size)}"${TI.sel.has(x.size)?" checked":""}></td><td style="color:var(--mut)">${TI.page*TI.per+i+1}</td><td class="lk">${esc(x.size)}</td><td>${rimOf(x.size)}</td><td>${x.ns}</td><td>${x.stock}</td><td>${x.recent}</td><td>${dash(x.av)}</td><td>${dash(x.stock?x.oldest:null)}</td><td style="color:${st(x)[1]};font-weight:700">${st(x)[0]}</td><td>${esc(x.why)}</td></tr>`).join("")||`<tr><td colspan="11">Ничего не найдено</td></tr>`}</tbody></table>`;
+  top.querySelector(".n").textContent=rows.length;ft.querySelector(".pg").textContent="Страница "+(TI.page+1)+" из "+pages;
+  ft.querySelector(".pv").disabled=!TI.page;ft.querySelector(".nx").disabled=TI.page>=pages-1;
+  bar.querySelector(".del").disabled=!rows.some(x=>TI.sel.has(x.size));
+  sc.querySelectorAll("th[data-k]").forEach(h=>h.onclick=()=>{const k=h.dataset.k;TI.dir=TI.k===k?-TI.dir:1;TI.k=k;draw()});
+  sc.querySelector(".all").onchange=e=>{L.forEach(x=>TI.sel[e.target.checked?"add":"delete"](x.size));draw()};
+  sc.querySelectorAll("[data-s]").forEach(c=>c.onchange=()=>{TI.sel[c.checked?"add":"delete"](c.dataset.s);draw()});
+ };
+ [["all","Все"],["buy","Закупать"],["slow","Долгие"]].forEach(([k,l])=>{const b=$(`<button class="${TI.tab===k?"on":""}">${l}</button>`);b.onclick=()=>{TI.tab=k;TI.page=0;TI.sel.clear();render()};bar.append(b)});
+ top.querySelector("input").oninput=e=>{TI.q=e.target.value;TI.page=0;TI.sel.clear();draw()};
+ top.querySelector(".cf").onclick=()=>{TI.set=!TI.set;set.hidden=!TI.set};
+ const f1=set.querySelector(".f1"),f2=set.querySelector(".f2"),sv=()=>{const x=Math.max(1,parseInt(f1.value)||14),v=parseInt(f2.value)||30,y=Math.max(x+1,v);if(y!==v)toast("«Долго» должно быть больше «Быстро»",3000);act("cfg",{pct:S.pct,services:S.services,fast:x,slow:y})};f1.onchange=sv;f2.onchange=sv;
+ set.querySelector(".rs").onclick=()=>dlg("Обнулить список?",$(`<div class="pi">Список «Закупать» очистится, счётчик «продано» пойдёт с сегодняшнего дня.</div>`),()=>{act("buyList",{op:"reset",d:today()}).then(()=>toast("Список обнулён",3000))},"Обнулить");
+ top.querySelector(".xl").onclick=bar.querySelector(".xl2").onclick=()=>{const L=picked();if(!L.length){toast("Нечего выгружать");return}exportSizes(L)};
+ bar.querySelector(".del").onclick=async()=>{const L=rows.filter(x=>x.rec==="buy"&&TI.sel.has(x.size));if(!L.length){toast("Выбранных позиций нет в списке «Закупать»",3000);return}TI.sel.clear();for(const x of L)await act("buyList",{op:"hide",d:today(),size:x.size});toast("Убрано из списка: "+L.length,3000)};
+ ft.querySelector("select").onchange=e=>{TI.per=+e.target.value;TI.page=0;draw()};
+ ft.querySelector(".pv").onclick=()=>{TI.page--;draw()};ft.querySelector(".nx").onclick=()=>{TI.page++;draw()};
+ draw();
 }
 const BL={tinfo:"Информация о шинах",buy:"Закуп",more:"Ещё",tires:"Шины",home:"Главная",cash:"Касса",sum:"Итоги",rcv:"Приходы"};
 let tcond="all";
@@ -3312,7 +3486,51 @@ var invChain=Promise.resolve();
 function invSend(a,p){invPend++;busy++;invChain=invChain.then(()=>call(a,p)).then(r=>{invPend--;busy--;if(!r.ok){toast("Не удалось сохранить: "+r.err,4000);return}if(!invPend){S=r.state;schedule()}})}
 const invCond=x=>x.u?" · б/у":NW()?" · новая":"";
 function invOpen(i){invCur=i;invQ="";const v=invGet();if(v&&v.st==="wait")act("invWait",{id:i,on:0});else render();scrollTo(0,0)}
-function rCount(a){const v=invGet();if(!v){invCur=null;invList(a)}else if(v.st==="done")invReport(a,v);else invWork(a,v)}
+function rCount(a){const v=invGet(),d=deskW();if(!v){invCur=null;(d?cwList:invList)(a)}else if(v.st==="done")invReport(a,v);else (d?cwWork:invWork)(a,v)}
+/* пересчет шин: компьютер (от 900px), тот же вид, что «Информация о шинах» */
+let CW={tab:"all",page:0,per:25};
+const cwEl=()=>$(`<div class="ti"></div>`);
+const cwTable=(head,body,empty)=>`<table><thead><tr>${head.map(h=>`<th style="cursor:default">${h}</th>`).join("")}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}" style="color:var(--mut)">${empty}</td></tr>`}</tbody></table>`;
+function cwList(a){
+ const L=(S.inv||[]).slice().reverse(),stock=S.tires.filter(t=>!t.s&&!(t.df&&t.rt)),cnt={};stock.forEach(t=>{const r=rimOf(t.size);cnt[r]=(cnt[r]||0)+1});
+ const RR=Object.keys(cnt).sort((x,y)=>rimN(x)-rimN(y));invR=new Set([...invR].filter(r=>cnt[r]));
+ const w=cwEl(),top=$(`<div class="r top"><b>На складе: ${stock.length}</b><span class="sp"></span><button class="gr go"${RR.length?"":" disabled"}>Начать пересчет</button></div>`),bar=$(`<div class="bx r tb"></div>`);
+ const chips=()=>{bar.innerHTML="";[["","Все радиусы",stock.length],...RR.map(r=>[r,r,cnt[r]])].forEach(([k,l,n])=>{const b=$(`<button class="${(k?invR.has(k):!invR.size)?"on":""}">${l} · ${n}</button>`);b.onclick=()=>{if(!k)invR.clear();else invR.has(k)?invR.delete(k):invR.add(k);chips()};bar.append(b)})};chips();
+ top.querySelector(".go").onclick=()=>{const i=invUid("inv"),radii=[...invR].sort((x,y)=>rimN(x)-rimN(y));invR.clear();invCur=i;invQ="";CW.page=0;act("invNew",{id:i,d:today(),radii})};
+ const rows=L.map(v=>{const done=v.st==="done",A=done?[]:invScope(v),n=done?v.nFound:A.filter(t=>v.found[t.id]).length,tot=done?v.nTotal:A.length,
+  todo=done&&(v.miss.some(x=>!x.res)||v.extra.some(x=>!x.res)),st=!done?[v.st==="wait"?"В ожидании":"Идёт","var(--warn)"]:todo?["Есть расхождения","var(--warn)"]:["Завершён","var(--ok)"];
+  return`<tr data-id="${v.id}" style="cursor:pointer"><td class="lk">${fdl(v.dEnd||v.d)}</td><td>${esc(invRad(v))}</td><td>${n} / ${tot}</td><td>${done?v.miss.length:"—"}</td><td>${done?v.extra.reduce((q,x)=>q+x.q,0):"—"}</td><td style="color:${st[1]};font-weight:700">${st[0]}</td><td>${done?`<button data-a="ed">Изменить</button> `:""}<button data-a="rm" style="color:var(--bad)">Удалить</button></td></tr>`}).join("");
+ const sc=$(`<div class="sc">${cwTable(["Дата","Радиус","Найдено","Недостача","Излишки","Статус","Действия"],rows,"Пересчетов пока не было")}</div>`);
+ sc.querySelectorAll("tr[data-id]").forEach(r=>r.onclick=e=>{const v=L.find(x=>x.id===r.dataset.id),k=e.target.dataset.a;
+  if(k==="ed")invEditSheet(v);else if(k==="rm"){v.st==="done"?invRemove(v):confirmDel("Удалить незавершённый пересчет",()=>act("invCancel",{id:v.id}))}else{CW.page=0;if(v.st==="done"){invCur=v.id;render()}else invOpen(v.id)}});
+ w.append(top,bar,sc);
+ if(L.filter(x=>x.st==="done").length>1){const b=$(`<div class="r" style="margin-top:16px"><button style="color:var(--bad)">Удалить всю историю</button></div>`);b.firstChild.onclick=()=>confirmDel("Удалить всю историю пересчетов (склад не изменится)",()=>act("invClear",{}));w.append(b)}
+ a.append(w)}
+function cwWork(a,v){
+ const w=cwEl(),top=$(`<div class="r top"><button class="bk">‹ К списку</button><b class="n"></b><span style="color:var(--mut)">${esc(invRad(v))} · начат ${fdl(v.d)}</span><span class="sp"></span><input class="q" type="search" data-sz="1" placeholder="Размер или фирма" value="${esc(invQ)}"><button class="or add">Лишнее колесо</button></div>`),
+  bar=$(`<div class="bx r tb"></div>`),sc=$(`<div class="sc"></div>`),ft=$(`<div class="r ft" style="justify-content:flex-end"><label>Строк на странице: <select>${[25,50,100].map(n=>`<option${n===CW.per?" selected":""}>${n}</option>`).join("")}</select></label><span class="pg"></span><button class="pv" aria-label="Назад">‹</button><button class="nx" aria-label="Вперёд">›</button></div>`),ex=$(`<div></div>`);
+ const mark=(ids,on)=>{ids.forEach(i=>{if(on)v.found[i]=1;else delete v.found[i]});draw();invSend("invMark",{id:v.id,ids,on:on?1:0})};
+ const draw=()=>{const A=invScope(v),n=A.filter(t=>v.found[t.id]).length,q=invQ.trim().toLowerCase(),dg=q.replace(/\D/g,"");
+  const F=A.filter(t=>(CW.tab==="all"||(CW.tab==="yes")===!!v.found[t.id])&&(!q||(/^[\d\s\/xхr.]+$/i.test(q)?String(t.size).replace(/\D/g,"").includes(dg):(t.size+" "+t.b).toLowerCase().includes(q)))).sort((x,y)=>bySizeInv(x.size,y.size)||ruS(x.b,y.b));
+  const pages=Math.max(1,Math.ceil(F.length/CW.per));CW.page=Math.max(0,Math.min(CW.page,pages-1));const P=F.slice(CW.page*CW.per,(CW.page+1)*CW.per),money=x=>hasP(x)?m(x):"—";
+  top.querySelector(".n").textContent="Найдено: "+n+" / "+A.length;
+  bar.innerHTML="";[["all","Все",A.length],["no","Не найдены",A.length-n],["yes","Найдены",n]].forEach(([k,l,c])=>{const b=$(`<button class="${CW.tab===k?"on":""}">${l} · ${c}</button>`);b.onclick=()=>{CW.tab=k;CW.page=0;draw()};bar.append(b)});
+  bar.append($(`<span class="sp"></span>`));const wt=$(`<button>В ожидание</button>`),fin=$(`<button class="gr">Завершить пересчет</button>`);bar.append(wt,fin);
+  wt.onclick=()=>{invCur=null;invQ="";act("invWait",{id:v.id,on:1}).then(()=>toast("Пересчет переведён в ожидание"))};
+  fin.onclick=()=>dlg("Завершить пересчет?",$(`<div class="pi"><span>найдено: ${n} / ${A.length}</span><span>недостача: ${A.length-n}</span><span>излишки: ${v.extra.reduce((s,x)=>s+x.q,0)}</span></div>`),()=>{act("invDone",{id:v.id,d:today()})},"Завершить");
+  sc.innerHTML=cwTable([`<input type="checkbox" class="all" aria-label="Отметить всё на странице"${P.length&&P.every(t=>v.found[t.id])?" checked":""}>`,"№","Размер","Фирма","Поставщик","Закуп","Продажа","Статус"],P.map((t,i)=>{const on=!!v.found[t.id];return`<tr data-t="${t.id}" style="cursor:pointer"><td><input type="checkbox" aria-label="Колесо на месте"${on?" checked":""}></td><td style="color:var(--mut)">${CW.page*CW.per+i+1}</td><td class="lk">${esc(t.size)}</td><td>${esc(t.b)}${t.u?" · б/у":""}${t.df?" · брак":""}</td><td>${esc(t.sup||"—")}</td><td>${money(t.buy)}</td><td>${money(t.sell)}</td><td style="color:var(${on?"--ok":"--mut"});font-weight:700">${on?"Найдено":"—"}</td></tr>`}).join(""),"Колес в этом списке нет");
+  sc.querySelectorAll("tr[data-t]").forEach(r=>r.onclick=()=>mark([r.dataset.t],!v.found[r.dataset.t]));
+  const all=sc.querySelector(".all");all.onchange=()=>mark(P.map(t=>t.id),all.checked);
+  ft.querySelector(".pg").textContent="Страница "+(CW.page+1)+" из "+pages;ft.querySelector(".pv").disabled=!CW.page;ft.querySelector(".nx").disabled=CW.page>=pages-1};
+ if(v.extra.length){ex.append($(`<div class="sech">Лишние колеса</div>`));const t=$(`<div class="sc">${cwTable(["Размер","Фирма","Подробности",""],v.extra.map(x=>`<tr><td class="lk">${esc(x.size)}</td><td>${esc(x.b)}${invCond(x)}</td><td>${invXSub(x)}</td><td><button data-x="${x.id}" style="color:var(--bad)">Убрать</button></td></tr>`).join(""),"")}</div>`);
+  t.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const x=v.extra.find(z=>z.id===b.dataset.x);confirmDel("Убрать «"+x.size+" · "+x.b+"»",()=>act("invExtraDel",{id:v.id,xid:x.id}))});ex.append(t)}
+ top.querySelector(".bk").onclick=()=>{invCur=null;invQ="";render()};
+ top.querySelector(".q").oninput=e=>{invQ=e.target.value;CW.page=0;draw()};
+ top.querySelector(".add").onclick=()=>invExtraSheet(v,invQ);
+ ft.querySelector("select").onchange=e=>{CW.per=+e.target.value;CW.page=0;draw()};
+ ft.querySelector(".pv").onclick=()=>{CW.page--;draw()};ft.querySelector(".nx").onclick=()=>{CW.page++;draw()};
+ w.append(top,bar,sc,ft,ex);a.append(w);draw()}
+matchMedia("(min-width:900px)").addEventListener("change",()=>{if(tab==="count")render()});
 function invList(a){
  const L=(S.inv||[]).slice().reverse(),U=L.filter(x=>x.st!=="done"),H=L.filter(x=>x.st==="done");
  if(U.length){a.append($(`<div class="sech">Не завершённые пересчеты</div>`));const c=$(`<div class="card"></div>`);
@@ -3498,12 +3716,12 @@ function shiftView(d,sh){
   body.innerHTML="";
   const reg=getReg(d,sh),isO=!!reg&&reg.st==="o",k=sumRegs(d,d,sh);
   const E=S.cash.filter(c=>c.d===d&&shOf(c)===sh).sort((x,y)=>(x.t||0)-(y.t||0));
-  const RF=S.cash.filter(c=>c.rf===d&&(c.rsh||shOf(c))===sh&&!(c.d===d&&shOf(c)===sh));
+  const RF=S.cash.filter(c=>!c.rfx&&c.rf===d&&(c.rsh||shOf(c))===sh&&!(c.d===d&&shOf(c)===sh));
   const hd=$(`<div class="card pad"><div class="st" style="color:${isO?"var(--ok)":"var(--mut)"}"><span class="dot"></span>${isO?"Открыта":reg?"Закрыта"+(reg.ca?" в "+hm(reg.ca):""):"Смена не открывалась"}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">${kx("Всего",k.sales)}${kx("Мастеру",k.comm)}${kx("Мне",k.inc,"var(--ok)")}</div><div class="mut" style="margin-top:8px">мастер: ${esc((reg&&reg.w)||"—")}${reg&&reg.cm!=null?" · расчёт изменён вручную":""}</div></div>`);
   body.append(hd);
   const nt=$(`<div class="foot" style="margin:0 4px 10px">${isO?"Смена открыта. Можно менять, удалять и возвращать позиции. Когда закончите, закройте смену — система предложит пересчитать сумму мастеру и вам.":"Смена закрыта. Чтобы изменить или удалить позицию, система попросит открыть смену. Возврат можно оформить сразу."}</div>`);body.append(nt);
   {const by={},ord=[...new Set([...(S.catalog||[]).map(x=>String(x.n||"").trim()).filter(n=>n&&n!=="Продажа шины"),"Шины"])];let tt=0;
-   E.filter(x=>!x.rf).forEach(x=>{const k=isTire(x)?"Шины":x.s;const v=by[k]=by[k]||{a:0,q:0};v.a+=x.a;v.q+=(x.q||1);tt+=x.a;if(!ord.includes(k))ord.push(k)});
+   E.filter(x=>!x.rf||x.rfx).forEach(x=>{const k=isTire(x)?"Шины":x.s;const v=by[k]=by[k]||{a:0,q:0};v.a+=x.a;v.q+=(x.q||1);tt+=x.a;if(!ord.includes(k))ord.push(k)});
    const ks=ord.filter(k=>by[k]),sc=$(`<div class="card pad" style="margin-bottom:10px"><div class="sech" style="margin:0 0 6px">Услуги и шины</div></div>`);
    if(!ks.length)sc.append($(`<div class="mut">Пока ничего не пробито</div>`));
    ks.forEach(k=>{const v=by[k];sc.append($(`<div class="tot"><span style="min-width:0">${esc(nm(k))} <span class="mut">×${v.q}</span></span><b>${m(v.a)}</b></div>`))});
@@ -3516,10 +3734,10 @@ function shiftView(d,sh){
   const c=$(`<div class="card"></div>`);if(!E.length)c.append($(`<div class="pad mut">Позиций нет</div>`));
   E.forEach((x,i)=>{const t=x.tid?S.tires.find(y=>y.id===x.tid):null,
    r=$(`<div class="row" style="cursor:${x.rf?"default":"pointer"}${x.rf?";opacity:.55":""}"><div class="n">${esc(x.tl||nm(x.s))}${x.q>1?" × "+x.q:""}${x.rf?`<span class="tag bad">возврат ${fd(x.rf)}</span>`:""}${t&&t.lf?`<span class="tag" style="background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)">от клиента</span>`:""}${hasDebt(x)?`<span class="tag wn">в долг</span>`:""}<div class="sub">${[x.t?hm(x.t):"",x.rc?"чек № "+x.rc:""].filter(Boolean).join(" · ")}</div></div><b>${m(x.a)}</b>${x.rf?"":`<i class="chev"></i>`}</div>`);
-   if(!i)r.style.borderTop="0";if(!x.rf)r.onclick=()=>saleMenu(x.id);c.append(r)});
+   if(!i)r.style.borderTop="0";if(!x.rf)r.onclick=()=>saleMenu(x.id);else delBtn(r,x.id);c.append(r)});
   body.append(c);
   if(RF.length){body.append($(`<div class="sech">Возвраты, оформленные в этой смене</div>`));const rc=$(`<div class="card"></div>`);
-   RF.forEach((x,i)=>{const r=$(`<div class="row"><div class="n">${esc(x.tl||nm(x.s))}${x.q>1?" × "+x.q:""}<div class="sub">${["из смены",fdl(x.d),esc(shN(shOf(x)))].join(" ")}</div></div><b style="color:var(--bad)">−${m(x.a)}</b></div>`);if(!i)r.style.borderTop="0";rc.append(r)});body.append(rc)}
+   RF.forEach((x,i)=>{const r=$(`<div class="row"><div class="n">${esc(x.tl||nm(x.s))}${x.q>1?" × "+x.q:""}<div class="sub">${["из смены",fdl(x.d),esc(shN(shOf(x)))].join(" ")}</div></div><b style="color:var(--bad)">−${m(x.a)}</b></div>`);if(!i)r.style.borderTop="0";delBtn(r,x.id);rc.append(r)});body.append(rc)}
  };
  svDraw=draw;draw()}
 /* если смена закрыта — просим открыть, потом выполняем действие */
@@ -3550,11 +3768,23 @@ function editSale(id){
    if(!chk([[ae,"Сумма",ae.value!==""&&a>=0],[qe,"Количество",!qe||q>=1]]))return false;
    act("editCash",{id:z.id,a,q}).then(()=>toast("Сохранено. После правок закройте смену."))},"Готово")})}
 function delSale(id){
- const c=S.cash.find(z=>z.id===id);if(!c)return;const debt=hasDebt(c);
- askOpen(c.d,shOf(c),()=>{const z=S.cash.find(y=>y.id===id);if(!z)return;
-  confirmDel(debt?"Удалить весь чек и долг клиента":"Удалить «"+(z.tl||nm(z.s))+"»",()=>(debt?act("delCheck",{rc:z.rc}):act("delCashMany",{ids:[z.id]})).then(()=>toast("Удалено. После правок закройте смену.")))})}
+ const c=S.cash.find(z=>z.id===id);if(!c)return;
+ askOpen(c.d,shOf(c),()=>setTimeout(()=>{const z=S.cash.find(y=>y.id===id);if(!z)return;const debt=hasDebt(z),L=debt?S.cash.filter(x=>x.rc===z.rc):[z],N=[];
+  N.push((debt?"Удалится весь чек № "+z.rc+" ("+L.length+" поз.)":"Удалится «"+esc(z.tl||nm(z.s))+"»")+" на <b>"+m(L.reduce((q,x)=>q+x.a,0))+"</b>. Суммы смены и доля мастера пересчитаются.");
+  if(debt)N.push("Удалится долг клиента по этому чеку вместе с принятыми оплатами.");
+  if(L.some(x=>x.tid))N.push("Шина вернётся в наличие.");
+  L.filter(x=>x.rf).forEach(x=>{N.push("Отменится возврат от "+fdl(x.rf)+" на <b>"+m(x.a)+"</b>.");
+   loanOfSale(S.loans,x).forEach(([p,o])=>N.push("Из «Дал в долг» уберётся <b>"+m(o.a)+"</b> ("+esc(p.name)+")."+(loanBal(p)<o.a?" Часть этих денег уже отдана, поэтому появится переплата.":"")))});
+  const body=$(`<div class="pr nt"><span style="font-size:calc(15px*var(--fs,1));color:var(--tx)">${N.join("<br><br>")}</span></div>`);
+  dlg("Удалить продажу?",body,()=>{(debt?act("delCheck",{rc:z.rc}):act("delCashMany",{ids:[z.id]})).then(()=>toast("Удалено. После правок закройте смену."))},"Удалить")},280))}
+function delBtn(r,id){const b=$(`<button type="button" class="delx" aria-label="Удалить" title="Удалить" style="width:34px;height:34px;flex:none;margin-left:8px;border:0;border-radius:10px;background:var(--fill);color:var(--bad);padding:8px;display:flex"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`);b.onclick=e=>{e.stopPropagation();delSale(id)};r.append(b)}
 const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const shareOf=c=>{const sh=shOf(c),k=applyCm(calc(S.cash.filter(x=>x.d===c.d&&shOf(x)===sh),S.pct,limOf(sh)),getReg(c.d,sh));return k.sales>0?Math.round(c.a*k.comm/k.sales*100)/100:0};
+/* при возврате мастер отдаёт только свою долю именно с этой продажи: (цена − закуп) × процент */
+const shareOf=c=>{const r2=v=>Math.round(v*100)/100,p=S.pct/100,own=Math.max(0,r2(isCostly(c)?(c.a-(c.cost||0)*(c.q||1))*p:c.a*p)),z=c.rc&&(S.cdebts||[]).find(q=>q.rc===c.rc&&q.dm);
+  if(z&&!dOld(z)){if(z.pd)return own;const R=S.cash.filter(q=>q.rc===c.rc&&q.rf&&(z.fz||[]).some(f=>f.id===q.id)),all=dShare(z)-R.reduce((s,q)=>s+(isCostly(q)?q.a-(q.cost||0)*(q.q||1):q.a)*p,0),got=dRel(z).reduce((s,e)=>s+e.v,0)-R.reduce((s,q)=>s+(q.rfm||0),0);return all>0?r2(own*Math.min(1,Math.max(0,got/all))):0}
+  if(isCostly(c))return own;
+  const sh=shOf(c),g=getReg(c.d,sh),k=calc(S.cash.filter(x=>x.d===c.d&&shOf(x)===sh),S.pct,limOf(sh)),v=k.sales<limOf(sh)?c.a:own;
+  return g&&g.cm!=null?Math.max(0,Math.min(v,g.cm)):v};
 function rRefund(a){if(!rf1){rf1=dAgo(30);rf2=today()}
  const ks=$(`<div class="chips hs" style="padding:0 0 12px"></div>`);[["all","Все"],...(S.catalog||[]).map(x=>[x.id,nm(x.n)]),["tire","Шина"]].forEach(([k,l])=>{const b=$(`<button class="chip ${rk===k?"on":""}">${esc(l)}</button>`);b.onclick=()=>{rk=k;render()};ks.append(b)});a.append(ks);
  const fm=$(`<div class="card form">${rk==="tire"?`<label class="fr"><span>Размер</span><input class="rq" placeholder="205/55 R16" value="${esc(rq)}"></label>`:""}<div class="fr rg"><span>Период</span><input class="r1" type="date" value="${rf1}"><i class="dash">—</i><input class="r2" type="date" value="${rf2}"></div></div>`);
@@ -3564,11 +3794,28 @@ function rRefund(a){if(!rf1){rf1=dAgo(30);rf2=today()}
  const L=S.cash.filter(c=>c.d>=rf1&&c.d<=rf2&&(rk==="all"||(rk==="tire"?isTire(c)&&(!rq||nz(tl(c)).includes(nz(rq))):it&&c.s===it.n))).sort((x,y)=>y.d.localeCompare(x.d)||y.t-x.t),rs=L.filter(c=>c.rf);
  a.append($(`<div class="mut" style="margin:0 4px 8px">Чеков: ${buildChecks(L).length}${rs.length?` · уже возвращено ${rs.length} на ${m(rs.reduce((x,c)=>x+c.a,0))}`:""}</div>`));
  const c=$(`<div class="card"></div>`);if(!L.length)c.append($(`<div class="pad mut">Продаж за этот период не найдено</div>`));
- buildChecks(L).sort((p,q)=>String(q.d).localeCompare(String(p.d))||(q.t-p.t)).forEach(ch=>{c.append($(`<div class="row grh"><div class="n"><b>${ch.rc?"Чек № "+ch.rc:"Чек"}</b><div class="sub">${fdl(ch.d)}${ch.t?" · "+hm(ch.t):""} · ${esc(shN(ch.sh))}</div></div><b>${m(ch.L.reduce((q,z)=>q+z.a,0))}</b></div>`));ch.L.forEach(x=>{const t=x.tid?S.tires.find(y=>y.id===x.tid):null,g=getReg(x.d,shOf(x)),r=$(`<div class="row" style="cursor:pointer${x.rf?";opacity:.55":""}"><div class="n">${esc(tl(x)||nm(x.s))}${t&&t.b&&!tl(x).includes(t.b)?" · "+esc(t.b):""}${x.q>1?" × "+x.q:""}${x.rf?`<span class="tag bad">возврат ${fd(x.rf)}</span>`:""}<div class="sub">${[fdl(x.d),esc(shN(shOf(x))),"мастер: "+esc((g&&g.w)||"—"),t&&t.sup?"поставщик: "+esc(t.sup):""].filter(Boolean).join(" · ")}</div></div><b>${m(x.a)}</b></div>`);if(!x.rf)r.onclick=()=>afterBusy(()=>refundPop(x));c.append(r)})});a.append(c)}
-function refundPop(c){const mc=shareOf(c),me=Math.round((c.a-mc)*100)/100;let sup=false;
+ buildChecks(L).sort((p,q)=>String(q.d).localeCompare(String(p.d))||(q.t-p.t)).forEach(ch=>{c.append($(`<div class="row grh"><div class="n"><b>${ch.rc?"Чек № "+ch.rc:"Чек"}</b><div class="sub">${fdl(ch.d)}${ch.t?" · "+hm(ch.t):""} · ${esc(shN(ch.sh))}</div></div><b>${m(ch.L.reduce((q,z)=>q+z.a,0))}</b></div>`));ch.L.forEach(x=>{const t=x.tid?S.tires.find(y=>y.id===x.tid):null,g=getReg(x.d,shOf(x)),r=$(`<div class="row" style="cursor:pointer${x.rf?";opacity:.55":""}"><div class="n">${esc(tl(x)||nm(x.s))}${t&&t.b&&!tl(x).includes(t.b)?" · "+esc(t.b):""}${x.q>1?" × "+x.q:""}${x.rf?`<span class="tag bad">возврат ${fd(x.rf)}</span>`:""}<div class="sub">${[fdl(x.d),esc(shN(shOf(x))),"мастер: "+esc((g&&g.w)||"—"),t&&t.sup?"поставщик: "+esc(t.sup):""].filter(Boolean).join(" · ")}</div></div><b>${m(x.a)}</b></div>`);if(!x.rf)r.onclick=()=>afterBusy(()=>refundPop(x));else if(x.rfn&&!x.rfl&&x.rfm>0){r.style.cursor="pointer";r.onclick=()=>askMcLoan(x.id)}if(x.rf)delBtn(r,x.id);c.append(r)})});a.append(c)}
+function askMcLoan(id){const c=S.cash.find(x=>x.id===id);if(!c||!c.rf||c.rfl||!(c.rfm>0))return;
+ const g=getReg(c.d,shOf(c)),body=$(`<div class="pr nt"><span style="font-size:calc(15px*var(--fs,1));color:var(--tx)">Мастер (${esc((g&&g.w)||"—")}) должен вернуть <b style="color:var(--bad)">${m(c.rfm)}</b> за возврат «${esc(c.tl||nm(c.s))}».<br><br>Записать эту сумму ему в «Дал в долг»?</span></div>`);
+ const o=dlg("Долг мастера",body,()=>{act("mcLoan",{id:c.id}).then(()=>toast("Записано в «Дал в долг»"))},"Да, записать");
+ o.querySelectorAll("button").forEach(b=>{if(b.textContent.trim()==="Отмена")b.textContent="Нет"})}
+function refundCut(c,z,mc){const r2=v=>Math.round(v*100)/100,out=[],used={};let need=mc;
+  S.cash.filter(q=>q.rc===c.rc).forEach(q=>(q.cut||[]).forEach(k=>{used[k.d+k.sh]=r2((used[k.d+k.sh]||0)+k.v)}));
+  dRel(z).filter(e=>e.sh).reverse().forEach(e=>{const k=e.d+e.sh,g=getReg(e.d,e.sh),u=Math.min(used[k]||0,e.v),v=r2(Math.min(need,e.v-u));used[k]=r2((used[k]||0)-u);
+    if(v>0.004&&g&&g.cm==null){out.push({d:e.d,sh:e.sh,v:v});need=r2(need-v)}});
+  return out}
+function refundPop(c){const z=c.rc&&(S.cdebts||[]).find(q=>q.rc===c.rc),byPay=!!(z&&z.dm&&(z.pays||[]).some(q=>q.md)),
+  auto=false,mc=shareOf(c),me=Math.round((c.a-mc)*100)/100,cut=[],
+  cs=Math.round(cut.reduce((q,e)=>q+e.v,0)*100)/100,rest=Math.round((mc-cs)*100)/100;let sup=false;
+ const off=z?Math.max(0,Math.min(cdLeft(z),c.a)):0;
  const body=$(`<div><div class="pr nt"><span style="font-size:calc(15px*var(--fs,1));color:var(--tx)">Вы продали «${esc(c.tl||nm(c.s))}» за <b>${m(c.a)}</b> и поделились с мастером: ему <b>${m(mc)}</b>, вам <b>${m(me)}</b>.<br><br>Из-за возврата мастер должен вернуть <b style="color:var(--bad)">${m(mc)}</b>, с вас — <b>${m(me)}</b>. Клиенту отдаёте <b>${m(c.a)}</b>.</span></div>${c.tid?`<div class="pr"><span>Вернуть поставщику?</span><div class="seg" style="margin:0;width:140px"><button type="button" class="on">Нет</button><button type="button">Да</button></div></div><div class="pr nt"><span class="sn">Шина вернётся в наличие.</span></div><label class="pr rnw" hidden><span>Заметка</span><input class="rnt" placeholder="необязательно"></label>`:""}</div>`);
  if(c.tid){const [n,y]=body.querySelectorAll(".seg button"),sn=body.querySelector(".sn"),p=()=>{n.classList.toggle("on",!sup);y.classList.toggle("on",sup);sn.textContent=sup?"Шина уйдёт в «Возврат брака».":"Шина вернётся в наличие.";body.querySelector(".rnw").hidden=!sup};n.onclick=()=>{sup=false;p()};y.onclick=()=>{sup=true;p()}}
- dlg("Возврат",body,()=>{const rn=body.querySelector(".rnt");act("refund",{id:c.id,mc,sup:sup?1:0,note:rn?rn.value.trim():"",d:today(),sh:(openReg()||{}).sh||shOf(c)}).then(()=>toast("Возврат оформлен"))},"Отметить возврат")}
+ if(off>0.004)body.firstElementChild.innerHTML=`<span style="font-size:calc(15px*var(--fs,1));color:var(--tx)">Клиент ещё не расплатился. Из его долга спишется <b>${m(off)}</b>, вернуть ему деньгами: <b>${m(Math.round((c.a-off)*100)/100)}</b>.${mc>0?` Мастер должен вернуть <b>${m(mc)}</b>.`:" Мастер долю за эту продажу не получал."}</span>`;
+   if(cut.length)body.firstElementChild.innerHTML=`<span style="font-size:calc(15px*var(--fs,1));color:var(--tx)">Вы продали «${esc(c.tl||nm(c.s))}» за <b>${m(c.a)}</b>, долг оплачен. Клиенту отдаёте <b>${m(c.a)}</b>.<br><br>${cut.map(e=>`Со смены ${fdl(e.d)} «${esc(shN(e.sh))}» снимется у мастера <b style="color:var(--bad)">${m(e.v)}</b>.`).join("<br>")}${rest>0.004?`<br>Ещё мастер должен вернуть <b>${m(rest)}</b>.`:""}</span>`;
+  if(auto)body.firstElementChild.insertAdjacentHTML("beforeend",`<div style="margin-top:8px">Доля мастера по этому долгу пересчитается сама.</div>`);
+  {const solo=!z||S.cash.filter(q=>q.rc===c.rc).length===1;if((getReg(c.d,shOf(c))||{}).st==="o"&&solo)body.firstElementChild.innerHTML=`<span style="font-size:calc(15px*var(--fs,1));color:var(--tx)">Смена ещё открыта: продажа «${esc(c.tl||nm(c.s))}» удалится, будто её не было. Отдайте клиенту то, что он заплатил.</span>`;else body.firstElementChild.insertAdjacentHTML("beforeend",`<div style="margin-top:8px">Продажа останется на месте, возвращённые деньги запишутся в расходы за сегодня.</div>`)}
+  body.append($(`<label class="pr nm req"><span>Причина возврата</span><input class="rwhy" placeholder="почему вернули" autocomplete="off"></label>`));
+ dlg("Возврат",body,()=>{const rn=body.querySelector(".rnt"),wy=body.querySelector(".rwhy");if(!wy.value.trim()){wy.focus();toast("Напишите причину возврата",2600);return false}act("refund",{id:c.id,mc:rest,cut:cut,why:wy.value.trim(),sup:sup?1:0,note:rn?rn.value.trim():"",d:today(),sh:(openReg()||{}).sh||shOf(c)}).then(()=>{toast("Возврат оформлен");setTimeout(()=>askMcLoan(c.id),350)})},"Отметить возврат")}
 const DR=(()=>{try{return JSON.parse(localStorage.getItem("draft-shiny-v1"))}catch(e){return null}})()||{};
 let pur=DR.pur&&DR.pur.items?DR.pur:{sup:"",items:[]},psq="",lastB=DR.lastB||"";let LF=DR.lf&&typeof DR.lf==="object"?DR.lf:{};
 function saveDraft(){try{const r=rcv0?Object.assign({},rcv0,{lines:(rcv0.lines||[]).map(l=>Object.assign({},l,{ph:""}))}):null;localStorage.setItem("draft-shiny-v1",JSON.stringify({pur:pur,rcv0:r,lastB:lastB,lf:LF}))}catch(e){}}
@@ -3880,7 +4127,7 @@ function buildChecks(list){const out=[],by={},leg=[];
  leg.sort((x,y)=>(x.d<y.d?-1:x.d>y.d?1:0)||(shOf(x)<shOf(y)?-1:shOf(x)>shOf(y)?1:0)||((x.t||0)-(y.t||0)));
  let cur=null;leg.forEach(c=>{if(cur&&cur.d===c.d&&cur.sh===shOf(c)&&(c.t||0)-cur.last<=90000){cur.L.push(c);cur.last=c.t||0}else{cur={k:"o"+c.id,rc:0,d:c.d,sh:shOf(c),t:c.t||0,last:c.t||0,L:[c]};out.push(cur)}});
  return out}
-const cdLeft=x=>Math.round((x.a-(x.pays||[]).reduce((s,p)=>s+p.v,0))*100)/100;
+const cdLeft=x=>Math.round((x.a-(x.off||0)-(x.pays||[]).reduce((s,p)=>s+p.v,0))*100)/100;
 let cdf="open",cdq="";
 function debtSalePop(tot,run){
  const body=$(`<div><div class="pr"><span>Сумма чека</span><b class="big">${m(tot)}</b></div><label class="pr nm req"><span>Имя клиента</span><input class="dn1" placeholder="Имя" autocomplete="off"></label><label class="pr nm req"><span>Телефон</span><input class="dp1" type="tel" inputmode="tel" placeholder="+994 50 000 00 00"></label><label class="pr pv"><span>Оплатил сейчас, ₼</span><input class="dpa" type="number" inputmode="decimal" placeholder="0" value="0"></label><div class="pr"><span>Остаётся в долг</span><b class="dl" style="color:var(--bad)"></b></div><label class="pr"><span>Вернёт до</span><input class="ddu" type="date" style="width:auto"></label><label class="pr nm"><span>Заметка</span><input class="dnt" placeholder="необязательно"></label></div>`);
@@ -3897,12 +4144,12 @@ function cdEdit(x){
 function cdPop(id){
  const x=(S.cdebts||[]).find(z=>z.id===id);if(!x)return;
  const l=cdLeft(x),open=l>0.004,dd=dDays(x.due),pays=x.pays||[];
- const body=$(`<div data-wide="1"><div class="pr"><span>Телефон</span><b>${telL(x.ph)}</b></div><div class="pr"><span>${x.rc?"Чек":"Дата"}</span><b>${x.rc?"№ "+x.rc+" · ":""}${fdl(x.d)}</b></div>${x.it?`<div class="pr nt"><span>Что продали</span><div style="font-size:calc(15px*var(--fs,1));margin-top:4px">${esc(nmList(x.it))}</div></div>`:""}<div class="pr"><span>Сумма чека</span><b>${m(x.tot)}</b></div><div class="pr"><span>Оплатил при продаже</span><b>${m(x.paid0||0)}</b></div>${pays.map(p=>`<div class="pr"><span>Оплата ${fdl(p.d)}</span><b style="color:var(--ok)">${m(p.v)}</b></div>`).join("")}<div class="pr"><span>${open?"Остаток долга":"Статус"}</span><b class="big" style="font-size:calc(22px*var(--fs,1));color:${open?"var(--bad)":"var(--ok)"}">${open?m(l):"долг оплачен"}</b></div>${x.due&&open?`<div class="pr"><span>Вернёт до</span><b style="${dd!==null&&dd<0?"color:var(--bad)":""}">${fdl(x.due)}${dd!==null?(dd<0?" · просрочено "+(-dd)+" дн":dd===0?" · сегодня":" · через "+dd+" дн"):""}</b></div>`:""}${!open&&x.pd?`<div class="pr"><span>Оплачен</span><b>${fdl(x.pd)}</b></div>`:""}${x.n?`<div class="pr nt"><span>Заметка</span><div style="font-size:calc(15px*var(--fs,1));margin-top:4px">${esc(x.n)}</div></div>`:""}${open?`<label class="pr pv"><span>Оплатил сейчас, ₼</span><input class="pv1" type="number" inputmode="decimal" placeholder="0"></label><button type="button" class="btn mk" style="margin:6px 0 4px">${IC.check} Отметить оплаченным · ${m(l)}</button>`:""}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn g sm ed" style="flex:1">Изменить</button>${pays.length?`<button type="button" class="btn g sm un" style="flex:1">Отменить оплату</button>`:""}</div><button type="button" class="lnk dd" style="color:var(--bad);padding:12px 0">Удалить долг</button></div>`);
- const o=dlg(esc(x.name),body,()=>{const v=body.querySelector(".pv1"),pv=v?num(v.value)||0:0;if(pv<0||pv>l+0.004){v.focus();return false}if(pv>0)act("payCDebt",{id:x.id,v:pv,d:today()}).then(()=>toast(cdLeft((S.cdebts||[]).find(z=>z.id===x.id)||{a:0})<=0.004?"Долг оплачен":"Оплата записана"))},open?"Сохранить":"OK");
+ const body=$(`<div data-wide="1"><div class="pr"><span>Телефон</span><b>${telL(x.ph)}</b></div><div class="pr"><span>Дата</span><b>${fdl(x.d)}</b></div><div class="pr"><span>Смена</span><b>${esc(shN(x.sh))}</b></div><div class="pr"><span>Мастер (продал)</span><b>${esc((getReg(x.d,x.sh)||{}).w||"—")}</b></div>${x.it?`<div class="pr nt"><span>Что продали</span><div style="font-size:calc(15px*var(--fs,1));margin-top:4px">${esc(nmList(x.it))}</div></div>`:""}<div class="pr"><span>Сумма чека</span><b>${m(x.tot)}</b></div>${x.dm?`<div class="pr"><span>Доля мастера${x.pd?" (начислена)":""}</span><b>${m(dShare(x))}</b></div>`:""}<div class="pr"><span>Оплатил при продаже</span><b>${m(x.paid0||0)}</b></div>${pays.map(p=>`<div class="pr"><span>Оплата ${fdl(p.d)}</span><b style="color:var(--ok)">${m(p.v)}</b></div>`).join("")}<div class="pr"><span>${open?"Остаток долга":"Статус"}</span><b class="big" style="font-size:calc(22px*var(--fs,1));color:${open?"var(--bad)":"var(--ok)"}">${open?m(l):"долг оплачен"}</b></div>${x.due&&open?`<div class="pr"><span>Вернёт до</span><b style="${dd!==null&&dd<0?"color:var(--bad)":""}">${fdl(x.due)}${dd!==null?(dd<0?" · просрочено "+(-dd)+" дн":dd===0?" · сегодня":" · через "+dd+" дн"):""}</b></div>`:""}${!open&&x.pd?`<div class="pr"><span>Оплачен</span><b>${fdl(x.pd)}</b></div>`:""}${x.n?`<div class="pr nt"><span>Заметка</span><div style="font-size:calc(15px*var(--fs,1));margin-top:4px">${esc(x.n)}</div></div>`:""}${open?`<label class="pr pv"><span>Оплатил сейчас, ₼</span><input class="pv1" type="number" inputmode="decimal" placeholder="0"></label><button type="button" class="btn mk" style="margin:6px 0 4px">${IC.check} Отметить оплаченным · ${m(l)}</button>`:""}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn g sm ed" style="flex:1">Изменить</button>${pays.length?`<button type="button" class="btn g sm un" style="flex:1">Отменить оплату</button>`:""}</div><button type="button" class="lnk dd" style="color:var(--bad);padding:12px 0">Удалить долг</button></div>`);
+ const o=dlg(esc(x.name),body,()=>{const v=body.querySelector(".pv1"),pv=v?num(v.value)||0:0;if(pv<0||pv>l+0.004){v.focus();return false}if(pv>0)setTimeout(()=>payC({id:x.id,v:pv}),300)},open?"Сохранить":"OK");
  const cl=()=>o.querySelector(".x").click(),mk=body.querySelector(".mk");
- if(mk)mk.onclick=()=>{act("payCDebt",{id:x.id,v:l,d:today()}).then(()=>toast("Долг оплачен: "+x.name));cl()};
+ if(mk)mk.onclick=()=>{cl();setTimeout(()=>payC({id:x.id,v:l}),300)};
  body.querySelector(".ed").onclick=()=>{cl();setTimeout(()=>cdEdit((S.cdebts||[]).find(z=>z.id===x.id)||x),300)};
- const un=body.querySelector(".un");if(un)un.onclick=()=>{act("undoCPay",{id:x.id});cl()};
+ const un=body.querySelector(".un");if(un)un.onclick=()=>{const q=pays[pays.length-1]||{},g=q.sh&&getReg(q.d,q.sh),go=()=>{act("undoCPay",{id:x.id});cl()};g&&g.st!=="o"?confirmDel("Смена с этой оплатой уже закрыта. Отменить оплату",go):go()};
  body.querySelector(".dd").onclick=()=>confirmDel("Удалить долг",()=>{act("delCDebt",{id:x.id});cl()})}
 function rCDebts(a){
  const A=(S.cdebts||[]).map(x=>({x:x,l:cdLeft(x)})),op=A.filter(z=>z.l>0.004),cl=A.filter(z=>z.l<=0.004);
@@ -3915,10 +4162,10 @@ function rCDebts(a){
   .sort((p,r)=>((r.l>0.004)-(p.l>0.004))||(p.l>0.004?String(p.x.due||"9").localeCompare(String(r.x.due||"9"))||String(r.x.d).localeCompare(String(p.x.d)):String(r.x.pd||r.x.d).localeCompare(String(p.x.pd||p.x.d))));
  const c=$(`<div class="card"></div>`);
  if(!L.length)c.append($(`<div class="pad mut">${A.length?"Ничего не найдено":"Долгов клиентов пока нет. Нажмите на проданный товар и выберите «Продажа в долг»."}</div>`));
- L.forEach(({x,l},i)=>{const open=l>0.004,dd=dDays(x.due),paid=Math.round((x.tot-l)*100)/100,
-  sub=[x.ph?esc(x.ph):"",(x.rc?"чек № "+x.rc+" · ":"")+fdl(x.d)].filter(Boolean).join(" · "),
+ L.forEach(({x,l},i)=>{const open=l>0.004,dd=dDays(x.due),paid=Math.round((x.tot-(x.off||0)-l)*100)/100,
+  sub=[x.ph?esc(x.ph):"",fdl(x.d),esc(shN(x.sh)),"мастер: "+esc((getReg(x.d,x.sh)||{}).w||"—")].filter(Boolean).join(" · "),
   s2=["из "+m(x.tot),"оплачено "+m(paid),open&&x.due?"вернёт до "+fdl(x.due)+(dd!==null&&dd<0?" · просрочено "+(-dd)+" дн":""):"",!open&&x.pd?"оплачен "+fdl(x.pd):""].filter(Boolean).join(" · "),
-  r=$(`<div class="row" style="cursor:pointer"><div class="n"><b>${esc(x.name)}</b><div class="sub">${sub}</div><div class="sub" style="${open&&dd!==null&&dd<0?"color:var(--bad)":""}">${s2}</div></div><b style="color:${open?"var(--bad)":"var(--ok)"}">${open?m(l):"оплачен"}</b><i class="chev"></i></div>`);
+  r=$(`<div class="row" style="cursor:pointer"><div class="n"><b>${esc(x.name)}</b><div class="sub" style="color:var(--tx);font-weight:600">${x.it?esc(nmList(x.it)):"товар не указан"}</div><div class="sub">${sub}</div><div class="sub" style="${open&&dd!==null&&dd<0?"color:var(--bad)":""}">${s2}</div></div><b style="color:${open?"var(--bad)":"var(--ok)"}">${open?m(l):"оплачен"}</b><i class="chev"></i></div>`);
   if(!i)r.style.borderTop="0";r.onclick=()=>cdPop(x.id);c.append(r)});
  a.append(c);
  a.append($(`<div class="foot">Нажмите на клиента, чтобы внести оплату или отметить долг оплаченным. Продажа в долг записывается в чек целиком, а здесь хранится, сколько клиент ещё должен.</div>`))}
@@ -3954,7 +4201,7 @@ function rCash(a){
   const go=()=>{const d0=cdate,s0=csh;return act("openShift",{d:d0,sh:s0}).then(()=>toast("Смена «"+shN(s0)+"» · "+fdl(d0)+" открыта",3000))};
   b.onclick=()=>op?confirmDel("Закрыть «"+shN(op.sh)+" "+fdl(op.d)+"» и открыть эту",go):go();shRow.append(b)}
  a.append($(`<div class="sech">Быстрая продажа</div>`));
- const gr=$(`<div class="tiles"></div>`),inC=n=>L.filter(e=>!e.rf&&!e.tid&&e.s===n).reduce((x,e)=>x+(e.q||1),0);
+ const gr=$(`<div class="tiles"></div>`),inC=n=>L.filter(e=>(!e.rf||e.rfx)&&!e.tid&&e.s===n).reduce((x,e)=>x+(e.q||1),0);
  (S.catalog||[]).forEach(x=>{const q=inC(x.n),b=$(`<button class="tile">${q?`<i class="bdg">${q}</i>`:""}${CI(x)}<b>${esc(nm(x.n))}</b><span>${m(x.p)}</span></button>`);
   b.onclick=()=>itemPop(x);gr.append(b)});
  const tb=$(`<button class="tile alt">${ib("tire",IC.tire)}<b>Шина</b><span>можно несколько</span></button>`);tb.onclick=tirePop;gr.append(tb);
@@ -4122,7 +4369,7 @@ let rv="p",sumV="p",rsup="",rpOpen={};
 function rReports(a,F,T,H,P){F=F||from;T=T||to;H=H||sSh;P=P||"";
  const V=[];
  (S.regs||[]).filter(g=>g.d>=F&&g.d<=T&&(H==="all"||g.sh===H)).forEach(g=>{
-  const R=sumRegs(g.d,g.d,g.sh),TT=S.cash.filter(c=>c.d===g.d&&shOf(c)===g.sh&&isTire(c)&&!c.rf);
+  const R=sumRegs(g.d,g.d,g.sh),TT=S.cash.filter(c=>c.d===g.d&&shOf(c)===g.sh&&isTire(c)&&(!c.rf||c.rfx));
   V.push({g,R,tq:TT.reduce((q,c)=>q+(c.q||1),0),ta:TT.reduce((q,c)=>q+c.a,0)})});
  const lb=g=>`${fdl(g.d)} ${WDN[wdOf(g.d)]} · ${shI(g.sh)} ${esc(shN(g.sh))}`;
  const mods=[
@@ -4159,7 +4406,7 @@ function rYearRep(a){
  a.append($(`<div class="grid">${gc("Продажи",Y.sales)}${gc("Комиссия мастеру",Y.comm)}${gc("Мне осталось",Y.inc,"var(--ok)")}${gc("Профит (доход − закуп шин)",Y.profit)}${all?gc("Расходы",Y.exp)+gc("Чистая прибыль",Y.net):""}</div>`));
  const MO=[];
  for(let i=1;i<=12;i++){const mm=String(i).padStart(2,"0"),f=y+"-"+mm+"-01",t=y+"-"+mm+"-31",R=sumRegs(f,t,sh),
-  TT=S.cash.filter(c=>c.d>=f&&c.d<=t&&isTire(c)&&!c.rf&&(sh==="all"||shOf(c)===sh)),
+  TT=S.cash.filter(c=>c.d>=f&&c.d<=t&&isTire(c)&&(!c.rf||c.rfx)&&(sh==="all"||shOf(c)===sh)),
   n=(S.regs||[]).filter(g=>g.d>=f&&g.d<=t&&(sh==="all"||g.sh===sh)).length;
   MO.push({i,mm,k:y+mm,f,t,R,n,tq:TT.reduce((q,c)=>q+(c.q||1),0),ta:TT.reduce((q,c)=>q+c.a,0)})}
  const act2=MO.filter(x=>x.n||x.R.sales||x.R.exp||x.tq);
@@ -4179,7 +4426,7 @@ function rYearRep(a){
  a.append(mc);
  // лучшая продажа смены по месяцам
  const SS={},add=(k,v)=>{SS[k]=(SS[k]||0)+v};
- S.cash.forEach(c=>{add(c.d+"|"+shOf(c),c.a);if(c.rf)add(c.rf+"|"+c.rsh,-c.a)});
+ S.cash.forEach(c=>{add(c.d+"|"+shOf(c),c.a);if(c.rf&&!c.rfx)add(c.rf+"|"+c.rsh,-c.a)});
  const RS=(S.regs||[]).filter(g=>g.d>=y+"-01-01"&&g.d<=y+"-12-31"&&(all||g.sh===sh)),
   SL=(S.shifts||[]).filter(s=>(all||s.id===sh)&&(!s.x||RS.some(g=>g.sh===s.id&&SS[g.d+"|"+g.sh]>0.004)));
  const BM=act2.map(x=>({x,L:SL.map(s=>{let b=null;RS.forEach(g=>{if(g.sh!==s.id||g.d<x.f||g.d>x.t)return;const v=SS[g.d+"|"+g.sh]||0;if(v>0.004&&(!b||v>b.v||(v===b.v&&g.d>b.g.d)))b={g,v}});return{s,b}})})).filter(z=>z.L.some(q=>q.b));
@@ -4254,7 +4501,7 @@ async function exportDays(F,T,SH){
   const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map((h,i)=>({wch:i?Math.max(12,String(h).length+2):14}));XLSX.utils.book_append_sheet(wb,ws,u)};
  SH.forEach(s=>{const ds=[...new Set([...(S.regs||[]).filter(g=>g.sh===s.id&&inR(g.d)).map(g=>g.d),...S.cash.filter(c=>inR(c.d)&&shOf(c)===s.id).map(c=>c.d)])].sort();if(!ds.length)return;
   const rows=[["Дата","Всего продаж","Комиссия","Доход",...cols.map(x=>nm(x)),"Услуги","Шины","Шины, шт"]];
-  ds.forEach(d=>{const R=sumRegs(d,d,s.id),E=S.cash.filter(c=>c.d===d&&shOf(c)===s.id&&!c.rf),t=E.filter(isTire);
+  ds.forEach(d=>{const R=sumRegs(d,d,s.id),E=S.cash.filter(c=>c.d===d&&shOf(c)===s.id&&(!c.rf||c.rfx)),t=E.filter(isTire);
    rows.push([fdl(d),R.sales,R.comm,R.inc,...cols.map(k=>sum(E.filter(c=>!isTire(c)&&c.s===k))),sum(E.filter(c=>!isTire(c))),sum(t),t.reduce((q,c)=>q+(c.q||1),0)].map((v,i)=>i?r2(v):v))});
   const tot=rows[0].map((h,i)=>i?r2(rows.slice(1).reduce((q,x)=>q+x[i],0)):"Итого");rows.push(tot);
   all.push([shN(s.id),tot[1],tot[2],tot[3]]);TS+=tot[1];TC+=tot[2];TI+=tot[3];add(shN(s.id),rows)});
@@ -4288,7 +4535,7 @@ function rDay(a){
    const col=$(`<div class="card pad" style="min-width:0"><div class="sech" style="margin:0 0 2px">${shI(s.id)} ${esc(shN(s.id))}</div><div class="mut" style="font-size:max(11px,calc(12px*var(--fs,1)));margin-bottom:8px">${rg?(rg.st==="o"?"открыта":"закрыта")+(rg.w?" · "+esc(rg.w):""):"не работала"}</div><div class="tot"><span>Продажа</span><b>${m(R.sales)}</b></div><div class="tot"><span>Мастеру</span><b>${m(R.comm)}</b></div><div class="tot"><span style="color:var(--ok)">Мне</span><b style="color:var(--ok)">${m(R.inc)}</b></div><div class="mut" style="font-size:max(11px,calc(12px*var(--fs,1)));margin:10px 0 2px">Услуги и шины</div></div>`);
    order.forEach(k=>{const v=by[k]||{a:0,q:0},cl=k==="Шины"&&v.q,r=$(`<div class="tot" style="${cl?"cursor:pointer":""};${v.q?"":"opacity:.45"}"><span style="min-width:0">${esc(nm(k))} <span class="mut">×${v.q}</span>${cl?' <b style="color:var(--mut)">›</b>':""}</span><b>${m(v.a)}</b></div>`);if(cl)r.onclick=()=>dayTires(Es.filter(c=>c.cat==="tire"));col.append(r)});g.append(col)});
   a.append(g);a.append($(`<div class="foot">Суммы мастеру и вам берутся из закрытия смены. Нажмите на «Шины», чтобы увидеть проданные шины и оформить возврат. Чтобы увидеть период по дням и аналитику, выберите интервал.</div>`));return}
- const rowsD=[...(S.regs||[])].filter(g=>g.d>=rdF&&g.d<=rdT&&SH.some(s=>s.id===g.sh)).sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:shIdx(x.sh)-shIdx(y.sh)).map(g=>({d:g.d,sh:g.sh,r:sumRegs(g.d,g.d,g.sh),tq:S.cash.filter(c=>c.d===g.d&&shOf(c)===g.sh&&c.cat==="tire"&&!c.rf).reduce((q,c)=>q+(c.q||1),0)})).filter(x=>x.r.sales||x.r.comm||x.r.inc||x.tq);
+ const rowsD=[...(S.regs||[])].filter(g=>g.d>=rdF&&g.d<=rdT&&SH.some(s=>s.id===g.sh)).sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:shIdx(x.sh)-shIdx(y.sh)).map(g=>({d:g.d,sh:g.sh,r:sumRegs(g.d,g.d,g.sh),tq:S.cash.filter(c=>c.d===g.d&&shOf(c)===g.sh&&c.cat==="tire"&&(!c.rf||c.rfx)).reduce((q,c)=>q+(c.q||1),0)})).filter(x=>x.r.sales||x.r.comm||x.r.inc||x.tq);
  const GC={};S.cash.forEach(c=>{if(c.d>=rdF&&c.d<=rdT){const k=c.d+"|"+shOf(c);(GC[k]=GC[k]||[]).push(c)}});
  const cell=(v,b)=>`<td style="text-align:right;padding:5px 8px;${b?"font-weight:700":""}">${v}</td>`,z=v=>v?m(v):"",ST0="position:sticky;left:0;background:var(--card);white-space:nowrap;padding:5px 8px";
  const EYE=d=>`<button type="button" class="eyb" data-e="${d}" aria-label="Что продано" style="background:none;border:0;padding:0 0 0 6px;color:inherit;cursor:pointer;font-size:calc(15px*var(--fs,1));vertical-align:middle">${IC.eye}</button>`;
@@ -4298,7 +4545,7 @@ function rDay(a){
  const sq=v=>v.a?m(v.a)+(v.q>1?` <span class="mut" style="font-size:max(11px,calc(11px*var(--fs,1)))">×${v.q}</span>`:""):"";
  SH.forEach(s=>{const ds=[...new Set([...(S.regs||[]).filter(g=>g.sh===s.id&&g.d>=rdF&&g.d<=rdT).map(g=>g.d),...Object.keys(GC).filter(k=>k.endsWith("|"+s.id)).map(k=>k.split("|")[0])])].sort(),RW={},ORD=[],sm={sales:0,comm:0,inc:0,sv:0,tr:0,c:{}},TA=[];let body="";
   cols.forEach(k=>sm.c[k]={a:0,q:0});
-  ds.forEach(d=>{const R=sumRegs(d,d,s.id),AE=GC[d+"|"+s.id]||[],E=AE.filter(c=>!c.rf),sumA=L=>L.reduce((q,c)=>q+c.a,0);
+  ds.forEach(d=>{const R=sumRegs(d,d,s.id),AE=GC[d+"|"+s.id]||[],E=AE.filter(c=>(!c.rf||c.rfx)),sumA=L=>L.reduce((q,c)=>q+c.a,0);
    const key=mon?d.slice(0,7):d;let rw=RW[key];if(!rw){rw=RW[key]={key,d,v:{sales:0,comm:0,inc:0,tr:0,sv:0},cv:{},tl:[]};cols.forEach(k=>rw.cv[k]={a:0,q:0});ORD.push(rw)}
    const v={sales:R.sales,comm:R.comm,inc:R.inc,tr:sumA(E.filter(isTire)),sv:sumA(E.filter(c=>!isTire(c)))},tl=AE.filter(isTire);
    cols.forEach(k=>{const L=E.filter(c=>!isTire(c)&&c.s===k),a1=sumA(L),q1=L.reduce((q,c)=>q+(c.q||1),0);rw.cv[k].a+=a1;rw.cv[k].q+=q1;sm.c[k].a+=a1;sm.c[k].q+=q1});
@@ -4359,8 +4606,9 @@ function rSum(a){
  wk0.append(mk("patch",IC.trend,"Доход",m(R.inc),"var(--ok)"));
  wk0.append(mk("air",IC.chart,"Профит",m(R.profit),ok2(R.profit)));
  if(all){wk0.append(mk("balance",IC.wallet||IC.cash,"Расходы",m(R.exp),"var(--bad)"));wk0.append(mk("thread",IC.trend,"Чистая прибыль",m(R.net),ok2(R.net)))}
- const hm=$(`<div class="hmain"></div>`);hm.append(wk0);a.append(hm)}
- {const mm={},r2=v=>Math.round(v*100)/100;(S.regs||[]).filter(g=>g.d>=from&&g.d<=to&&(sSh==="all"||g.sh===sSh)).forEach(g=>{const E=S.cash.filter(c=>c.d===g.d&&shOf(c)===g.sh),k=applyCm(calc(E,S.pct,limOf(g.sh)),g),ws=String(g.w||"").split(",").map(x=>x.trim()).filter(Boolean);if(!ws.length)ws.push("Без мастера");ws.forEach(w=>{mm[w]=mm[w]||{c:0,s:0,n:0};mm[w].c+=k.comm/ws.length;mm[w].s+=k.sales/ws.length;mm[w].n+=1/ws.length})});
+ const hm=$(`<div class="hmain"></div>`);hm.append(wk0);a.append(hm);
+   const N=all?dNow(from,to):[];if(N.length){a.append($(`<div class="sech">Долги, поделённые сразу</div>`));const nc=$(`<div class="card pad"></div>`);N.forEach(e=>nc.append($(`<div class="tot" style="align-items:flex-start"><span>${esc(e.x.name)}<div class="sub">${fdl(e.d)} · получено ${m(e.got)}</div></span><span style="text-align:right">мастеру <b>${m(e.v)}</b><br>мне <b style="color:var(--ok)">${m(Math.round((e.got-e.v)*100)/100)}</b></span></div>`)));a.append(nc)}}
+ {const mm={},r2=v=>Math.round(v*100)/100;(S.regs||[]).filter(g=>g.d>=from&&g.d<=to&&(sSh==="all"||g.sh===sSh)).forEach(g=>{const E=S.cash.filter(c=>c.d===g.d&&shOf(c)===g.sh),k=applyCm(calc(E,S.pct,limOf(g.sh)),g),ws=String(g.w||"").split(",").map(x=>x.trim()).filter(Boolean);if(!ws.length)ws.push("Без мастера");ws.forEach(w=>{mm[w]=mm[w]||{c:0,s:0,n:0};mm[w].c+=k.comm/ws.length;mm[w].s+=k.sales/ws.length;mm[w].n+=1/ws.length})});dSeller(mm,from,to,sSh);
    const ks=Object.keys(mm);if(ks.length){a.append($(`<div class="sech">По мастерам</div>`));const mcd=$(`<div class="card pad"></div>`);ks.sort((x,y)=>mm[y].c-mm[x].c).forEach(w=>mcd.append($(`<div class="tot" style="align-items:flex-start"><span>${esc(w)}<div class="sub">смен ${Math.round(mm[w].n*10)/10} · выручка ${m(r2(mm[w].s))}</div></span><b>${m(r2(mm[w].c))}</b></div>`)));a.append(mcd)}}
  const by={};L.forEach(c=>{by[c.s]=by[c.s]||{a:0,q:0};by[c.s].a+=c.a;by[c.s].q+=c.q});
  a.append($(`<div class="sech">По услугам</div>`));const b=$(`<div class="card pad"></div>`);
@@ -4676,4 +4924,195 @@ html body[data-tab=tires] #app#app>.drw-on>.sgh>.chev{display:none}
 html body[data-tab=tires] #app#app>.drw-on>.sgh::after{content:"✕";grid-column:2;grid-row:1/3;width:36px;height:36px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
 html body[data-tab=tires] #app#app>.drw-on .row{cursor:pointer;padding-top:14px;padding-bottom:14px}
 }</style>
+<style id="tinfo-laptop">
+/* «Информация о шинах»: ноутбуки (MacBook Pro 13/14: 1280–1512px) */
+@media (min-width:900px){
+html body[data-tab=tinfo] main#app{max-width:none!important;padding-left:20px;padding-right:20px}
+body #app .ti{font-size:13px}
+body #app .ti .tb{flex-wrap:nowrap;gap:10px;padding:8px}
+body #app .ti .tb button{width:auto!important;min-height:36px;height:36px;margin:0;flex:none;white-space:nowrap}
+body #app .ti .sc{container-type:inline-size}
+body #app .ti table{table-layout:auto}
+body #app .ti th{white-space:normal;line-height:1.25;vertical-align:middle;padding:12px 7px;font-size:12px}
+body #app .ti td{padding:9px 7px}
+body #app .ti th:first-child,body #app .ti td:first-child{padding-left:12px}
+body #app .ti input[type=checkbox]{zoom:.75}
+/* комментарий переносится по строкам, а не уезжает за край */
+body #app .ti tbody tr:not(.sum) td:last-child{white-space:normal;min-width:150px;line-height:1.35}
+}
+@media (min-width:900px){body #app .ti .ft label{display:flex;align-items:center;gap:6px;white-space:nowrap}body #app .ti .ft select{width:auto}}
+/* узкие окна: прячем № и диаметр (диаметр уже есть в размере) */
+@media (min-width:900px) and (max-width:1199px){
+body #app .ti th:nth-child(2),body #app .ti th:nth-child(4),
+body #app .ti tr:not(.sum) td:nth-child(2),body #app .ti tr:not(.sum) td:nth-child(4),
+body #app .ti tr.sum td:nth-child(2),body #app .ti tr.sum td:nth-child(4){display:none}
+}
+</style>
+<style id="web-gaps">
+/* веб-версия: единый отступ 16px вокруг меню и блоков */
+@media (min-width:900px){
+:root{--gap:16px}
+html body{padding-left:calc(var(--sw) + var(--gap))}
+html body #side#side{margin:0 0 0 var(--gap);top:var(--gap)!important;bottom:var(--gap)!important;height:calc(100vh - 2 * var(--gap))!important}
+html body .cbar{left:calc(var(--sw) + var(--gap))}
+html body .toast{left:calc(50% + (var(--sw) + var(--gap))/2)}
+html body[data-tab=tinfo] main#app{padding-left:var(--gap);padding-right:var(--gap)}
+body #app .ti .top,body #app .ti .bx{margin-bottom:var(--gap)!important}
+}
+/* невысокий экран ноутбука: меню помещается целиком */
+@media (min-width:900px) and (max-height:860px){
+html body #side#side{padding-top:10px;padding-bottom:10px}
+html body #side .ni{padding-top:4px;padding-bottom:4px}
+html body #side h6{margin-top:8px;margin-bottom:2px}
+}
+</style>
+<style id="count-web">
+@media (min-width:900px){
+body[data-tab=count] main#app{max-width:1280px}
+.ti{font-size:calc(13px*var(--fs,1))}.ti .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ti .sp{flex:1}
+.ti button,.ti select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:7px 14px;cursor:pointer}
+.ti button:disabled{opacity:.4;cursor:default}.ti .gr{background:var(--ok);border-color:var(--ok);color:#fff}.ti .or{background:var(--warn);border-color:var(--warn);color:#fff}.ti .on{border-color:var(--ac);color:var(--ac);font-weight:700}
+.ti input.q{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:8px 12px;flex:1;max-width:320px;min-width:150px}
+.ti .bx{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:10px;margin-bottom:14px}.ti .sc{overflow-x:auto;background:var(--card);border:1px solid var(--bd)}
+.ti table{border-collapse:collapse;width:100%;white-space:nowrap}.ti th,.ti td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd)}.ti th{cursor:pointer;font-weight:600;border-right:1px solid var(--bd)}
+.ti td:nth-child(even){background:var(--fill)}.ti .sum td{font-weight:700;background:var(--card)}.ti .lk{color:var(--ac);font-weight:600}.ti input[type=checkbox]{width:16px;height:16px}
+/* веб-версия: таблица как в макете; мобильная (<900px) не меняется */
+@media (min-width:900px){
+body[data-tab=count] main#app{max-width:none}
+body[data-tab=count] .th{border-bottom:1px solid var(--bd);margin-bottom:16px;padding-bottom:6px}
+body[data-tab=count] .th h1.lt{font-size:calc(19px*var(--fs,1));font-weight:600}
+.ti .top{min-height:42px;margin-bottom:14px;gap:16px}.ti .top .q{max-width:260px;border-color:transparent;padding:10px 14px;margin-right:12px}
+.ti .gr,.ti .or{padding:8px 18px;font-weight:600}
+.ti .tb{padding:10px 8px;margin-bottom:18px;border-color:transparent;gap:12px}
+.ti .tb button,.ti .bx button{padding:6px 16px}
+.ti .sc{border:0;border-radius:6px 6px 0 0}
+.ti th{font-size:calc(12px*var(--fs,1));border:0;padding:16px 12px;background:linear-gradient(var(--bd),var(--bd)) right center/1px 45% no-repeat}
+.ti td{padding:11px 12px}.ti tbody td:nth-child(2){background:var(--card)}
+.ti th:first-child,.ti td:first-child{padding-left:22px;width:1%}
+.ti .sum td,.ti .sum td:nth-child(even){background:var(--card);font-weight:600;padding:14px 12px}
+.ti tbody tr:not(.sum):hover td{box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--ac) 7%,transparent)}
+.ti .ft{margin:0!important;padding:12px 18px;gap:22px;background:var(--card);border-top:1px solid var(--bd);border-radius:0 0 6px 6px;color:var(--mut)}
+.ti .ft select,.ti .ft button{border:0;background:transparent;padding:4px 8px}.ti .ft .pv,.ti .ft .nx{font-size:22px;line-height:1}
+}
+
+html body[data-tab=count] main#app{max-width:none!important;padding-left:var(--gap);padding-right:var(--gap)}
+body #app .ti .top b{font-size:15px}
+}
+</style>
+<style id="web-pages">
+/* разделы по макету «журнал событий» (только от 900px) */
+@media (min-width:900px){
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app{max-width:none!important;padding-left:var(--gap);padding-right:var(--gap)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .th{border-bottom:1px solid var(--bd);margin-bottom:var(--gap)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .th>h1.lt{font-size:19px!important;font-weight:600}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .th .plus{border-radius:4px!important;background:var(--ok)!important;color:#fff!important;box-shadow:none!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .jr-top{display:flex;align-items:center;gap:var(--gap);margin-bottom:var(--gap);min-height:36px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .jr-top b{font-size:16px;margin-right:auto}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .jr-top input,html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .jr-top .srch{width:260px;margin:0;height:36px;border:0;border-radius:4px;background:var(--card);box-shadow:none;color:var(--tx)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .jr-top>input{padding:0 14px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .jr-top .srch input{width:100%;height:100%}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg{display:flex;justify-content:flex-start;background:var(--card)!important;border:0;border-radius:4px!important;box-shadow:none!important;padding:8px 12px;gap:12px;min-height:0!important;margin:0 0 var(--gap)!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg button{flex:0 0 auto!important;min-width:0!important;min-height:32px!important;padding:4px 16px!important;border:1px solid var(--bd)!important;border-radius:4px!important;background:var(--card)!important;color:var(--tx)!important;box-shadow:none!important;font-size:13px!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg button.on{border-color:var(--ac)!important;color:var(--ac)!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg button::after{display:none}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .card.card{border:0;border-radius:6px;box-shadow:none;margin-bottom:var(--gap)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .grid>.card.card,html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .wg>.card.card{margin-bottom:0}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .sech{font-size:15px;font-weight:500;margin:var(--gap) 2px 8px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .sech:has(+.card){margin:0;padding:18px 16px 8px;background:var(--card);border-radius:6px 6px 0 0}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .sech+.card.card{border-radius:0 0 6px 6px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .row{min-height:52px;padding:10px 16px;font-size:13px;border:0;align-items:flex-start}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .row .n{font-weight:600}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .row .sub{font-weight:400;color:var(--mut);margin-top:6px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .row>b{font-weight:500}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .btn,html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .chip{width:auto;min-height:32px;border-radius:4px;box-shadow:none;font-size:13px;padding:6px 16px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .btn{background:var(--ok);color:#fff;border:1px solid var(--ok)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .btn.g{background:var(--card);color:var(--tx);border-color:var(--bd)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app>.btn{margin-right:10px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .foot{max-width:720px}
+}
+/* лента: точка и вертикальная линия у каждой записи (в настройках остаются значки) */
+@media (min-width:900px){
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc]) #app#app .row{position:relative;padding-left:44px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc]) #app#app .row::before{content:"";display:block!important;position:absolute;left:19px;top:30px;bottom:-6px;width:1px;height:auto;background:var(--bd);transform:none}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc]) #app#app .row:last-child::before{bottom:8px}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc]) #app#app .row::after{content:"";position:absolute;left:15px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc]) #app#app .row:nth-child(4n+2)::after{background:var(--ac)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc]) #app#app .row:nth-child(4n+3)::after{background:var(--warn)}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc]) #app#app .row:nth-child(4n)::after{background:var(--ok)}
+}
+@media (min-width:900px){
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg.seg button.on{background:var(--card)!important;color:var(--ac)!important;border:1px solid var(--ac)!important;box-shadow:none!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg.seg button.on *{color:var(--ac)!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg.seg::before,html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .seg.seg.seg::after{display:none!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .sech:has(+.card){margin:0!important}
+html body:is([data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) #app#app .sech+.card.card{margin-top:0!important}
+}
+</style>
+<script id="web-journal">
+(function(){
+ const T=["ret","buy","rcv","sups","debt","exp","arc"];
+ function jr(){
+  const a=document.getElementById("app");if(!a||!T.includes(tab)||!deskW()||a.querySelector(".jr-top,.login")||(tab==="buy"&&pur.sup))return;
+  const th=a.querySelector(":scope>.th"),rows=[...a.querySelectorAll(".card>.row")];
+  const top=$(`<div class="jr-top"><b>Записей: ${rows.length}</b></div>`),sb=a.querySelector(".srch");
+  if(sb)top.append(sb);
+  else{const i=$(`<input type="search" placeholder="Поиск" aria-label="Поиск">`);i.oninput=()=>{const q=i.value.trim().toLowerCase();rows.forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?"":"none")};top.append(i)}
+  th?th.after(top):a.prepend(top);
+ const st=(e,o)=>{for(const k in o)e.style.setProperty(k,o[k],"important")};
+  a.querySelectorAll(".seg>button").forEach(b=>{const c=b.classList.contains("on")?"var(--ac)":"var(--tx)";st(b,{background:"var(--card)",color:c,border:"1px solid "+(b.classList.contains("on")?c:"var(--bd)"),"box-shadow":"none"})});
+  a.querySelectorAll(".sech+.card").forEach(c=>{st(c,{"margin-top":"0"});st(c.previousElementSibling,{"margin-bottom":"0"})});
+ }
+ const r=render;render=function(){r.apply(this,arguments);jr()};jr();
+})();
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="(min-width:900px)">
+<style id="web-fonts">
+/* шрифты как на макете: Inter (только от 900px) */
+@media (min-width:900px){
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app,html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app :is(button,input,select,table,h1,div,span,b,label,td,th){font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:0!important}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .th>h1.lt.lt{font-size:16px!important;font-weight:600}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .jr-top b,html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .ti .top b{font-size:14px!important;font-weight:600}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .sech{font-size:14px!important;font-weight:500}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .row .n{font-size:13px;font-weight:500}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .row .sub{font-size:12px;font-weight:400}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app :is(.btn,.chip,.seg button,.jr-top input,.ti button){font-size:12px!important;font-weight:500}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .ti :is(th,td){font-size:12px}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .ti th{font-weight:600}
+}
+</style>
+<style id="web-text-colors">
+/* цвета текста как на макете, только из системных переменных */
+@media (min-width:900px){
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app :is(.th>h1.lt.lt,.jr-top b,.ti .top b,.sech,.row .n,.ti th){color:color-mix(in srgb,var(--tx) 55%,var(--mut))}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app :is(.row .sub,.mut,.ti td:not(.lk)){color:var(--mut)}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app :is(.foot,.ti .ft,.ti .ft label){color:var(--tert)}
+html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .jr-top input::placeholder,html body:is([data-tab=tinfo],[data-tab=count],[data-tab=ret],[data-tab=buy],[data-tab=rcv],[data-tab=rcvE],[data-tab=sups],[data-tab=debt],[data-tab=exp],[data-tab=arc],[data-tab=settings]) main#app#app .ti input::placeholder{color:var(--tert)}
+}
+</style>
+<style id="web-buy-form">
+/* форма закупа и прихода (только от 900px) */
+@media (min-width:900px){
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .th .back,html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .btn.btn,html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .chip.chip,html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .seg button{border-radius:4px!important;box-shadow:none!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.card{border-radius:6px!important;box-shadow:none!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app>.card.pad{display:flex;align-items:center;padding:12px 16px}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app>.card.pad>div:first-child{flex:1}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app>.card.pad b{font-size:14px}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form{padding:8px 0}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:44px!important;padding:4px 16px!important;border:0}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr::before{display:none}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr>span:first-child{flex:0 0 160px;font-size:13px;color:var(--mut)}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr>input,html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .qv{flex:0 0 280px;width:280px;height:32px;margin:0;padding:0 10px;text-align:left;font-size:13px!important;background:var(--card);border:1px solid var(--bd);border-radius:4px}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr.sz>input{flex:0 0 80px;width:80px;text-align:center}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr.sz>b{flex:none;font-size:13px;color:var(--mut)}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .qp2{flex:none!important;justify-content:flex-start!important;padding:0!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .qp2 .qv{flex:0 0 64px;width:64px;text-align:center}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .qp2 .chip{display:flex;align-items:center;justify-content:center;text-align:center;width:40px;min-width:40px;height:32px;min-height:32px;padding:0;background:var(--card)!important;color:var(--tx)!important;border:1px solid var(--bd)!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .qp2 .chip.on{color:var(--ac)!important;border-color:var(--ac)!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr .seg.seg{display:flex;gap:8px;margin:0!important;padding:0!important;background:none!important;flex:none;max-width:none!important;min-height:0!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr .seg button{flex:none;height:32px;min-height:32px!important;padding:0 16px!important;font-size:12px!important;background:var(--card)!important;border:1px solid var(--bd)!important;color:var(--tx)!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr .seg button.on{color:var(--ac)!important;border-color:var(--ac)!important}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app .card.form .fr .seg button::after{display:none}
+html body:is([data-tab=buy],[data-tab=rcvE]) main#app#app#app>.btn.btn{height:36px;min-height:36px;min-width:220px;margin:0 10px var(--gap) 0!important;vertical-align:top}
+}
+</style>
 </body></html>
