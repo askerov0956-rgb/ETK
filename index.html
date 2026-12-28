@@ -3009,12 +3009,12 @@ function rSales(a,mid){
   const line=(n,sb,v)=>$(`<div class="row"><div class="n">${esc(n)}<div class="sub">${sb}</div></div><div style="text-align:right"><b>${m(v)}</b></div></div>`);
   if(rr.length){
     const PAL=["var(--ac)","#34C759","#FF9500","#AF52DE","#FF3B30","#5AC8FA","#FFCC00","#8E8E93"],col=r=>PAL[rr.indexOf(r)%PAL.length];
-    c.append($(`<div class="pch"><div class="ph"><b>Шины по радиусам · ${tq} шт</b><span class="mut">${m(ta)}</span></div>${(()=>{const W=340,H=170,ml=34,mr=8,mt=18,mb=24,pw=W-ml-mr,ph=H-mt-mb,mq=Math.max(1,...rr.map(z=>T[z].q)),st=[1,2,5,10,20,50,100,200,500].find(z=>mq/z<=4)||1000,tp=Math.ceil(mq/st)*st,Y=v=>mt+ph*(tp-v)/tp,bw=pw/rr.length,brw=Math.max(8,Math.min(44,bw*.6));let g="";for(let t=0;t<=tp;t+=st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--bd)" stroke-width=".7"/><text x="${ml-6}" y="${Y(t)+3.5}" text-anchor="end" font-size="10" style="fill:var(--mut)">${t}</text>`;rr.forEach((r,i)=>{const x=ml+i*bw+(bw-brw)/2,y=Y(T[r].q);g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${brw.toFixed(1)}" height="${Math.max(1.5,Y(0)-y).toFixed(1)}" rx="3" style="fill:${col(r)}"><title>${esc(r)}: ${T[r].q} шт</title></rect><text x="${(x+brw/2).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--tx)">${T[r].q}</text><text x="${(x+brw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${esc(r)}</text>`});return `<div class="rch" style="padding:0!important;margin:0 0 6px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Шины по радиусам">${g}</svg></div>`})()}<div class="hint mut">Нажмите на радиус — увидите размеры</div><div class="bars">${rr.map((r,ix)=>{const x=T[r],mq=Math.max(1,...rr.map(z=>T[z].q)),pc=Math.round(x.q/Math.max(1,tq)*100),sz=Object.entries(x.it).sort((p,q)=>q[1].q-p[1].q);return `<div class="rb" data-rb="${ix}"><div class="rh"><span class="rn"><u style="background:${col(r)}"></u>${esc(r)}</span><span class="rq"><b>${x.q} шт</b> <em>${pc}%</em></span><span class="rav">${m(x.a)}</span><span class="chv">›</span></div></div><div class="rsz" data-rz="${ix}">${sz.map(([k,o])=>`<div class="sr"><span>${esc(k)}</span><span><b>${o.q} шт</b> · ${m(o.a)}</span></div>`).join("")}</div>`}).join("")}</div></div>`))}
+    c.append($(`<div class="pch"><div class="ph"><b>Шины по радиусам · ${tq} шт</b><span class="mut">${m(ta)}</span></div>${(()=>{const W=340,H=170,ml=34,mr=8,mt=18,mb=24,pw=W-ml-mr,ph=H-mt-mb,mq=Math.max(1,...rr.map(z=>T[z].q)),st=[1,2,5,10,20,50,100,200,500].find(z=>mq/z<=4)||1000,tp=Math.ceil(mq/st)*st,Y=v=>mt+ph*(tp-v)/tp,bw=pw/rr.length,brw=Math.max(8,Math.min(44,bw*.6));let g="";for(let t=0;t<=tp;t+=st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--bd)" stroke-width=".7"/><text x="${ml-6}" y="${Y(t)+3.5}" text-anchor="end" font-size="10" style="fill:var(--mut)">${t}</text>`;rr.forEach((r,i)=>{const x=ml+i*bw+(bw-brw)/2,y=Y(T[r].q);g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${brw.toFixed(1)}" height="${Math.max(1.5,Y(0)-y).toFixed(1)}" rx="3" style="fill:${col(r)}"><title>${esc(r)}: ${T[r].q} шт</title></rect><text x="${(x+brw/2).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--tx)">${T[r].q}</text><text x="${(x+brw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${esc(r)}</text>`});return `<div class="rch" style="padding:0!important;margin:0 0 6px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Шины по радиусам">${g}</svg></div>`})()}<div class="hint mut">Нажмите на радиус — увидите размеры</div><div class="bars">${rr.map((r,ix)=>{const x=T[r],mq=Math.max(1,...rr.map(z=>T[z].q)),pc=Math.round(x.q/Math.max(1,tq)*100),sz=Object.entries(x.it).sort((p,q)=>q[1].q-p[1].q);return `<div class="rb" data-rb="${ix}" style="--p:${(x.q/mq*100).toFixed(1)}%;--rc:${col(r)}"><div class="rh"><span class="rn"><u style="background:${col(r)}"></u>${esc(r)}</span><span class="rq"><b>${x.q} шт</b> <em>${pc}%</em></span><span class="rav">${m(x.a)}</span><span class="chv">›</span></div></div><div class="rsz" data-rz="${ix}">${sz.map(([k,o])=>`<div class="sr"><span>${esc(k)}</span><span><b>${o.q} шт</b> · ${m(o.a)}</span></div>`).join("")}</div>`}).join("")}</div></div>`))}
   const ok=Object.entries(O).sort((x,y)=>y[1].a-x[1].a);
   if(ok.length){c.append($(`<div class="row grh"><div class="n"><b>Остальное</b><div class="sub">${ok.length} поз. · ${ok.reduce((x,y)=>x+y[1].q,0)} шт</div></div></div>`));
    ok.forEach(([k,v])=>c.append(line(nm(k),"× "+v.q+" шт",v.a)))}}
  a.append(c);
- a.append($(`<div class="foot">Доход = сумма минус комиссия мастера (${pct}%; если выручка смены меньше лимита (задаётся в настройках) — всё мастеру). Профит, расходы и чистая прибыль — во вкладке «Итоги».</div>`))}
+ }
 const CALIC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--ac)"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 function revChart(a,from,to,sh){
  const P=q=>{q=String(q).split("-");return new Date(+q[0],q[1]-1,+q[2])},F=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -3030,7 +3030,7 @@ function revChart(a,from,to,sh){
   b.tt=mode==="d"?fdl(b.k):mode==="w"?"неделя с "+fdl(b.k):q.toLocaleDateString(LOC(),{month:"long",year:"numeric"})});
  const vals=D.map(b=>b.v),ymax=Math.max(1,...vals),ymin=Math.min(0,...vals),rough=(ymax-ymin)/4,mag=Math.pow(10,Math.floor(Math.log10(rough))),
   step=[1,2,2.5,5,10].map(z=>z*mag).find(z=>z>=rough)||mag,top=Math.ceil(ymax/step)*step,bot=Math.floor(ymin/step)*step;
- const dW=deskW(),W=dW?Math.max(300,Math.round((a.clientWidth-2*parseFloat(getComputedStyle(a).paddingLeft)-12)*2/3)-34):Math.max(300,Math.min(1100,(a.clientWidth||360)-32)),H=dW?290:(window.innerWidth<=430?150:200),ml=40,mr=8,mt=16,mb=26,pw=W-ml-mr,ph=H-mt-mb,bw=pw/D.length,barW=Math.max(2,Math.min(38,bw*.62)),
+ const dW=deskW(),W=dW?Math.max(300,Math.round((a.clientWidth-2*parseFloat(getComputedStyle(a).paddingLeft)-12)*2/3)-34):Math.max(300,Math.min(1100,(a.clientWidth||360)-32)),H=dW?256:(window.innerWidth<=430?150:200),ml=40,mr=8,mt=16,mb=26,pw=W-ml-mr,ph=H-mt-mb,bw=pw/D.length,barW=Math.max(2,Math.min(38,bw*.62)),
   Y=v=>mt+ph*(top-v)/(top-bot),fy=v=>Math.abs(v)>=1000?(v/1000).toFixed(Math.abs(v)%1000?1:0).replace(".0","")+"k":String(Math.round(v)),
   every=Math.max(1,Math.ceil(D.length/Math.max(1,Math.floor(pw/(mode==="w"?44:34)))));
  let g="";for(let t=bot;t<=top+step/1e6;t+=step)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--bd)" stroke-width=".7"/><text x="${ml-6}" y="${Y(t)+3.5}" text-anchor="end" font-size="10" style="fill:var(--mut)">${fy(t)}</text>`;
@@ -3063,7 +3063,7 @@ function rHome(a){
  const D7=(S.debts||[]).map(x=>({x,l:dLeft(x),dd:dDays(x.due)})).filter(z=>z.l>0.004&&z.dd!==null&&z.dd<=7).sort((p,q)=>p.dd-q.dd);
  if(D7.length){a.append($(`<div class="sech" style="color:var(--bad)">Долги поставщикам · ближайшие 7 дней</div>`));const c=$(`<div class="card"></div>`);D7.forEach(({x,l,dd})=>{const r=$(`<div class="row" style="cursor:pointer"><div class="n">${esc(x.sup)}<div class="sub" style="${dd<0?"color:var(--bad)":""}">до ${fdl(x.due)} · ${dd<0?"просрочено "+(-dd)+" дн":dd===0?"сегодня":"через "+dd+" дн"}</div></div><b style="color:var(--bad)">${m(l)}</b><i class="chev"></i></div>`);r.onclick=()=>{backTo="home";tab="debt";render();scrollTo(0,0)};c.append(r)});a.append(c)}
  {const CO=(S.cdebts||[]).map(x=>({x:x,l:cdLeft(x)})).filter(z=>z.l>0.004);if(CO.length){const od=CO.filter(z=>{const d=dDays(z.x.due);return d!==null&&d<0}).length,cw=$(`<div class="card"><div class="row" style="cursor:pointer"><div class="n"><b>Клиенты должны</b><div class="sub" style="${od?"color:var(--bad)":""}">открытых долгов: ${CO.length}${od?" · просрочено "+od:""}</div></div><b style="color:var(--bad)">${m(CO.reduce((q,z)=>q+z.l,0))}</b><i class="chev"></i></div></div>`);cw.onclick=()=>{cmode="debt";tab="cash";render();scrollTo(0,0)};a.append($(`<div class="sech">Долги клиентов</div>`));a.append(cw)}}
- a.append($(`<div class="grid"><div class="card pad"><div class="mut">Продано за 30 дн</div><div class="big">${s30} шт</div></div><div class="card pad"><div class="mut">Выручка за 30 дн</div><div class="big">${m(r30)}</div></div></div>`));
+ 
  a.append(storCard());
  homeLayout(a);
 }
@@ -6213,236 +6213,243 @@ html body:has(#app .login) .an{display:none}
 @keyframes asf{from{opacity:0}}
 
 /* --- страница --- */
-html body #app#app#app#app#app#app#app#app#app#app>.th.th{height:auto!important;min-height:0!important;padding:36px 0 16px!important}
-html body #app#app#app#app#app#app#app#app#app#app>.th.th>h1.lt.lt{font-size:48px!important;font-weight:600!important;line-height:1.083!important;letter-spacing:-.003em!important;white-space:normal;overflow:visible}
-html body #app#app#app#app#app#app#app#app#app#app>.topfix.topfix{top:var(--gh)!important;gap:12px;padding:8px 8px 16px!important}
-html body #app#app#app#app#app#app#app#app#app#app .sech.sech.sech.sech{margin:40px 0 16px!important;font-size:28px!important;line-height:1.14!important;font-weight:600!important;letter-spacing:.007em!important}
+html body #app#app#app#app#app#app#app#app#app#app>.th.th{height:auto!important;min-height:0!important;padding:20px 0 12px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.th.th>h1.lt.lt{font-size:32px!important;font-weight:600!important;line-height:1.083!important;letter-spacing:-.003em!important;white-space:normal;overflow:visible}
+html body #app#app#app#app#app#app#app#app#app#app>.topfix.topfix{top:var(--gh)!important;gap:10px;padding:8px 8px 12px!important}
+html body #app#app#app#app#app#app#app#app#app#app .sech.sech.sech.sech{margin:24px 0 10px!important;font-size:20px!important;line-height:1.14!important;font-weight:600!important;letter-spacing:.007em!important}
 html body #app#app#app#app#app#app#app#app#app#app>.topfix+.sech.sech.sech.sech,html body #app#app#app#app#app#app#app#app#app#app>.th+.sech.sech.sech.sech,html body #app#app#app#app#app#app#app#app#app#app .dk2 .dkr>.sech.sech.sech.sech:first-child{margin-top:4px!important}
-html body #app#app#app#app#app#app#app#app#app#app .card .sech.sech.sech.sech{margin:0 0 4px!important;font-size:21px!important;letter-spacing:.011em!important}
-html body #app#app#app#app#app#app#app#app#app#app .foot.foot{margin:0 0 20px!important;max-width:680px;font-size:12px!important;line-height:1.33!important;letter-spacing:-.01em;color:var(--mut)!important}
+html body #app#app#app#app#app#app#app#app#app#app .card .sech.sech.sech.sech{margin:0 0 4px!important;font-size:17px!important;letter-spacing:.011em!important}
+html body #app#app#app#app#app#app#app#app#app#app .foot.foot{margin:0 0 14px!important;max-width:680px;font-size:12px!important;line-height:1.33!important;letter-spacing:-.01em;color:var(--mut)!important}
 html body #app#app#app#app#app#app#app#app#app#app :is(.mut,.sub){letter-spacing:-.016em}
 
 /* --- карточки --- */
-html body #app#app#app#app#app#app#app#app#app#app .card.card.card.card:not(.form):not(.dint),html body #app#app#app#app#app#app#app#app#app#app .card.form.form.card.card:not(.dint):not(.topfix *){border:0!important;border-radius:28px!important;box-shadow:var(--sh)!important}
-html body #app#app#app#app#app#app#app#app#app#app .card.card.card{margin-bottom:20px}
-html body #app#app#app#app#app#app#app#app#app#app .card.pad.pad.pad{padding:24px 28px!important}
-html body #app#app#app#app#app#app#app#app#app#app .card.pad.pad.pad:has(>.tot){padding:12px 28px!important}
-html body #app#app#app#app#app#app#app#app#app#app .grid.grid.grid,html body #app#app#app#app#app#app#app#app#app#app .wg.wg.wg:not(.wk2):not(.skl){gap:20px!important;margin-bottom:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .card.card.card.card:not(.form):not(.dint),html body #app#app#app#app#app#app#app#app#app#app .card.form.form.card.card:not(.dint):not(.topfix *){border:0!important;border-radius:18px!important;box-shadow:var(--sh)!important}
+html body #app#app#app#app#app#app#app#app#app#app .card.card.card{margin-bottom:14px}
+html body #app#app#app#app#app#app#app#app#app#app .card.pad.pad.pad{padding:16px 20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .card.pad.pad.pad:has(>.tot){padding:8px 20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .grid.grid.grid,html body #app#app#app#app#app#app#app#app#app#app .wg.wg.wg:not(.wk2):not(.skl){gap:14px!important;margin-bottom:14px!important}
 html body #app#app#app#app#app#app#app#app#app#app .card.pad>.mut{font-size:14px!important;color:var(--mut)}
-html body #app#app#app#app#app#app#app#app#app#app .big.big{font-size:28px!important;font-weight:600!important;letter-spacing:.007em;line-height:1.14!important}
-html body #app#app#app#app#app#app#app#app#app#app .tot.tot.tot.tot{min-height:52px!important;padding:12px 0!important;font-size:17px!important}
-html body #app#app#app#app#app#app#app#app#app#app .tot.tot b{font-size:17px!important;font-weight:600}
+html body #app#app#app#app#app#app#app#app#app#app .big.big{font-size:20px!important;font-weight:600!important;letter-spacing:.007em;line-height:1.14!important}
+html body #app#app#app#app#app#app#app#app#app#app .tot.tot.tot.tot{min-height:38px!important;padding:8px 0!important;font-size:15px!important}
+html body #app#app#app#app#app#app#app#app#app#app .tot.tot b{font-size:15px!important;font-weight:600}
 html body #app#app#app#app#app#app#app#app#app#app .tot .sub,html body #app#app#app#app#app#app#app#app#app#app .tot .mut{font-size:14px!important}
-html body #app#app#app#app#app#app#app#app#app#app .row.row.row.row{min-height:64px!important;padding:12px 28px!important;gap:16px!important}
-html body #app#app#app#app#app#app#app#app#app#app .row.row.row.row::before{left:28px!important;right:28px!important;background:var(--bd)}
-html body #app#app#app#app#app#app#app#app#app#app .row.row .n.n,html body #app#app#app#app#app#app#app#app#app#app .row.row .n.n b{font-size:17px!important;font-weight:600!important;line-height:1.24;letter-spacing:-.022em}
+html body #app#app#app#app#app#app#app#app#app#app .row.row.row.row{min-height:48px!important;padding:8px 20px!important;gap:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app .row.row.row.row::before{left:20px!important;right:20px!important;background:var(--bd)}
+html body #app#app#app#app#app#app#app#app#app#app .row.row .n.n,html body #app#app#app#app#app#app#app#app#app#app .row.row .n.n b{font-size:15px!important;font-weight:600!important;line-height:1.24;letter-spacing:-.022em}
 html body #app#app#app#app#app#app#app#app#app#app .row.row .sub.sub.sub{margin-top:3px!important;font-size:14px!important;line-height:1.43;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .row.row>b{font-size:17px!important;font-weight:600!important}
-html body #app#app#app#app#app#app#app#app#app#app .gh.gh.gh{min-height:60px!important;padding:14px 28px!important;font-size:14px}
-html body #app#app#app#app#app#app#app#app#app#app .gh.gh b{font-size:19px!important;font-weight:600}
+html body #app#app#app#app#app#app#app#app#app#app .row.row>b{font-size:15px!important;font-weight:600!important}
+html body #app#app#app#app#app#app#app#app#app#app .gh.gh.gh{min-height:44px!important;padding:10px 20px!important;font-size:14px}
+html body #app#app#app#app#app#app#app#app#app#app .gh.gh b{font-size:15px!important;font-weight:600}
 html body #app#app#app#app#app#app#app#app#app#app .tag.tag.tag{padding:0!important;border-radius:0;background:none!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em}
 html body #app#app#app#app#app#app#app#app#app#app .row .n .tag.tag.tag{margin-left:8px;font-size:12px!important;font-weight:400!important;color:var(--mut)}
 
 /* --- кнопки --- */
-html body #app#app#app#app#app#app#app#app#app#app .btn.btn.btn.btn:not(.login *){height:44px;padding:0 21px!important;font-size:17px!important;font-weight:400!important;letter-spacing:-.022em}
-html body #app#app#app#app#app#app#app#app#app#app .btn.sm.sm.sm.sm,html body #app#app#app#app#app#app#app#app#app#app .jr-top .btn,html body #app#app#app#app#app#app#app#app#app#app .trow .btn.btn.btn.btn.btn{height:36px;padding:0 15px!important;font-size:14px!important;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .th.th #addbtn2,html body #app#app#app#app#app#app#app#app#app#app .th.th .back{height:36px!important;padding:0 16px!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .th.th #addbtn2:not(.lbl),html body #app#app#app#app#app#app#app#app#app#app .th.th #arcbtn{width:36px!important;height:36px!important;padding:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .btn.btn.btn.btn:not(.login *){height:36px;padding:0 18px!important;font-size:15px!important;font-weight:400!important;letter-spacing:-.022em}
+html body #app#app#app#app#app#app#app#app#app#app .btn.sm.sm.sm.sm,html body #app#app#app#app#app#app#app#app#app#app .jr-top .btn,html body #app#app#app#app#app#app#app#app#app#app .trow .btn.btn.btn.btn.btn{height:32px;padding:0 15px!important;font-size:14px!important;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .th.th #addbtn2,html body #app#app#app#app#app#app#app#app#app#app .th.th .back{height:32px!important;padding:0 12px!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .th.th #addbtn2:not(.lbl),html body #app#app#app#app#app#app#app#app#app#app .th.th #arcbtn{width:32px!important;height:32px!important;padding:0!important}
 html body #app#app#app#app#app#app#app#app#app#app .th.th .plus svg{width:16px;height:16px}
 html body #app#app#app#app#app#app#app#app#app#app .btn.btn.btn.btn:hover{transform:none;box-shadow:none}
 html body #app#app#app#app#app#app#app#app#app#app .btn:focus-visible,html body #app#app#app#app#app#app#app#app#app#app button:focus-visible,html body #app#app#app#app#app#app#app#app#app#app :is(input,select):focus-visible{outline:4px solid rgba(0,125,250,.6)!important;outline-offset:1px}
 html body #app#app#app#app#app#app#app#app#app#app .dkti td .ab.ab.ab{height:28px;padding:0 13px!important;font-size:12px!important;font-weight:400!important;letter-spacing:-.01em;background:var(--trk)!important;color:var(--tx)!important}
 html body #app#app#app#app#app#app#app#app#app#app .dkti td .ab.ab.ab:hover{background:var(--acb)!important;color:#fff!important}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(.top,.tb,.r) button,html body #app#app#app#app#app#app#app#app#app#app .ti.ti td button:not(.ab):not(.xe):not(.xd){height:36px!important;padding:0 15px!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(.top,.tb,.r) button,html body #app#app#app#app#app#app#app#app#app#app .ti.ti td button:not(.ab):not(.xe):not(.xd){height:32px!important;padding:0 15px!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em}
 html body #app#app#app#app#app#app#app#app#app#app .ti.ti td button:not(.ab):not(.xe):not(.xd){height:28px!important;padding:0 13px!important;font-size:12px!important;border:0;background:var(--trk)!important}
 html body #app#app#app#app#app#app#app#app#app#app .ti .ft :is(.pv,.nx){width:36px!important;padding:0!important;background:var(--trk)!important}
 
 /* --- вкладки --- */
-html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg:not(.fhide),html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg:not(.fhide){height:36px!important;padding:2px!important;gap:0!important}
-html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg button.x1,html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg button,html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg button{height:32px!important;padding:0 14px!important;font-size:14px!important;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel{padding:0 14px;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg:not(.fhide),html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg:not(.fhide){height:32px!important;padding:2px!important;gap:0!important}
+html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg button.x1,html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg button,html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg button{height:28px!important;padding:0 10px!important;font-size:14px!important;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel{padding:0 10px;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em}
 html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top b{font-size:14px!important;font-weight:400!important}
-html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top>input,html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top .srch,html body #app#app#app#app#app#app#app#app#app#app .ti .top.top .q{height:36px!important;font-size:14px!important;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top>input,html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top .srch,html body #app#app#app#app#app#app#app#app#app#app .ti .top.top .q{height:32px!important;font-size:14px!important;letter-spacing:-.016em}
 html body #app#app#app#app#app#app#app#app#app#app .dash-top.dash-top button.dpill,html body #app#app#app#app#app#app#app#app#app#app .dash-top.dash-top button.dpill *,html body #app#app#app#app#app#app#app#app#app#app .pos-top .cdt.cdt,html body #app#app#app#app#app#app#app#app#app#app .pos-top .cdt.cdt *{font-size:14px!important;font-weight:400!important}
 html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti .tb button.on.on{background:var(--tx)!important}
-html body #app#app#app#app#app#app#app#app#app#app .trm.trm.trm button{height:36px;padding:0 15px;font-size:14px;font-weight:400;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .trm.trm.trm button{height:32px;padding:0 15px;font-size:14px;font-weight:400;letter-spacing:-.016em}
 
 /* --- таблицы --- */
-html body #app#app#app#app#app#app#app#app#app#app .ti .sc.sc.sc{border-radius:28px!important;box-shadow:var(--sh)}
-html body #app#app#app#app#app#app#app#app#app#app .ti .sc.sc.sc:has(+.ft):not(:has(+.ft[style*="none"])){border-radius:28px 28px 0 0!important;box-shadow:none}
-html body #app#app#app#app#app#app#app#app#app#app .ti .ft.ft.ft{min-height:56px;padding:8px 28px!important;border-radius:0 0 28px 28px;font-size:12px}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td){padding:14px 10px!important;font-size:14px!important;line-height:1.43;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti th{padding-top:18px!important;padding-bottom:10px!important;font-size:12px!important;letter-spacing:-.01em;color:var(--mut)!important}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):first-child{padding-left:28px!important}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):last-child{padding-right:28px!important}
-html body #app#app#app#app#app#app#app#app#app#app .dkti.dkti.dkti{margin-bottom:20px}
+html body #app#app#app#app#app#app#app#app#app#app .ti .sc.sc.sc{border-radius:18px!important;box-shadow:var(--sh)}
+html body #app#app#app#app#app#app#app#app#app#app .ti .sc.sc.sc:has(+.ft):not(:has(+.ft[style*="none"])){border-radius:18px 18px 0 0!important;box-shadow:none}
+html body #app#app#app#app#app#app#app#app#app#app .ti .ft.ft.ft{min-height:44px;padding:8px 20px!important;border-radius:0 0 18px 18px;font-size:12px}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td){padding:10px 8px!important;font-size:14px!important;line-height:1.43;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti th{padding-top:14px!important;padding-bottom:8px!important;font-size:12px!important;letter-spacing:-.01em;color:var(--mut)!important}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):first-child{padding-left:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):last-child{padding-right:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dkti.dkti.dkti{margin-bottom:14px}
 html body #app#app#app#app#app#app#app#app#app#app .dkti td.st.st{font-weight:600}
 html body #app#app#app#app#app#app#app#app#app#app .dkti.dkti.dkti td:has(.ab),html body #app#app#app#app#app#app#app#app#app#app .dkti.dkti.dkti td:has(.xe){padding-top:8px!important;padding-bottom:8px!important}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti .top.top b{font-size:17px!important;font-weight:600}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti .top.top b{font-size:15px!important;font-weight:600}
 html body #app#app#app#app#app#app#app#app#app#app .ti.ti .top.top.top{margin-bottom:12px!important}
-html body #app#app#app#app#app#app#app#app#app#app .ti .bx.tb.tb.tb{gap:8px;margin-bottom:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .ti .bx.tb.tb.tb{gap:8px;margin-bottom:14px!important}
 html body #app#app#app#app#app#app#app#app#app#app .ti .lk{color:var(--ac)}
 
 /* --- поля --- */
-html body #app#app#app#app#app#app#app#app#app#app :is(.dk2,.setpage) .form.form.form .fr.fr{min-height:60px!important;padding:8px 28px!important}
-html body #app#app#app#app#app#app#app#app#app#app :is(.dk2,.setpage) .form.form.form .fr.fr::before{left:28px;right:28px;background:var(--bd)}
+html body #app#app#app#app#app#app#app#app#app#app :is(.dk2,.setpage) .form.form.form .fr.fr{min-height:44px!important;padding:8px 20px!important}
+html body #app#app#app#app#app#app#app#app#app#app :is(.dk2,.setpage) .form.form.form .fr.fr::before{left:20px;right:20px;background:var(--bd)}
 html body #app#app#app#app#app#app#app#app#app#app .form.form .fr>span:first-child{font-size:14px!important;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app :is(.dk2,.setpage) .form.form .fr>input:not([type=checkbox]),html body #app#app#app#app#app#app#app#app#app#app .qadd.qadd :is(input,select){height:44px!important;border:1px solid var(--ln)!important;border-radius:12px!important;font-size:17px!important;letter-spacing:-.022em}
-html body #app#app#app#app#app#app#app#app#app#app .qadd.qadd.qadd{gap:12px;padding:24px 28px!important;border-radius:28px!important;box-shadow:var(--sh)!important}
+html body #app#app#app#app#app#app#app#app#app#app :is(.dk2,.setpage) .form.form .fr>input:not([type=checkbox]),html body #app#app#app#app#app#app#app#app#app#app .qadd.qadd :is(input,select){height:36px!important;border:1px solid var(--ln)!important;border-radius:10px!important;font-size:15px!important;letter-spacing:-.022em}
+html body #app#app#app#app#app#app#app#app#app#app .qadd.qadd.qadd{gap:10px;padding:16px 20px!important;border-radius:18px!important;box-shadow:var(--sh)!important}
 html body #app#app#app#app#app#app#app#app#app#app .qadd label>span{margin-bottom:6px;font-size:12px;letter-spacing:-.01em}
-html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .chip.chip.chip,html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .fr .seg.seg.seg button,html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .qv{height:44px!important;border:1px solid var(--ln)!important;border-radius:12px!important;font-size:14px!important;font-weight:400!important}
+html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .chip.chip.chip,html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .fr .seg.seg.seg button,html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .qv{height:36px!important;border:1px solid var(--ln)!important;border-radius:10px!important;font-size:14px!important;font-weight:400!important}
 html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .chip.on.on,html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .fr .seg.seg.seg button.on{border:2px solid var(--acb)!important;color:var(--tx)!important;background:var(--card)!important;box-shadow:none!important}
-html body #app#app#app#app#app#app#app#app#app#app .dk2.dk2{gap:20px}
+html body #app#app#app#app#app#app#app#app#app#app .dk2.dk2{gap:14px}
 html body #app#app#app#app#app#app#app#app#app#app .dk2.frm.frm{grid-template-columns:396px minmax(0,1fr)}
-html body #app#app#app#app#app#app#app#app#app#app .dk2.exp.exp{grid-template-columns:minmax(0,1fr) 300px}
-html body #app#app#app#app#app#app#app#app#app#app .dk2 :is(.dkl,.dkr)>.card.card.card.card{margin-bottom:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dk2.exp.exp{grid-template-columns:minmax(0,1fr) 270px}
+html body #app#app#app#app#app#app#app#app#app#app .dk2 :is(.dkl,.dkr)>.card.card.card.card{margin-bottom:14px!important}
 html body #app#app#app#app#app#app#app#app#app#app .dk2.frm>.dkl,html body #app#app#app#app#app#app#app#app#app#app .setn.setn.setn{top:calc(var(--gh) + 16px)!important}
-html body #app#app#app#app#app#app#app#app#app#app .cbar.cbar.cbar{bottom:20px!important;padding:14px 20px 14px 28px!important;border:0!important;border-radius:28px!important;background:color-mix(in srgb,var(--card) 86%,transparent)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:2px 4px 16px rgba(0,0,0,.16)!important}
-html body #app#app#app#app#app#app#app#app#app#app .cats.cats.cats{padding:20px 16px!important}
-html body #app#app#app#app#app#app#app#app#app#app .cats .ch{font-size:17px;margin-bottom:4px}
-html body #app#app#app#app#app#app#app#app#app#app .cats .ct{padding:10px 12px;font-size:14px;border-radius:12px;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .dkem.dkem.dkem{padding:64px 28px!important}
-html body #app#app#app#app#app#app#app#app#app#app .dkem b{font-size:21px;letter-spacing:.011em}
-html body #app#app#app#app#app#app#app#app#app#app .dkem .mut{font-size:17px!important}
+html body #app#app#app#app#app#app#app#app#app#app .cbar.cbar.cbar{bottom:20px!important;padding:10px 14px 10px 20px!important;border:0!important;border-radius:18px!important;background:color-mix(in srgb,var(--card) 86%,transparent)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:2px 4px 16px rgba(0,0,0,.16)!important}
+html body #app#app#app#app#app#app#app#app#app#app .cats.cats.cats{padding:14px 12px!important}
+html body #app#app#app#app#app#app#app#app#app#app .cats .ch{font-size:15px;margin-bottom:4px}
+html body #app#app#app#app#app#app#app#app#app#app .cats .ct{padding:8px 8px;font-size:14px;border-radius:10px;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .dkem.dkem.dkem{padding:40px 20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dkem b{font-size:17px;letter-spacing:.011em}
+html body #app#app#app#app#app#app#app#app#app#app .dkem .mut{font-size:15px!important}
 
 /* --- шины --- */
-html body #app#app#app#app#app#app#app#app#app#app .tq.tq.tq input{height:52px;border:0;border-radius:16px;font-size:17px!important;letter-spacing:-.022em;box-shadow:var(--sh)}
-html body #app#app#app#app#app#app#app#app#app#app .tq.tq.tq svg{top:15px;left:16px}
-html body #app#app#app#app#app#app#app#app#app#app .trow.trow{gap:12px}
+html body #app#app#app#app#app#app#app#app#app#app .tq.tq.tq input{height:36px;border:0;border-radius:980px;font-size:14px!important;letter-spacing:-.022em;box-shadow:var(--sh)}
+html body #app#app#app#app#app#app#app#app#app#app .tq.tq.tq svg{top:8px;left:12px}
+html body #app#app#app#app#app#app#app#app#app#app .trow.trow{gap:10px}
 html body #app#app#app#app#app#app#app#app#app#app .trow .btn.tm.tm.tm.tm{width:36px;padding:0!important}
-html body #app#app#app#app#app#app#app#app#app#app .trh.trh.trh{margin:36px 0 14px}
+html body #app#app#app#app#app#app#app#app#app#app .trh.trh.trh{margin:14px 0 6px;padding-left:4px}
 html body #app#app#app#app#app#app#app#app#app#app .trh.trh.trh:first-child{margin-top:8px}
-html body #app#app#app#app#app#app#app#app#app#app .trh.trh b{font-size:28px;letter-spacing:.007em}
-html body #app#app#app#app#app#app#app#app#app#app .trh.trh span{font-size:28px;font-weight:600;letter-spacing:.007em;color:var(--mut)}
+html body #app#app#app#app#app#app#app#app#app#app .trh.trh b{font-size:15px}
+html body #app#app#app#app#app#app#app#app#app#app .trh.trh span{font-size:14px;font-weight:400;color:var(--mut)}
 html body #app#app#app#app#app#app#app#app#app#app .tsz.tsz.tsz.tsz{padding:0!important;margin:0!important}
-html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh{grid-template-columns:170px minmax(0,1fr) auto 76px 14px;min-height:68px;padding:10px 28px;gap:20px}
-html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh>b{font-size:21px;letter-spacing:.011em}
+html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh{grid-template-columns:120px minmax(0,1fr) auto 60px 14px;min-height:38px;padding:6px 20px;gap:14px}
+html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh>b{font-size:15px;letter-spacing:-.01em}
 html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh>span,html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh em{font-size:14px;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh strong{font-size:17px;color:var(--tx)}
+html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh strong{font-size:14px;color:var(--tx)}
 html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh.z strong{color:var(--tert)}
-html body #app#app#app#app#app#app#app#app#app#app .tin.tin{padding:4px 16px 16px}
-html body #app#app#app#app#app#app#app#app#app#app .tin.tin button{min-height:48px;padding:6px 12px;border-radius:12px;font-size:14px;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .tin.tin{padding:4px 12px 12px}
+html body #app#app#app#app#app#app#app#app#app#app .tin.tin button{min-height:36px;padding:6px 8px;border-radius:10px;font-size:14px;letter-spacing:-.016em}
 html body #app#app#app#app#app#app#app#app#app#app .tin.tin u{padding:0;background:none;font-size:12px}
 
 /* --- касса --- */
-html body #app#app#app#app#app#app#app#app#app#app .pos.pos{gap:20px}
-html body #app#app#app#app#app#app#app#app#app#app .pos-l.pos-l.pos-l,html body #app#app#app#app#app#app#app#app#app#app .pos-r.pos-r.pos-r{padding:28px!important;border-radius:28px!important;box-shadow:var(--sh)}
-html body #app#app#app#app#app#app#app#app#app#app .pos .sech.sech.sech.sech{margin:0 0 18px!important;font-size:24px!important;letter-spacing:.009em!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos .tiles.tiles.tiles{gap:12px!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile.tile.tile{min-height:132px!important;padding-bottom:16px!important;border-radius:18px!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile.tile>:not(b):not(span):not(.bdg){height:60px!important;border-radius:18px 18px 0 0!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile>b{padding:0 16px;font-size:14px!important;font-weight:600!important;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile>span:not(.bdg){padding:0 16px;font-size:14px!important;font-weight:400!important;color:var(--mut)!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos.pos{gap:14px}
+html body #app#app#app#app#app#app#app#app#app#app .pos-l.pos-l.pos-l,html body #app#app#app#app#app#app#app#app#app#app .pos-r.pos-r.pos-r{padding:20px!important;border-radius:18px!important;box-shadow:var(--sh)}
+html body #app#app#app#app#app#app#app#app#app#app .pos .sech.sech.sech.sech{margin:0 0 12px!important;font-size:18px!important;letter-spacing:.009em!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos .tiles.tiles.tiles{gap:10px!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile.tile.tile{min-height:100px!important;padding-bottom:12px!important;border-radius:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile.tile>:not(b):not(span):not(.bdg){height:44px!important;border-radius:14px 14px 0 0!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile>b{padding:0 12px;font-size:14px!important;font-weight:600!important;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile>span:not(.bdg){padding:0 12px;font-size:14px!important;font-weight:400!important;color:var(--mut)!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos-th{font-size:12px;color:var(--mut)}
-html body #app#app#app#app#app#app#app#app#app#app .pos-list .row.row.row.row.row{min-height:56px!important;padding:8px 0!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos-list .row.row.row.row.row{min-height:44px!important;padding:8px 0!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos-list .row.row .n.n,html body #app#app#app#app#app#app#app#app#app#app .pos-list .row.row .n.n b{font-size:14px!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos-list .row.row .sub.sub.sub{font-size:12px!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos-list .row.row.row>b{font-size:14px!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos-list .card.card.card.card.card{border-radius:0!important;box-shadow:none!important;margin:0!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos-list .card.sold.sold .row:last-child>b{font-size:21px!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos-r>.card.pad.pad.pad.pad{padding:20px!important;border-radius:18px!important;box-shadow:none!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos-r .big{font-size:24px!important}
-html body #app#app#app#app#app#app#app#app#app#app .pos-act.pos-act{gap:12px}
+html body #app#app#app#app#app#app#app#app#app#app .pos-list .card.sold.sold .row:last-child>b{font-size:17px!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos-r>.card.pad.pad.pad.pad{padding:14px!important;border-radius:14px!important;box-shadow:none!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos-r .big{font-size:18px!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos-act.pos-act{gap:10px}
 
 /* --- главная и итоги --- */
-html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2.wk2{gap:20px!important;margin-bottom:20px!important}
-html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2.wk2>.wd.wd{min-height:104px!important;padding:20px 24px!important}
+html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2.wk2{gap:14px!important;margin-bottom:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2.wk2>.wd.wd{min-height:74px!important;padding:14px 16px!important}
 html body #app#app#app#app#app#app#app#app#app#app .wg.wg .wd.wd .ib.ib{display:none!important}
 html body #app#app#app#app#app#app#app#app#app#app .wg.wg .wd.wd .wn.wn{grid-column:1/-1!important;font-size:14px!important;color:var(--mut)!important;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app .wg.wg .wd.wd .wq.wq{grid-column:1/-1!important;margin-top:4px!important;font-size:28px!important;font-weight:600!important;letter-spacing:.007em!important;line-height:1.14!important}
+html body #app#app#app#app#app#app#app#app#app#app .wg.wg .wd.wd .wq.wq{grid-column:1/-1!important;margin-top:4px!important;font-size:20px!important;font-weight:600!important;letter-spacing:.007em!important;line-height:1.14!important}
 html body #app#app#app#app#app#app#app#app#app#app .wg.wg .wd.wd .wq.wq[style*="--ok"]{color:var(--tx)!important}
-html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2>.wd:first-child:nth-last-child(7)>.wq.wq{font-size:48px!important;letter-spacing:-.003em!important}
-html body #app#app#app#app#app#app#app#app#app#app .wg.wg.wg:not(.wk2) .wd.wd{padding:20px 24px!important}
-html body #app#app#app#app#app#app#app#app#app#app .dash-row.dash-row.dash-row{gap:20px!important;margin-bottom:20px!important}
-html body #app#app#app#app#app#app#app#app#app#app .dash-col>.sech.sech.sech.sech.sech{margin:20px 0 14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2>.wd:first-child:nth-last-child(7)>.wq.wq{font-size:32px!important;letter-spacing:-.003em!important}
+html body #app#app#app#app#app#app#app#app#app#app .wg.wg.wg:not(.wk2) .wd.wd{padding:14px 16px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dash-row.dash-row.dash-row{gap:14px!important;margin-bottom:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dash-col>.sech.sech.sech.sech.sech{margin:14px 0 8px!important}
 html body #app#app#app#app#app#app#app#app#app#app .dash-r1>.dash-col>.sech.sech.sech.sech.sech{margin-top:0!important}
-html body #app#app#app#app#app#app#app#app#app#app .rch.rch.rch.card{padding:24px 28px!important}
+html body #app#app#app#app#app#app#app#app#app#app .rch.rch.rch.card{padding:16px 20px!important}
 html body #app#app#app#app#app#app#app#app#app#app .rch.rch>.mut{font-size:14px!important}
-html body #app#app#app#app#app#app#app#app#app#app .dn.dn.dn.dn{padding:24px 28px!important;gap:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dn.dn.dn.dn{padding:16px 20px!important;gap:14px!important}
 html body #app#app#app#app#app#app#app#app#app#app .dn-li.dn-li{padding:4px 0;font-size:14px!important;letter-spacing:-.016em}
-html body #app#app#app#app#app#app#app#app#app#app div.pch.pch.pch.pch{padding:24px 28px!important;column-gap:28px!important}
-html body #app#app#app#app#app#app#app#app#app#app div.pch .ph b{font-size:21px!important;font-weight:600;letter-spacing:.011em}
+html body #app#app#app#app#app#app#app#app#app#app div.pch.pch.pch.pch{padding:16px 20px!important;column-gap:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app div.pch .ph b{font-size:17px!important;font-weight:600;letter-spacing:.011em}
 html body #app#app#app#app#app#app#app#app#app#app div.pch .rh.rh.rh{min-height:32px!important;font-size:14px!important}
-html body #app#app#app#app#app#app#app#app#app#app .stock.stock{gap:20px!important}
-html body #app#app#app#app#app#app#app#app#app#app .stock-row.stock-row.stock-row.stock-row{padding:18px 24px!important;margin:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .stock.stock{gap:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .stock-row.stock-row.stock-row.stock-row{padding:14px 16px!important;margin:0!important}
 html body #app#app#app#app#app#app#app#app#app#app .stock-row>.ib.ib{display:none!important}
-html body #app#app#app#app#app#app#app#app#app#app .stock-n.stock-n{font-size:17px!important;font-weight:600!important}
+html body #app#app#app#app#app#app#app#app#app#app .stock-n.stock-n{font-size:15px!important;font-weight:600!important}
 html body #app#app#app#app#app#app#app#app#app#app .stock-s.stock-s{font-size:14px!important}
-html body #app#app#app#app#app#app#app#app#app#app .stock-v.stock-v{font-size:28px!important;font-weight:600!important}
-html body #app#app#app#app#app#app#app#app#app#app .dash-rest.dash-rest.dash-rest.dash-rest{padding:16px 0 12px!important;margin-bottom:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .stock-v.stock-v{font-size:20px!important;font-weight:600!important}
+html body #app#app#app#app#app#app#app#app#app#app .dash-rest.dash-rest.dash-rest.dash-rest{padding:12px 0 8px!important;margin-bottom:14px!important}
 html body #app#app#app#app#app#app#app#app#app#app .dash-rest .grh.grh{background:none!important}
-html body #app#app#app#app#app#app#app#app#app#app .dash-rest .grh.grh b{font-size:21px!important}
-html body #app#app#app#app#app#app#app#app#app#app .dash-low.dash-low.dash-low.dash-low{gap:20px!important}
-html body #app#app#app#app#app#app#app#app#app#app .dash-low>.sech.sech.sech.sech.sech{margin:24px 0 -4px!important;color:var(--tx)!important}
+html body #app#app#app#app#app#app#app#app#app#app .dash-rest .grh.grh b{font-size:17px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dash-low.dash-low.dash-low.dash-low{gap:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .dash-low>.sech.sech.sech.sech.sech{margin:16px 0 -4px!important;color:var(--tx)!important}
 
 /* --- настройки --- */
-html body #app#app#app#app#app#app#app#app#app#app .setd.setd{grid-template-columns:280px minmax(0,1fr);gap:20px}
-html body #app#app#app#app#app#app#app#app#app#app .setn.setn.setn{padding:16px 12px!important}
-html body #app#app#app#app#app#app#app#app#app#app .setn.setn button{min-height:40px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:400;letter-spacing:-.016em}
+html body #app#app#app#app#app#app#app#app#app#app .setd.setd{grid-template-columns:240px minmax(0,1fr);gap:14px}
+html body #app#app#app#app#app#app#app#app#app#app .setn.setn.setn{padding:12px 8px!important}
+html body #app#app#app#app#app#app#app#app#app#app .setn.setn button{min-height:34px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:400;letter-spacing:-.016em}
 html body #app#app#app#app#app#app#app#app#app#app .setn.setn button.on{font-weight:600}
-html body #app#app#app#app#app#app#app#app#app#app .setn.setn h6{margin:14px 14px 4px;font-weight:400;font-size:12px}
-html body #app#app#app#app#app#app#app#app#app#app .setc.setc h2{margin:4px 0 16px;font-size:28px!important;letter-spacing:.007em!important}
-html body #app#app#app#app#app#app#app#app#app#app .setpage>.btn.btn.btn.btn{margin:0 0 20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .setn.setn h6{margin:8px 8px 4px;font-weight:400;font-size:12px}
+html body #app#app#app#app#app#app#app#app#app#app .setc.setc h2{margin:4px 0 10px;font-size:20px!important;letter-spacing:.007em!important}
+html body #app#app#app#app#app#app#app#app#app#app .setpage>.btn.btn.btn.btn{margin:0 0 14px!important}
 
-html body #app#app#app#app#app#app#app#app#app#app .row>div[style*="flex-wrap:wrap"]:has(>.tag){gap:4px 16px!important}
+html body #app#app#app#app#app#app#app#app#app#app .row>div[style*="flex-wrap:wrap"]:has(>.tag){gap:4px 12px!important}
 html body #app#app#app#app#app#app#app#app#app#app .row>div[style*="flex-wrap:wrap"]>.tag.tag.tag{margin:0!important;font-size:12px!important}
 html body #app#app#app#app#app#app#app#app#app#app .dash-rest .row.row .n.n{white-space:normal!important;overflow:visible!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos .sech.sech.sech.sech{white-space:normal!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos .tile.tile>span:not(.bdg){white-space:normal!important}
 html body #app#app#app#app#app#app#app#app#app#app .dk2.frm.frm{grid-template-columns:372px minmax(0,1fr)}
-html body #app#app#app#app#app#app#app#app#app#app .login .btn.btn{border-radius:980px!important;background:var(--acb)!important;color:#fff!important;font-size:17px!important;font-weight:400!important}
+html body #app#app#app#app#app#app#app#app#app#app .login .btn.btn{border-radius:980px!important;background:var(--acb)!important;color:#fff!important;font-size:15px!important;font-weight:400!important}
 html body #app#app#app#app#app#app#app#app#app#app .pos-list .row.row.row.row.row::before{left:0!important;right:0!important}
 html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .qv.qv{flex:0 0 48px!important;width:48px!important;min-width:0!important}
 html body #app#app#app#app#app#app#app#app#app#app .dk2.frm .form.form .qp2 .chip.chip.chip{width:38px!important;min-width:38px!important;padding:0!important}
 html body #app#app#app#app#app#app#app#app#app#app .login .card.card.card.card.card{background:none!important;box-shadow:none!important}
-html body #app#app#app#app#app#app#app#app#app#app .login .card input.card,html body #app#app#app#app#app#app#app#app#app#app .login .card.card input{border:1px solid var(--ln)!important;border-radius:12px!important;background:var(--card)!important}
+html body #app#app#app#app#app#app#app#app#app#app .login .card input.card,html body #app#app#app#app#app#app#app#app#app#app .login .card.card input{border:1px solid var(--ln)!important;border-radius:10px!important;background:var(--card)!important}
 html body #app#app#app#app#app#app#app#app#app#app:has(.setn) .th .sch.sch.sch,html body #app#app#app#app#app#app#app#app#app#app .th:has(+.setg) .sch.sch.sch{display:inline-flex!important}
 /* --- окна --- */
 html body .ov.ov:not(.mv){background:color-mix(in srgb,var(--trk) 70%,transparent)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}
 :root[data-theme=dark] body .ov.ov:not(.mv){background:rgba(0,0,0,.6)!important}
-html body .ov.ov .dlg.dlg.dlg,html body .ov.ov .sh.sh.sh{border-radius:28px!important;background:var(--card)!important;box-shadow:0 20px 60px rgba(0,0,0,.18)!important}
-html body .ov.ov.cen .dlg.dlg:not(.wide){max-width:480px}
-html body .ov .dtop.dtop{padding:28px 28px 8px!important}
-html body .ov .dti.dti{font-size:24px!important;font-weight:600;letter-spacing:.009em;line-height:1.17;text-align:left!important}
+html body .ov.ov .dlg.dlg.dlg,html body .ov.ov .sh.sh.sh{border-radius:18px!important;background:var(--card)!important;box-shadow:0 20px 60px rgba(0,0,0,.18)!important}
+html body .ov.ov.cen .dlg.dlg:not(.wide){max-width:420px}
+html body .ov .dtop.dtop{padding:20px 20px 8px!important}
+html body .ov .dti.dti{font-size:18px!important;font-weight:600;letter-spacing:.009em;line-height:1.17;text-align:left!important}
 html body .ov .dti .tag,html body .ov .dti small{font-size:14px;font-weight:400}
-html body .ov .dlg .db.db{padding-left:28px!important;padding-right:28px!important}
-html body .ov .dlg .x.x{width:36px!important;height:36px!important;border-radius:50%!important;background:var(--trk)!important;color:var(--mut)}
-html body .ov .df.df.df{gap:12px;padding:20px 28px 28px!important}
-html body .ov .df.df.df .btn{height:44px;font-size:17px!important;font-weight:400;letter-spacing:-.022em}
-html body .ov .sb.sb{padding:24px 28px 12px!important;background:var(--card)!important}
-html body .ov .sb.sb b{font-size:21px!important;letter-spacing:.011em}
-html body .ov .sb.sb button{font-size:17px!important;font-weight:400}
+html body .ov .dlg .db.db{padding-left:20px!important;padding-right:20px!important}
+html body .ov .dlg .x.x{width:32px!important;height:32px!important;border-radius:50%!important;background:var(--trk)!important;color:var(--mut)}
+html body .ov .df.df.df{gap:10px;padding:14px 20px 20px!important}
+html body .ov .df.df.df .btn{height:36px;font-size:15px!important;font-weight:400;letter-spacing:-.022em}
+html body .ov .sb.sb{padding:16px 20px 8px!important;background:var(--card)!important}
+html body .ov .sb.sb b{font-size:17px!important;letter-spacing:.011em}
+html body .ov .sb.sb button{font-size:15px!important;font-weight:400}
 html body .ov .sb.sb .dn{font-weight:600}
-html body .ov .sc.sc{padding-left:28px!important;padding-right:28px!important}
-html body .ov .sc .card.card{border:1px solid var(--bd);border-radius:18px;box-shadow:none}
-html body .ov .btn.btn:not(.sm){min-height:44px;font-size:17px;font-weight:400}
-html body .ov.ov .seg.seg{display:flex;height:36px;min-height:0!important;margin-top:4px;margin-bottom:12px;padding:2px!important;gap:0!important;border:0!important;border-radius:980px!important;background:var(--trk)!important}
+html body .ov .sc.sc{padding-left:20px!important;padding-right:20px!important}
+html body .ov .sc .card.card{border:1px solid var(--bd);border-radius:14px;box-shadow:none}
+html body .ov .btn.btn:not(.sm){min-height:44px;font-size:15px;font-weight:400}
+html body .ov.ov .seg.seg{display:flex;height:32px;min-height:0!important;margin-top:4px;margin-bottom:12px;padding:2px!important;gap:0!important;border:0!important;border-radius:980px!important;background:var(--trk)!important}
 html body .ov.ov .fr .seg.seg{margin-top:0!important;margin-bottom:0!important}
-html body .ov.ov .seg.seg button{flex:1;height:32px;min-height:0!important;padding:0 14px!important;border:0!important;border-radius:980px!important;background:none!important;color:var(--tx)!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em;box-shadow:none!important}
+html body .ov.ov .seg.seg button{flex:1;height:28px;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:980px!important;background:none!important;color:var(--tx)!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.016em;box-shadow:none!important}
 html body .ov.ov .seg.seg button.on{background:var(--card)!important;font-weight:600!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important}
 :root[data-theme=dark] body .ov.ov .seg.seg button.on{background:#636366!important}
 html body .ov.ov .seg.seg button::after,html body .ov.ov .seg.seg::after,html body .ov.ov .seg.seg::before{display:none!important}
 html body .ov .dti a{color:inherit}
+html body .ov.ov .sh.sh .fr.fr{min-height:42px!important}
+html body .ov.ov .sh.sh .fr.fr>span,html body .ov.ov .sh.sh .fr.fr :is(input,select,b),html body .ov.ov .sh.sh .fr.fr>button:not(.chip){font-size:15px!important}
+html body .ov.ov .sh.sh .chip.chip{height:32px!important;min-width:32px!important;font-size:13px!important}
+html body .ov.ov .sh.sh .chip.chip+.qv,html body .ov.ov .sh.sh .qv.qv{height:32px!important}
+html body .ov.ov .sh.sh .row .n,html body .ov.ov .sh.sh .row>:is(b,span){font-size:15px!important}
+html body .ov.ov .sh.sh .btn.btn.btn,html body .ov.ov .sh.sh .del.del{height:36px!important;min-height:0!important;font-size:14px!important;font-weight:400!important;border-radius:980px!important}
+@media (min-width:900px){html body .ov.ov:not(.cen) .sh.sh:not(.wide):has(.fr,.ih){max-width:540px!important}}
 html body .ov .as.as{max-width:360px}
-html body .ov .as .card{border-radius:18px}
-html body .toast.toast{padding:14px 24px;border-radius:980px;background:var(--tx);color:var(--bg);font-size:14px;letter-spacing:-.016em}
+html body .ov .as .card{border-radius:14px}
+html body .toast.toast{padding:10px 16px;border-radius:980px;background:var(--tx);color:var(--bg);font-size:14px;letter-spacing:-.016em}
 }
 @media screen and (min-width:900px) and (max-width:1199px){
 :root,html.sdmin{--px:22px}
-html body #app#app#app#app#app#app#app#app#app#app>.th.th>h1.lt.lt{font-size:40px!important}
-html body #app#app#app#app#app#app#app#app#app#app .wg.wg .wd.wd .wq.wq{font-size:24px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.th.th>h1.lt.lt{font-size:28px!important}
+html body #app#app#app#app#app#app#app#app#app#app .wg.wg .wd.wd .wq.wq{font-size:18px!important}
 html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2>.wd:first-child:nth-last-child(7)>.wq.wq{font-size:32px!important}
-html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2.wk2>.wd.wd{padding:16px 20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .wk2.wk2.wk2>.wd.wd{padding:12px 14px!important}
 html body #app#app#app#app#app#app#app#app#app#app :is(.dk2.frm.frm,.dk2.exp.exp){grid-template-columns:minmax(0,1fr)}
-html body #app#app#app#app#app#app#app#app#app#app .pos .sech.sech.sech.sech{font-size:21px!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos .sech.sech.sech.sech{font-size:17px!important}
 html body #app#app#app#app#app#app#app#app#app#app .dash-row.dash-row{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)!important}
 html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td){padding-left:6px!important;padding-right:6px!important}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):first-child{padding-left:20px!important}
-html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):last-child{padding-right:20px!important}
-html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh{grid-template-columns:140px minmax(0,1fr) auto 64px 12px;gap:12px;padding:10px 20px}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):first-child{padding-left:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(th,td):last-child{padding-right:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .tsh.tsh{grid-template-columns:112px minmax(0,1fr) auto 60px 12px;gap:10px;padding:8px 14px}
 html body #app#app#app#app#app#app#app#app#app#app .setd.setd{grid-template-columns:230px minmax(0,1fr)}
-html body #app#app#app#app#app#app#app#app#app#app .pos-l.pos-l.pos-l,html body #app#app#app#app#app#app#app#app#app#app .pos-r.pos-r.pos-r{padding:20px!important}
-html body #app#app#app#app#app#app#app#app#app#app .qadd.qadd.qadd{grid-template-columns:150px minmax(0,1fr) 150px 100px auto;gap:8px;padding:20px!important}
+html body #app#app#app#app#app#app#app#app#app#app .pos-l.pos-l.pos-l,html body #app#app#app#app#app#app#app#app#app#app .pos-r.pos-r.pos-r{padding:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .qadd.qadd.qadd{grid-template-columns:150px minmax(0,1fr) 150px 100px auto;gap:8px;padding:14px!important}
 }
 @media (prefers-reduced-motion:reduce){.an .ap,.an .ac,.ash{animation:none}}
 /* --- телефон --- */
@@ -6682,23 +6689,256 @@ html body #app#app#app#app#app#app#app#app#app#app .shrow .btn.btn.btn{font-size
 }
 html body #app#app#app#app#app#app#app#app#app#app tr[style*="4dd0e1"]>*{background:var(--card)!important}
 @media (min-width:900px){
-html body #app#app#app#app#app#app#app#app#app#app>.pos-top:has(+.card),html body #app#app#app#app#app#app#app#app#app#app>.pos-top:has(+.chips){margin-bottom:16px!important}
-html body #app#app#app#app#app#app#app#app#app#app>.card.card.form.form:has(>.fr.rg):not(#x){width:max-content!important;margin-bottom:16px!important;border:0!important;border-radius:980px!important;box-shadow:none!important}
-html body #app#app#app#app#app#app#app#app#app#app>.card.form.form>.fr.rg.rg{height:36px;min-height:36px!important;padding:0 18px!important;gap:12px}
+html body #app#app#app#app#app#app#app#app#app#app>.pos-top:has(+.card),html body #app#app#app#app#app#app#app#app#app#app>.pos-top:has(+.chips){margin-bottom:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.card.card.form.form:has(>.fr.rg):not(#x){width:max-content!important;margin-bottom:12px!important;border:0!important;border-radius:980px!important;box-shadow:none!important}
+html body #app#app#app#app#app#app#app#app#app#app>.card.form.form>.fr.rg.rg{height:32px;min-height:32px!important;padding:0 18px!important;gap:12px}
 html body #app#app#app#app#app#app#app#app#app#app>.card.form.form>.fr.rg.rg>span{font-size:14px!important;color:var(--mut)!important}
-html body #app#app#app#app#app#app#app#app#app#app>.card.form.form>.fr.rg.rg>input{flex:0 0 128px!important;width:128px!important;height:32px!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px!important}
-html body #app#app#app#app#app#app#app#app#app#app>.srch.srch.srch{height:44px!important;padding:0 18px!important;border:0!important;border-radius:980px!important;background:var(--card)!important;margin-bottom:16px!important}
-html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg{margin-bottom:16px!important}
-html body #app#app#app#app#app#app#app#app#app#app>.chips.chips{gap:8px!important;padding-bottom:0!important;margin-bottom:16px!important}
-html body #app#app#app#app#app#app#app#app#app#app>.chips .chip.chip.chip{height:36px!important;min-height:0!important;padding:0 16px!important;border:0!important;background:var(--card)!important;font-size:14px!important;font-weight:400!important}
+html body #app#app#app#app#app#app#app#app#app#app>.card.form.form>.fr.rg.rg>input{flex:0 0 128px!important;width:128px!important;height:28px!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.srch.srch.srch{height:36px!important;padding:0 18px!important;border:0!important;border-radius:980px!important;background:var(--card)!important;margin-bottom:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg{margin-bottom:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.chips.chips{gap:8px!important;padding-bottom:0!important;margin-bottom:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.chips .chip.chip.chip{height:32px!important;min-height:0!important;padding:0 16px!important;border:0!important;background:var(--card)!important;font-size:14px!important;font-weight:400!important}
 html body #app#app#app#app#app#app#app#app#app#app>.chips .chip.chip.chip.on{background:var(--tx)!important;color:var(--bg)!important;font-weight:600!important}
-html body .xfab.xfab.xfab.xfab.xfab.xfab,html body #app#app#app#app#app#app#app#app#app#app .xfab.xfab.xfab{height:36px!important;min-height:0!important;padding:0 18px!important;border-radius:980px!important;background:var(--acb)!important;box-shadow:none!important;font-size:14px!important;font-weight:400!important}
+html body .xfab.xfab.xfab.xfab.xfab.xfab,html body #app#app#app#app#app#app#app#app#app#app .xfab.xfab.xfab{height:32px!important;min-height:0!important;padding:0 18px!important;border-radius:980px!important;background:var(--acb)!important;box-shadow:none!important;font-size:14px!important;font-weight:400!important}
 }
 @media (max-width:899px){
 html body #app#app#app#app#app#app#app#app#app#app .login .btn.btn.btn{height:48px!important;background:var(--acb)!important;color:#fff!important}
 html body #app#app#app#app#app#app#app#app#app#app .login .card.card.card{background:none!important;box-shadow:none!important}
 html body #app#app#app#app#app#app#app#app#app#app .login .card.card input{height:48px;margin-bottom:10px;border:0!important;border-radius:12px!important;background:var(--card)!important}
 }
+/* скрытое системой остаётся скрытым (например, «Б/у / Новые» при выключенной настройке) */
+html body #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.seg,.srch,.chips)[style*="display: none"],html body #app#app#app#app#app#app#app#app#app#app#app#app#app :is(.seg,.srch,.chips)[style*="display:none"],html body .ov.ov.ov.ov.ov.ov.ov.ov .seg[style*="display: none"],html body .ov.ov.ov.ov.ov.ov.ov.ov .seg[style*="display:none"]{display:none!important}
+@media (max-width:899px){
+/* шины по радиусам: полоса в строке вместо отдельного графика */
+html body #app#app#app#app#app#app#app#app#app#app .pch.pch.pch{display:block!important;padding:14px 16px 8px!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .ph.ph{margin:0 0 6px!important;align-items:baseline}
+html body #app#app#app#app#app#app#app#app#app#app .pch .ph b{font-size:calc(17px*var(--fs,1))!important;font-weight:600!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch:has(.rb) .rch,html body #app#app#app#app#app#app#app#app#app#app .pch:has(.rb) .hint{display:none!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb.rb.rb{padding:0!important;border:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rh.rh.rh{display:grid!important;grid-template-columns:38px minmax(0,1fr) auto auto 10px;align-items:center;gap:0 10px!important;min-height:34px!important;height:34px;padding:0!important;font-size:calc(14px*var(--fs,1))!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rh::before{content:"";grid-column:2;grid-row:1;height:8px;border-radius:4px;background:linear-gradient(var(--rc),var(--rc)) 0/var(--p) 100% no-repeat,var(--trk)}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rn.rn{grid-column:1;grid-row:1;min-width:0!important;font-size:calc(14px*var(--fs,1))!important;font-weight:600!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rn u{display:none!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rq.rq{grid-column:3;grid-row:1;display:grid;grid-template-columns:44px 28px;gap:4px;align-items:baseline;white-space:nowrap}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rq b{text-align:right;font-size:calc(14px*var(--fs,1))!important;font-weight:600!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rq em{margin:0!important;text-align:right;font-size:calc(12px*var(--fs,1))!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .rav.rav{grid-column:4;grid-row:1;min-width:58px;text-align:right;white-space:nowrap;font-size:calc(13px*var(--fs,1))!important;font-weight:400!important;color:var(--mut)!important}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rb .chv.chv{grid-column:5;grid-row:1;justify-self:end}
+html body #app#app#app#app#app#app#app#app#app#app .pch .rsz.rsz{margin:0 0 6px!important;padding:4px 12px!important;border-radius:12px!important}
+}
+/* --- телефон: все окна по одной сетке --- */
+@media (max-width:899px){
+html body .ov.ov.ov.cen{padding-left:12px!important;padding-right:12px!important}
+html body .ov.ov.ov.cen .dlg.dlg.dlg{width:100%!important;max-width:440px!important;box-sizing:border-box}
+html body .ov.ov.ov.cen:not(:has(input,select,textarea)){align-items:center!important}
+/* шапки */
+html body .ov.ov .dtop.dtop.dtop{display:grid!important;grid-template-columns:32px minmax(0,1fr) 32px;gap:8px;align-items:center;padding:16px 16px 8px!important}
+html body .ov.ov .dtop.dtop .dti.dti{grid-column:2;margin:0!important;padding:0!important;text-align:center!important;font-size:calc(17px*var(--fs,1))!important;line-height:1.25!important;font-weight:600!important;text-wrap:balance}
+html body .ov.ov .dtop.dtop .x.x{grid-column:3;grid-row:1;position:relative!important;inset:auto!important;margin:0!important;align-self:start}
+html body .ov.ov .sb.sb.sb{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;min-height:52px;padding:14px 16px 8px!important;box-sizing:border-box}
+html body .ov.ov .sb.sb.sb .cn{grid-column:1;grid-row:1;justify-self:start;white-space:nowrap}
+html body .ov.ov .sb.sb.sb>b{grid-column:2;grid-row:1;max-width:190px;margin:0!important;text-align:center!important;font-size:calc(17px*var(--fs,1))!important;line-height:1.2!important;white-space:normal!important;overflow:visible!important;text-wrap:balance}
+html body .ov.ov .sb.sb.sb .dn{grid-column:3;grid-row:1;justify-self:end;white-space:nowrap}
+html body .ov.ov .sb.sb.sb:has(.dn)>b{max-width:calc(100vw - 230px)}
+/* кнопки внизу: не помещаются в ряд — встают друг под другом */
+html body .ov.ov .dlg.dlg .db.db{padding-left:16px!important;padding-right:16px!important}
+html body .ov.ov .dlg.dlg .df.df.df{flex-wrap:wrap!important;gap:8px!important;padding:14px 16px 16px!important}
+html body .ov.ov .dlg.dlg .df.df.df .btn{flex:1 1 calc(50% - 4px)!important;min-width:min-content!important;max-width:100%;padding:0 14px!important;font-size:calc(16px*var(--fs,1))!important;white-space:nowrap}
+html body .ov.ov .dlg.dlg .db .btn.btn.btn{min-height:44px!important;height:auto!important;padding:8px 16px!important;border:0!important;border-radius:980px!important;font-size:calc(16px*var(--fs,1))!important;font-weight:400!important;line-height:1.25!important;white-space:normal!important}
+html body .ov.ov .dlg.dlg .db .btn.btn.btn.g{background:var(--trk)!important;color:var(--tx)!important}
+/* строки полей */
+html body .ov.ov.ov .fr.fr.fr{min-height:48px!important;height:auto!important;padding:4px 14px!important;gap:8px!important;align-items:center!important;box-sizing:border-box}
+html body .ov.ov.ov .fr.fr.fr>span:first-child{flex:0 0 auto;max-width:60%;margin:0!important;padding:0!important;font-size:calc(16px*var(--fs,1))!important;line-height:1.25!important;white-space:normal!important}
+html body .ov.ov.ov .fr.fr.fr>:is(input:not([type=checkbox]),select){height:40px!important;min-height:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:calc(16px*var(--fs,1))!important;line-height:normal!important}
+html body .ov.ov.ov .fr.fr.sz>input{flex:1 1 0!important;width:0!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important;text-align:center!important}
+html body .ov.ov.ov .fr.fr .seg.seg{margin:0 0 0 auto!important}
+html body .ov.ov.ov .pr.pr{min-height:44px;padding:6px 0!important;gap:12px;align-items:center;box-sizing:border-box}
+html body .ov.ov.ov .pr.pr>span:first-child{font-size:calc(15px*var(--fs,1))!important;line-height:1.3!important}
+html body .ov.ov.ov .pr.pr>b{font-size:calc(16px*var(--fs,1));font-weight:600!important;text-align:right}
+html body .ov.ov.ov .pr.pr>b.big{font-size:calc(20px*var(--fs,1))!important}
+html body .ov.ov.ov .pr.pr.nt>div{font-size:calc(15px*var(--fs,1))!important;line-height:1.4!important}
+html body .ov.ov.ov .pr.pr>input:not([type=checkbox]){height:40px!important;min-height:0!important;padding:0 12px!important;border:0!important;border-radius:10px!important;font-size:calc(16px*var(--fs,1))!important;box-sizing:border-box}
+/* круглые кнопки количества */
+html body .ov.ov.ov .chip.chip.chip:not(.hs *),html body #app#app#app#app#app#app#app#app#app#app .form .qp2 .chip.chip.chip{width:36px!important;min-width:36px!important;height:36px!important;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:calc(15px*var(--fs,1))!important}
+html body .ov.ov.ov .qv.qv,html body #app#app#app#app#app#app#app#app#app#app .form .qp2 .qv.qv{height:36px!important;min-height:0!important;border-radius:10px!important;box-sizing:border-box}
+/* списки внутри окон */
+html body .ov.ov.ov .row .n,html body .ov.ov.ov .row .sub{white-space:normal!important;overflow:visible!important}
+html body .ov.ov.ov .sc .card.card>.row.row{min-height:48px;padding:8px 14px!important;box-sizing:border-box}
+html body .ov.ov.ov .card .mut{white-space:normal!important}
+html body .ov.ov.ov .srch.srch{height:44px!important;padding:0 14px!important;border:0!important;border-radius:980px!important;background:var(--card)!important;box-shadow:none!important}
+html body .ov.ov.ov .card .srch.srch{background:var(--trk)!important}
+html body .ov.ov.ov .tag.tag.tag{padding:0!important;background:none!important;font-weight:400!important}
+html body .ov.ov.ov .seg.seg button{padding:0 6px!important;font-size:calc(13px*var(--fs,1))!important;white-space:nowrap}
+/* таблица дня в «Итогах» */
+html body #app#app#app#app#app#app#app#app#app#app .tot.tot>span{min-width:0;white-space:normal!important;overflow:visible!important}
+html body #app#app#app#app#app#app#app#app#app#app .grid .card.pad .mut{white-space:normal!important}
+}
+@media (max-width:899px){
+html body .ov.ov .sb.sb.sb{grid-template-columns:auto minmax(0,1fr) minmax(66px,auto)!important;padding-top:18px!important}
+html body .ov.ov .sb.sb.sb>b,html body .ov.ov .sb.sb.sb:has(.dn)>b{max-width:none!important}
+html body .ov.ov .dlg.dlg .df.df.df .btn{padding:0 8px!important}
+html body .ov.ov.ov .pr.pr>span:first-child{flex:1 1 auto}
+html body .ov.ov.ov .pr.pr.nm>input:not([type=checkbox]){flex:0 1 46%!important;min-width:0!important}
+html body .ov.ov.ov .pr.pr>:is(.stp,.qty,div){flex:none}
+html body .ov.ov.ov .pr.pr.nt>div{flex:1 1 100%}
+html body .ov.ov.ov .row.ir.ir{gap:8px!important}
+html body .ov.ov.ov .row.ir.ir>:first-child{min-width:0;font-size:calc(15px*var(--fs,1))!important}
+html body #app#app#app#app#app#app#app#app#app#app .tot.tot>span{overflow-wrap:anywhere;hyphens:auto}
+html body #app#app#app#app#app#app#app#app#app#app .grid .tot.tot{gap:6px;font-size:calc(15px*var(--fs,1))!important}
+html body #app#app#app#app#app#app#app#app#app#app .grid .tot.tot>b{flex:none;font-size:calc(15px*var(--fs,1))!important}
+}
+@media (max-width:899px){
+html body .ov.ov.ov .pr.pr.nm>input:not([type=checkbox]){flex:0 1 56%!important}
+html body .ov.ov.ov .pr.pr.nm>input.rwhy{flex:0 1 48%!important}
+html body .ov.ov.ov .pr.pr.nm>span:first-child{flex:1 0 auto!important;max-width:55%}
+html body .ov.ov.ov .card>.row.rh.rh.rh{background:var(--bg)!important}
+html body .ov.ov.ov .card>.row.rh.rh.rh *{color:var(--tx)!important}
+}
+@media (max-width:379px){html body .ov.ov.ov .pr.pr>span:first-child{font-size:calc(14px*var(--fs,1))!important;letter-spacing:-.02em}
+html body .ov.ov.ov .pr.pr .stp button,html body .ov.ov.ov .pr.pr>div>button{width:38px!important;height:38px!important;min-width:0!important}}
+@media (max-width:899px){
+/* количество и цена: одна сетка, все края совпадают */
+html body .ov.ov.ov .pr.pr>.stp.stp{display:grid!important;grid-template-columns:40px 92px 40px;gap:8px;width:188px;flex:none!important;align-items:center}
+html body .ov.ov.ov .pr.pr>.stp.stp>button{width:40px!important;height:40px!important;min-width:0!important;padding:0!important;border-radius:50%!important}
+html body .ov.ov.ov .pr.pr>.stp.stp>input{width:92px!important;min-width:0!important;height:40px!important;margin:0!important;padding:0 6px!important;border-radius:10px!important;text-align:center!important;font-size:calc(16px*var(--fs,1))!important;font-weight:600!important;box-sizing:border-box}
+html body .ov.ov.ov .pr.pr>input.tvi.tvi{flex:none!important;width:188px!important;text-align:center!important;font-weight:600!important}
+html body .ov.ov.ov .pr.pr:has(>.stp)>span:first-child,html body .ov.ov.ov .pr.pr:has(>.tvi)>span:first-child{flex:1 1 0!important;min-width:0;max-width:none!important}
+}
+@media (max-width:379px){
+html body .ov.ov.ov .pr.pr>.stp.stp{grid-template-columns:38px 76px 38px;width:168px}
+html body .ov.ov.ov .pr.pr>.stp.stp>button{width:38px!important;height:38px!important}
+html body .ov.ov.ov .pr.pr>.stp.stp>input{width:76px!important}
+html body .ov.ov.ov .pr.pr>input.tvi.tvi{width:168px!important}
+}
+/* --- фильтры: воздух между кнопками и группами, одна высота --- */
+@media (min-width:900px){
+html body #app#app#app#app#app#app#app#app#app#app>:is(.dash-top,.pos-top,.topfix){gap:12px 20px!important;align-items:center}
+html body #app#app#app#app#app#app#app#app#app#app>.dash-top.dash-top,html body #app#app#app#app#app#app#app#app#app#app>.pos-top.pos-top,html body #app#app#app#app#app#app#app#app#app#app>.topfix>:is(.dash-top,.pos-top){gap:12px 20px!important;margin-bottom:18px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.topfix.topfix{padding-bottom:18px!important}
+html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg.seg:not(.fhide),html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg.seg:not(.fhide){height:38px!important;padding:3px!important;gap:4px!important;box-sizing:border-box!important}
+html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg.seg button,html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg.seg button{height:32px!important;padding:0 16px!important;gap:7px!important;font-size:14px!important;font-weight:400!important;letter-spacing:-.01em!important;transition:background .2s,color .2s}
+html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg.seg button.on,html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg.seg button.on{font-weight:600!important}
+html body #app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg.seg button:not(.on):hover,html body #app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg.seg button:not(.on):hover{background:color-mix(in srgb,var(--card) 55%,transparent)!important}
+html body #app#app#app#app#app#app#app#app#app#app .seg.seg button .ic{margin:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .fbar.fbar{gap:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel{height:38px!important;padding:0 18px!important;gap:8px;box-sizing:border-box}
+html body #app#app#app#app#app#app#app#app#app#app .dash-top.dash-top button.dpill,html body #app#app#app#app#app#app#app#app#app#app .pos-top .cdt.cdt{height:38px!important;padding:0 18px!important;gap:9px!important;box-sizing:border-box}
+html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top{gap:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top>input,html body #app#app#app#app#app#app#app#app#app#app .jr-top.jr-top .srch.srch,html body #app#app#app#app#app#app#app#app#app#app .ti .top.top .q.q{height:38px!important;padding-left:18px!important;padding-right:18px!important;box-sizing:border-box}
+html body #app#app#app#app#app#app#app#app#app#app .trow.trow{gap:12px!important;margin-bottom:4px}
+html body #app#app#app#app#app#app#app#app#app#app .tq.tq.tq input{height:38px!important}
+html body #app#app#app#app#app#app#app#app#app#app .tq.tq.tq svg{top:9px!important}
+html body #app#app#app#app#app#app#app#app#app#app .trow .btn.btn.btn.btn.btn{height:38px!important;padding:0 18px!important}
+html body #app#app#app#app#app#app#app#app#app#app .trow .btn.tm.tm.tm.tm.tm{width:38px!important;padding:0!important}
+html body #app#app#app#app#app#app#app#app#app#app .trm.trm.trm{gap:8px!important}
+html body #app#app#app#app#app#app#app#app#app#app .trm.trm.trm button,html body #app#app#app#app#app#app#app#app#app#app>.chips .chip.chip.chip.chip{height:34px!important;padding:0 16px!important}
+html body #app#app#app#app#app#app#app#app#app#app .ti .bx.tb.tb.tb{gap:10px!important;margin-bottom:18px!important}
+html body #app#app#app#app#app#app#app#app#app#app .ti .top.top.top.top{gap:12px!important;margin-bottom:14px!important}
+html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(.top,.tb,.r) button.button,html body #app#app#app#app#app#app#app#app#app#app .ti.ti.ti.ti :is(.top,.tb,.r) button{height:34px!important;padding:0 16px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.card.form.form>.fr.rg.rg.rg{height:38px!important}
+html body #app#app#app#app#app#app#app#app#app#app>.srch.srch.srch.srch{height:38px!important}
+}
+@media (max-width:899px){
+html body #app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg{height:40px!important;min-height:40px!important;max-height:40px!important;padding:3px!important;gap:3px!important}
+html body #app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button{height:34px!important;padding:0 11px!important}
+html body #app#app#app#app#app#app#app#app#app#app .topfix>.seg.seg.seg.seg.seg>button{padding:0 13px!important}
+html body #app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel,html body #app#app#app#app#app#app#app#app#app#app .cdrow .cdt.cdt.cdt,html body #app#app#app#app#app#app#app#app#app#app .fbar .ek.ek.ek{height:40px!important;box-sizing:border-box}
+html body #app#app#app#app#app#app#app#app#app#app .fbar .ek.ek.ek{width:40px!important}
+html body #app#app#app#app#app#app#app#app#app#app .cdrow.cdrow.cdrow,html body #app#app#app#app#app#app#app#app#app#app .cdrow.cdrow.cdrow>*{height:40px!important}
+html body #app#app#app#app#app#app#app#app#app#app .topfix.topfix>*+*{margin-top:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app .topfix.topfix{padding-bottom:12px!important}
+html body #app#app#app#app#app#app#app#app#app#app .chips .chip.chip.chip.chip{height:38px!important}
+html body .ov.ov.ov .seg.seg.seg{height:40px!important;padding:3px!important;gap:3px!important;box-sizing:border-box}
+html body .ov.ov.ov .seg.seg.seg button{height:34px!important}
+html body .ov.ov.ov .pr.pr>.stp.stp>input{min-height:0!important;max-height:40px!important}
+}
+@media (max-width:399px){html body #app#app#app#app#app#app#app#app#app#app .topfix>.seg.s5.seg.seg.seg.seg>button{padding:0 9px!important}}
+@media (max-width:379px){html body #app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button{padding:0 7px!important}html body #app#app#app#app#app#app#app#app#app#app .topfix>.seg.seg.seg.seg.seg>button{padding:0 9px!important}html body #app#app#app#app#app#app#app#app#app#app .topfix>.seg.s5.seg.seg.seg.seg>button{padding:0 7px!important}}
+
+/* --- телефон, главная: компактные блоки --- */
+@media (max-width:899px){
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.sech.sech.sech.sech{margin:22px 0 10px!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app .topfix+.hmain{margin-top:0!important}
+/* склад и продано: одна карточка вместо плиток */
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.wg.wg{gap:0!important;border-radius:var(--mr)!important;background:var(--card)!important;box-shadow:2px 4px 12px rgba(0,0,0,.06)!important;overflow:hidden}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.wg .wd.wd.wd.wd{height:auto!important;min-height:0!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.wg .wd .ib.ib.ib{display:none!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.wg .wd .wn.wn{margin:0!important;font-size:calc(12px*var(--fs,1))!important;line-height:16px!important;color:var(--mut)!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.wg .wd .wq.wq{margin:0!important;font-size:calc(17px*var(--fs,1))!important;line-height:21px!important;font-weight:600!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.skl.skl{padding:12px 0}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.skl.skl .wd.wd.wd.wd{display:block!important;padding:0 8px!important;text-align:center!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.skl.skl .wd :is(.wn,.wq){text-align:center!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg.skl.skl .wd+.wd.wd.wd{border-left:1px solid var(--ln)!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg:not(.skl).wg{display:grid!important;grid-template-columns:1fr 1fr!important;padding:4px 0}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg:not(.skl).wg .wd.wd.wd.wd{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:baseline;align-content:center;padding:8px 14px!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg:not(.skl).wg .wd .wn.wn{grid-column:1/-1!important;grid-row:1}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg:not(.skl).wg .wd .wq.wq{grid-column:1!important;grid-row:2;white-space:nowrap}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg:not(.skl).wg .wd .ws.ws{grid-column:2!important;grid-row:2;margin:0!important;text-align:right;font-size:calc(13px*var(--fs,1))!important;color:var(--mut)!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg:not(.skl).wg .wd:nth-child(even).wd.wd{border-left:1px solid var(--ln)!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.wg:not(.skl).wg .wd:nth-child(n+3).wd.wd{border-top:1px solid var(--ln)!important}
+/* остальное: одна строка на позицию */
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.card:has(>.pch)>.row.row.row.row{min-height:38px!important;padding:6px 16px!important;align-items:center!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.card:has(>.pch)>.row.row.row .n.n{display:flex!important;align-items:baseline;gap:8px;font-size:calc(15px*var(--fs,1))!important;line-height:1.25!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.card:has(>.pch)>.row.row.row .n .sub.sub{flex:none;margin:0!important;font-size:calc(13px*var(--fs,1))!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.card:has(>.pch)>.row.row.row>b{margin:0!important;font-size:calc(15px*var(--fs,1))!important}
+/* 30 дней: подпись и число в одну невысокую карточку */
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.grid.grid.grid{display:flex!important;gap:0!important;margin:12px 0!important;padding:12px 0;border-radius:var(--mr);background:var(--card);box-shadow:2px 4px 12px rgba(0,0,0,.06)}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.grid.grid .card.card.pad.pad{flex:1 1 0;margin:0!important;padding:0 16px!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.grid.grid .card.card+.card.card{border-left:1px solid var(--ln)!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.grid.grid .mut{font-size:calc(12px*var(--fs,1))!important;line-height:16px!important}
+html body[data-tab=home] #app#app#app#app#app#app#app#app#app#app#app>.grid.grid .big.big{font-size:calc(17px*var(--fs,1))!important;line-height:21px!important}
+}
+@media (min-width:900px){html body #app#app#app#app#app#app#app#app#app#app>.dash-top.dash-top:not(#x),html body #app#app#app#app#app#app#app#app#app#app>.pos-top:not(:has(+.card)):not(:has(+.chips)){margin-bottom:4px!important}}
+
+/* === фильтры в стиле iOS === */
+:root{--sgt:rgba(118,118,128,.14);--sgs:rgba(60,60,67,.24);--sgk:#fff;--fr:10px}
+:root[data-theme=dark]{--sgt:rgba(118,118,128,.28);--sgs:rgba(235,235,245,.2);--sgk:#636366}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg:not(.fhide):not([style*="none"]),html body .ov.ov.ov.ov.ov .seg.seg.seg:not([style*="none"]){display:inline-grid!important;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:0!important;padding:2px!important;border:0!important;border-radius:var(--fr)!important;background:var(--sgt)!important;box-shadow:none!important;box-sizing:border-box!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button,html body .ov.ov.ov.ov.ov .seg.seg.seg>button{position:relative!important;display:flex!important;align-items:center;justify-content:center;gap:6px!important;width:auto!important;margin:0!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;color:var(--tx)!important;font-weight:500!important;letter-spacing:-.01em!important;white-space:nowrap;transition:background .25s cubic-bezier(.3,.7,.3,1),box-shadow .25s}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button.on,html body .ov.ov.ov.ov.ov .seg.seg.seg>button.on{background:var(--sgk)!important;border:0!important;font-weight:600!important;box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button+button::before,html body .ov.ov.ov.ov.ov .seg.seg.seg>button+button::before{content:""!important;display:block!important;position:absolute!important;left:-.5px!important;right:auto!important;top:50%!important;bottom:auto!important;width:1px!important;height:16px!important;margin:-8px 0 0!important;border:0!important;border-radius:1px;background:var(--sgs)!important;opacity:1;transform:none!important;transition:opacity .2s}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button.on::before,html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button.on+button::before,html body .ov.ov.ov.ov.ov .seg.seg.seg>button.on::before,html body .ov.ov.ov.ov.ov .seg.seg.seg>button.on+button::before{opacity:0!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button:active{opacity:.6}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg .cnt.cnt{min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px;box-sizing:border-box}
+/* меню, дата, поиск, чипы: та же высота и скругление */
+html body #app#app#app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel,html body #app#app#app#app#app#app#app#app#app#app#app#app .fbar .ek.ek.ek,html body #app#app#app#app#app#app#app#app#app#app#app#app .cdt.cdt.cdt,html body #app#app#app#app#app#app#app#app#app#app#app#app button.dpill.dpill.dpill,html body #app#app#app#app#app#app#app#app#app#app#app#app .jr-top.jr-top.jr-top>input,html body #app#app#app#app#app#app#app#app#app#app#app#app .jr-top.jr-top .srch.srch,html body #app#app#app#app#app#app#app#app#app#app#app#app .ti .top.top .q.q,html body #app#app#app#app#app#app#app#app#app#app#app#app .tq.tq.tq input,html body #app#app#app#app#app#app#app#app#app#app#app#app .srch.srch.srch.srch,html body #app#app#app#app#app#app#app#app#app#app#app#app>.card.form.form:has(>.fr.rg),html body #app#app#app#app#app#app#app#app#app#app#app#app .topfix>.card.form.form{border:0!important;border-radius:var(--fr)!important;background:var(--card)!important;box-shadow:none!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .chips.chips .chip.chip.chip,html body #app#app#app#app#app#app#app#app#app#app#app#app .trm.trm.trm button,html body #app#app#app#app#app#app#app#app#app#app#app#app .trow .btn.btn.btn.btn.btn,html body #app#app#app#app#app#app#app#app#app#app#app#app .trow .fb.fb.fb,html body #app#app#app#app#app#app#app#app#app#app#app#app .ti.ti.ti :is(.top,.tb,.r) button{border-radius:var(--fr)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app :is(.fsel,.dpill,.cdt) svg{color:var(--ac)!important;stroke:var(--ac)}
+@media (min-width:900px){
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg:not(.fhide){height:36px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button.button,html body #app#app#app#app#app#app#app#app#app#app#app#app :is(.topfix,.dash-top,.pos-top,.szh2,.tbar) .seg.seg.seg.seg.seg>button,html body #app#app#app#app#app#app#app#app#app#app#app#app>.seg.seg.seg.seg.seg>button{height:32px!important;padding:0 14px!important;font-size:13.5px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel,html body #app#app#app#app#app#app#app#app#app#app#app#app .cdt.cdt.cdt,html body #app#app#app#app#app#app#app#app#app#app#app#app button.dpill.dpill.dpill,html body #app#app#app#app#app#app#app#app#app#app#app#app .jr-top.jr-top.jr-top>input,html body #app#app#app#app#app#app#app#app#app#app#app#app .jr-top.jr-top .srch.srch,html body #app#app#app#app#app#app#app#app#app#app#app#app .ti .top.top .q.q,html body #app#app#app#app#app#app#app#app#app#app#app#app .tq.tq.tq input,html body #app#app#app#app#app#app#app#app#app#app#app#app>.srch.srch.srch.srch,html body #app#app#app#app#app#app#app#app#app#app#app#app>.card.form.form>.fr.rg.rg.rg,html body #app#app#app#app#app#app#app#app#app#app#app#app .trow .btn.btn.btn.btn.btn{height:36px!important;font-size:13.5px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel,html body #app#app#app#app#app#app#app#app#app#app#app#app .cdt.cdt.cdt,html body #app#app#app#app#app#app#app#app#app#app#app#app button.dpill.dpill.dpill{padding:0 14px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .jr-top.jr-top.jr-top>input,html body #app#app#app#app#app#app#app#app#app#app#app#app .ti .top.top .q.q{padding:0 14px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .trow .btn.tm.tm.tm.tm.tm{width:36px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .tq.tq.tq svg{top:8px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .chips.chips .chip.chip.chip,html body #app#app#app#app#app#app#app#app#app#app#app#app .trm.trm.trm button,html body #app#app#app#app#app#app#app#app#app#app#app#app .ti.ti.ti.ti :is(.top,.tb,.r) button{height:32px!important;padding:0 14px!important;font-size:13.5px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app>:is(.dash-top,.pos-top,.topfix),html body #app#app#app#app#app#app#app#app#app#app#app#app>.topfix>:is(.dash-top,.pos-top){gap:12px 16px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app>.topfix>:is(.dash-top,.pos-top){margin-bottom:0!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app>.topfix.topfix{padding:8px 8px 16px!important}
+}
+@media (max-width:899px){
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg:not(.fhide):not([style*="none"]){display:grid!important;width:100%!important;height:38px!important;min-height:38px!important;max-height:38px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .cdrow .seg.seg.seg.seg.seg{width:auto!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .form .fr .seg.seg.seg.seg.seg,html body #app#app#app#app#app#app#app#app#app#app#app#app .ed .seg.seg.seg.seg.seg{width:auto!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button,html body #app#app#app#app#app#app#app#app#app#app#app#app .topfix>.seg.seg.seg.seg.seg>button{height:34px!important;padding:0 6px!important;font-size:calc(14px*var(--fs,1))!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .topfix>.seg.seg.seg.seg.seg:has(>button:nth-child(5)){grid-auto-columns:max-content;overflow-x:auto!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .topfix>.seg.seg.seg.seg.seg:has(>button:nth-child(5))>button{padding:0 14px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .fbar .fsel.fsel.fsel,html body #app#app#app#app#app#app#app#app#app#app#app#app .cdrow .cdt.cdt.cdt,html body #app#app#app#app#app#app#app#app#app#app#app#app .fbar .ek.ek.ek,html body #app#app#app#app#app#app#app#app#app#app#app#app .cdrow.cdrow,html body #app#app#app#app#app#app#app#app#app#app#app#app .cdrow.cdrow>*{height:38px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .srch.srch.srch.srch{height:42px!important;border-radius:var(--fr)!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .trow .fb.fb.fb:not(.tm){height:30px!important;border-radius:8px!important}
+html body #app#app#app#app#app#app#app#app#app#app#app#app .chips.chips .chip.chip.chip{height:36px!important}
+html body .ov.ov.ov.ov.ov .seg.seg.seg:not([style*="none"]){height:38px!important}
+html body .ov.ov.ov.ov.ov .seg.seg.seg>button{height:34px!important;padding:0 8px!important}
+html body .ov.ov.ov.ov.ov .srch.srch.srch{border-radius:var(--fr)!important}
+}
+@media (max-width:379px){html body #app#app#app#app#app#app#app#app#app#app#app#app .seg.seg.seg.seg.seg>button,html body #app#app#app#app#app#app#app#app#app#app#app#app .topfix>.seg.seg.seg.seg.seg>button{padding:0 4px!important;font-size:calc(13px*var(--fs,1))!important}}
+
+html body .ov.ov.ov.ov.ov.ov .seg.seg.seg:not([style*="none"]):not([style*="max-width"]):not(.fr *){width:100%!important}
+@media (min-width:900px){html body #app#app#app#app#app#app#app#app#app#app#app#app#app .dash-top.dash-top button.dpill.dpill,html body #app#app#app#app#app#app#app#app#app#app#app#app#app button.dpill.dpill{border-radius:var(--fr)!important;background:var(--card)!important}
+html body .ov.ov.ov.ov.ov.ov .seg.seg.seg>button{height:28px!important;font-size:13.5px!important}}
+@media (min-width:900px){html body #app#app#app#app#app#app#app#app#app#app#app#app#app .dash-top.dash-top.dash-top>:not(.seg) button.dpill.dpill,html body #app#app#app#app#app#app#app#app#app#app#app#app#app .dint.dint button.dpill.dpill.dpill{border-radius:var(--fr)!important}}
+@media (min-width:900px){html body #app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app#app button.dpill.dpill{border-radius:10px!important}}
 </style>
 <script id="web-v6-js">
 (function(){
