@@ -2861,9 +2861,9 @@ const phS=p=>{const d=String(p).replace(/\D/g,"").replace(/^994/,"");return"0"+[
  grN=x=>(RG.find(g=>g[0]===x.g)||RG[5])[1],usSt=x=>!x.on?["off","Доступ закрыт"]:x.inv?[x.late?"off":"wait",x.late?"Приглашение истекло":"Ждём первый вход"]:x.on1?["on","В сети"]:["",x.t?"Был в сети "+whenS(x.t):"Ещё не заходил"],
  avS=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase();
 /* вход и пользователи: всё, что касается входа, в одном месте */
-function secAccess(a){const on=lockOn(),c=$(`<div class="card usl"><label class="usr"><b>Спрашивать PIN при открытии</b><input type="checkbox" class="lks" ${on?"checked":""}></label><button type="button" class="usr p"><b>Сменить PIN-код</b><i class="chev"></i></button><button type="button" class="usr o"><b>Выйти</b></button></div>`),i=c.querySelector(".lks");
+function secAccess(a){const on=lockOn(),c=$(`<div class="card usl"><label class="usr"><b>Спрашивать PIN при открытии</b><input type="checkbox" class="lks" ${on?"checked":""}></label><button type="button" class="usr p"><b>Сменить PIN-код</b><i class="chev"></i></button></div>`),i=c.querySelector(".lks");
  if(!ME.o)a.append($(`<div class="card usl"><div class="usr me"><i class="uav">${esc(avS(ME.n))}</i><span><b>${esc(ME.n||"")}</b><small>${phS(ME.ph)} · ${grN(ME)}</small></span></div></div>`));
- i.onchange=()=>{if(!i.checked){lockOff();toast("Вход с PIN-кодом выключен",2600);render();return}i.checked=false;lockAsk()};c.querySelector(".p").onclick=pinSheet;c.querySelector(".o").onclick=()=>confirmDel("Выйти из аккаунта",window.fbLogout);
+ i.onchange=()=>{if(!i.checked){lockOff();toast("Вход с PIN-кодом выключен",2600);render();return}i.checked=false;lockAsk()};c.querySelector(".p").onclick=pinSheet;
  a.append(c,$(`<div class="foot">${on?"PIN спросим при открытии и после 10 минут в фоне, даже без интернета. Действует на этом устройстве.":"Система открывается сразу. Настройка действует на этом устройстве."}</div>`));
  if(!ME.o)return;const hd=$(`<div class="sech ush"><span>Пользователи</span><em></em></div>`),box=$(`<div class="card usl"></div>`),ft=$(`<div class="foot"></div>`);a.append(hd,box,ft);
  const draw=()=>{if(!box.isConnected&&a.isConnected)return;box.innerHTML="";ft.textContent="";const n=(UL||[]).filter(x=>x.on1).length;hd.querySelector("em").textContent=n?"в сети "+n:"";
@@ -2947,6 +2947,7 @@ const SET_IC={
 const setIc=k=>`<svg class="setic" viewBox="0 0 24 24" aria-hidden="true">${SET_IC[k]}</svg>`;
 function secBrands(a){brandsBlock(a);const h=a.firstElementChild;h&&h.classList.contains("sech")&&h.remove()}
 const setOwn=k=>["access","lang","mode"].includes(k);
+const outBtn=()=>{const b=$(`<button type="button" class="outb">Выйти</button>`);b.onclick=()=>confirmDel("Выйти из аккаунта",window.fbLogout);return b};
 function rSetDesk(a){
  const cur=SET_SEC[setSec]&&(setOwn(setSec)||can("set"))?setSec:can("set")?"cash":"access",t=a.querySelector(":scope>.th>h1.lt");if(t)t.textContent="Настройки";
  const w=$(`<div class="setd"><nav class="card setn"></nav><section class="setc"><h2>${SET_SEC[cur][0]}</h2><div class="setpage"></div></section></div>`),nv=w.querySelector(".setn");
@@ -2955,6 +2956,7 @@ function rSetDesk(a){
  [["Основные",["cash","shifts","masters"]],["Товары и расходы",["goods","wheels","brands","cats"]],["Приложение",["access","lang","mode"]]].filter(g=>g[0]==="Приложение"||can("set")).forEach(([g,ks])=>{nv.append($(`<h6>${g}</h6>`));
   ks.forEach(k=>item(k,SET_SEC[k][0],({shifts:shA().length,masters:(S.masters||[]).length,goods:(S.catalog||[]).length,cats:(S.expCats||[]).length,lang:of(SET_LANG,LANG),mode:of(SET_MODE,UI0.mode),access:ME.o&&UL?UL.length||"":""})[k]??"",()=>setGo(k)))});
  if(TRY)item("reset","Начать заново","",demoAsk);
+ nv.append(outBtn());
  SET_SEC[cur][1](w.querySelector(".setpage"));if(!setOwn(cur)&&!can("set",3))w.querySelector(".setpage").inert=true;a.append(w)}
 matchMedia("(min-width:900px)").addEventListener("change",()=>{if(tab==="settings")render()});
 function rSet(a){
@@ -2969,6 +2971,7 @@ function rSet(a){
  if(can("set")){group("Основные",[sec("cash",S.pct+"% · "+m(S.lim!=null?S.lim:30)),sec("shifts",shA().length),sec("masters",(S.masters||[]).length)]);
  group("Товары и расходы",[sec("goods",(S.catalog||[]).length),sec("wheels",""),sec("brands",""),sec("cats",(S.expCats||[]).length)])}
  group("Приложение",[sec("access",ME.o?UL&&UL.length||"":esc(ME.n||"")),sec("lang",of(SET_LANG,LANG)),sec("mode",of(SET_MODE,UI0.mode)),...(TRY?[["Начать заново","",demoAsk,"reset"]]:[])])
+ a.append(outBtn());
 }
 /* блок настройки базы: в Настройках и по нажатию на индикатор */
 function dbBlock(a){
@@ -8470,6 +8473,9 @@ small.o{color:var(--warn)!important}
 body:has(>.ov.pg:not(.out)) .setd>.setc{visibility:hidden!important}
 
 .eye.eye{touch-action:manipulation!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}.eye.eye svg{pointer-events:none!important}
+
+#app#app#app .outb{display:block!important;width:100%!important;min-height:50px!important;margin:16px 0 0!important;padding:0 16px!important;border:0!important;border-radius:20px!important;background:var(--card)!important;color:var(--bad)!important;font:inherit!important;font-size:calc(16px*var(--fs,1))!important;font-weight:400!important;text-align:center!important;box-shadow:0 1px 3px rgba(0,0,0,.05)!important;cursor:pointer}
+#app#app#app .setn>.outb{min-height:44px!important;margin:10px 0 0!important;padding:0 14px!important;border-top:1px solid var(--ln)!important;border-radius:0!important;box-shadow:none!important;background:none!important;font-size:14px!important;text-align:left!important}
 
 @media (max-width:899px){
 
