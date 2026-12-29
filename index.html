@@ -2882,7 +2882,7 @@ function userSheet(x,again){const [k,t]=usSt(x),b=$(`<div class="usw"><div class
   <div class="usk"><div><span>Телефон</span><b>${phS(x.ph)}</b></div><div class="pn"><span>PIN-код</span><b>${x.pin?"••••••":x.inv?"ещё не задан":"неизвестен"}</b></div>${x.l?`<div><span>Последний вход</span><b>${whenS(x.l)}</b></div>`:""}${x.d?`<div><span>Устройство</span><b>${esc(x.d)}</b></div>`:""}<div><span>Доступ</span><b>${grN(x)}</b></div></div>
   <div class="usm">${RM.map(q=>[q[1],+(x.p||{})[q[0]]||0]).filter(q=>q[1]).map(q=>`<span>${q[0]}<em>${RLV[q[1]].toLowerCase()}</em></span>`).join("")}</div>
   <div class="usa"><button type="button" class="s">${x.inv?"Скопировать приглашение":"Сбросить PIN-код"}</button>${x.inv&&x.late?`<button type="button" class="n">Продлить приглашение</button>`:""}<button type="button" class="b">${x.on?"Закрыть доступ":"Открыть доступ"}</button><button type="button" class="d">Удалить пользователя</button></div></div>`);
- if(x.pin){const e=$(`<button type="button" class="eye" aria-label="Показать PIN-код">${EYE[0]}</button>`),v=b.querySelector(".pn b");let o=false;e.onclick=()=>{o=!o;v.textContent=o?x.pin:"••••••";e.innerHTML=EYE[o?1:0];e.setAttribute("aria-label",o?"Скрыть PIN-код":"Показать PIN-код")};b.querySelector(".pn").append(e)}
+ if(x.pin){const v=b.querySelector(".pn b");let o=false;const e=eyeTap($(`<button type="button" class="eye"></button>`),()=>o,n=>{o=n;v.textContent=o?x.pin:"••••••"});b.querySelector(".pn").append(e)}
  sheet("Пользователь",b,()=>{userEdit(x,again)},"Изменить доступ");const o=lastOv();o.querySelector(".cn").textContent="Закрыть";
  const go=(f,ok)=>f().then(()=>{toast(ok,2600);again()}).catch(e=>toast(e.message||"Не получилось. Попробуйте позже",6000)),shut=()=>o.querySelector(".cn").click(),q=s=>b.querySelector(s);
  q(".s").onclick=()=>{if(x.inv)return invite(x);shut();dlg("Сбросить PIN-код",$(`<div class="wrapok">Старый PIN перестанет работать. При следующем входе ${esc(x.n)} придумает новый.</div>`),()=>{go(()=>usrReset(x.u),"PIN сброшен")},"Сбросить")};
@@ -3331,8 +3331,12 @@ function confirmDel(label,fn){const o=$(`<div class="ov cen"><div class="dlg cf"
 addEventListener("scroll",()=>{const n=document.getElementById("nb");n&&n.classList.toggle("on",scrollY>46)},{passive:true});
 const EYE=['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.700 6.800C4 8.600 2.500 12 2.500 12S6 18.500 12 18.500c1.900 0 3.600-.6 5-1.500M9.900 5.800c.7-.2 1.400-.3 2.100-.3 6 0 9.500 6.500 9.500 6.500s-.8 1.600-2.300 3.200M10 9.900a3 3 0 0 0 4.200 4.200M4 4l16 16"/></svg>'];
 /* кнопка «показать код»: меняет только вид поля */
-function eyeBtn(p){const b=$(`<button type="button" class="eye"></button>`),d=()=>{const o=p.type==="text";b.innerHTML=EYE[o?1:0];b.setAttribute("aria-label",o?"Скрыть PIN-код":"Показать PIN-код");b.title=o?"Скрыть PIN-код":"Показать PIN-код"};
- b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();e.stopPropagation();const s=p.selectionStart,f=document.activeElement===p;p.type=p.type==="text"?"password":"text";d();if(f){p.focus();try{p.setSelectionRange(s,s)}catch(_){}}};d();return b}
+function eyeTap(b,get,set){b.innerHTML=EYE.join("");const[s0,s1]=b.children;let last=0;
+ const d=()=>{const o=get(),t=o?"Скрыть PIN-код":"Показать PIN-код";s0.style.display=o?"none":"block";s1.style.display=o?"block":"none";b.setAttribute("aria-label",t);b.title=t},go=()=>{set(!get());d()};
+ /* касание считается сразу: Safari быстрые нажатия принимает за двойное и «click» для них не присылает. Пришедший следом «click» пропускаем */
+ b.onpointerdown=e=>{if(e.button>0)return;last=Date.now();go()};b.onmousedown=e=>e.preventDefault();b.ondblclick=e=>e.preventDefault();
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();if(e.detail&&Date.now()-last<1500)return;go()};d();return b}
+function eyeBtn(p){return eyeTap($(`<button type="button" class="eye"></button>`),()=>p.type==="text",on=>{const f=document.activeElement===p,a=p.selectionStart,z=p.selectionEnd;p.type=on?"text":"password";if(f){if(document.activeElement!==p)p.focus({preventScroll:true});try{p.setSelectionRange(a,z)}catch(_){}}})}
 window.tryOut=()=>{document.querySelectorAll(".ov").forEach(o=>o.remove());PIN="";tab="home";render();scrollTo(0,0)};
 function tryIn(){PIN="1234";tab="home";call("get").then(r=>{S=r.state;ready=true;render();scrollTo(0,0)})}
 function demoAsk(){const b=$(`<div class="wrapok" style="text-align:center;padding:4px 0 8px">Все ваши правки пропадут, вернутся начальные данные.</div>`);
@@ -8464,6 +8468,8 @@ small.o{color:var(--warn)!important}
 .ov.ov.ov.ov.pg>.dlg>.dtop>.dti.dti{font-size:calc(24px*var(--fs,1))!important}
 }
 body:has(>.ov.pg:not(.out)) .setd>.setc{visibility:hidden!important}
+
+.eye.eye{touch-action:manipulation!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important}.eye.eye svg{pointer-events:none!important}
 
 @media (max-width:899px){
 
