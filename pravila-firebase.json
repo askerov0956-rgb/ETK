@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "elit-tekar": {
+      ".read": "auth != null && (auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1' || root.child('elit-users').child(auth.uid).child('on').val() === true)",
+      ".write": "(auth != null && (auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1' || (root.child('elit-users').child(auth.uid).child('on').val() === true && root.child('elit-users').child(auth.uid).child('w').val() === true))) && newData.exists()",
+      ".validate": "newData.hasChildren(['v', 'd']) && (!data.exists() || newData.child('v').val() > data.child('v').val())"
+    },
+    "elit-tekar-bk": {
+      ".read": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      "$a": {
+        "$b": {
+          ".read": "auth != null && (auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1' || root.child('elit-users').child(auth.uid).child('on').val() === true)",
+          ".write": "(auth != null && (auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1' || (root.child('elit-users').child(auth.uid).child('on').val() === true && root.child('elit-users').child(auth.uid).child('w').val() === true))) && !data.exists() && newData.exists()"
+        }
+      }
+    },
+    "elit-users": {
+      ".read": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      ".write": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      "$u": {
+        ".read": "auth != null && auth.uid === $u"
+      }
+    },
+    "elit-inv": {
+      ".read": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      ".write": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      "$p": {
+        ".read": "!data.exists() || data.child('e').val() > now",
+        ".write": "auth != null && data.child('u').val() === auth.uid && !newData.exists()"
+      }
+    },
+    "elit-pin": {
+      ".read": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      ".write": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      "$u": {
+        ".write": "auth != null && auth.uid === $u && root.child('elit-users').child($u).child('on').val() === true",
+        ".validate": "newData.isString() && newData.val().length < 13"
+      }
+    },
+    "elit-on": {
+      ".read": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      ".write": "auth != null && auth.uid === 'ZoXXvQMsK4e61xELi1feUl5FaOh1'",
+      "$u": {
+        ".write": "auth != null && auth.uid === $u && root.child('elit-users').child($u).child('on').val() === true",
+        ".validate": "newData.hasChildren(['t'])"
+      }
+    }
+  }
+}
