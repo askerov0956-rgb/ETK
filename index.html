@@ -3431,7 +3431,7 @@ function rSales(a,mid){
  const STD=[["tire","Шины","tire"],["air","Воздух","air"],["thread","Нити","thread"],["patch","Латки","patch"],["disk","Диски","disk"],["balance","Баланс","balance"]],SK=STD.map(z=>z[0]),W={};
  const LS=L.filter(e=>!e.rf),wk=e=>isTire(e)?"tire":SK.includes(e.cat)?e.cat:"x:"+e.s;
  LS.forEach(e=>{const o=W[wk(e)]=W[wk(e)]||{a:0,q:0};o.a+=e.a;o.q+=e.q||1});
- const WD=STD.filter(z=>z[0]!=="tire"&&W[z[0]]).map(z=>({k:z[0],n:z[1],ic:z[2]}));
+ const WD=STD.filter(z=>z[0]==="tire"||W[z[0]]).map(z=>({k:z[0],n:z[1],ic:z[2]}));
  (S.catalog||[]).filter(x=>!SK.includes(x.c)).forEach(x=>{if(!WD.some(z=>z.k==="x:"+x.n))WD.push({k:"x:"+x.n,n:x.n,ic:x.k==="g"?"goods":"service"})});
  Object.keys(W).filter(k=>k!=="tire"&&!WD.some(z=>z.k===k)).forEach(k=>WD.push({k,n:k.slice(2),ic:"service"}));
  a.append($(`<div class="sech">Продано за период</div>`));
@@ -3521,7 +3521,7 @@ function homeLayout(a){
  top.append(...head,...drow.children);
  chart.append(...charts);
  /* диаграмма из карточек «Продано за период», по количеству */
- const C=["#FFA22B","#C4291C","#238BC8","#00A884","#FF3B30","#8E5BD9","#8A8FA3"],
+ const C=["#FFA22B","#C4291C","#238BC8","#00A884","#FF3B30","#8E5BD9","#8A8FA3","#E667A5","#5AC8FA","#A2845E"],
   it=[...cat.children].map(e=>{const t=c=>(e.querySelector(c)||{}).textContent||"";return{n:t(".wn"),q:t(".wq"),s:t(".ws"),v:parseInt(t(".wq"))||0}}).sort((x,y)=>y.v-x.v),
   sum=it.reduce((x,i)=>x+Math.max(0,i.v),0);let at=0;
  const g=it.map((i,k)=>{const b=at;at+=sum?Math.max(0,i.v)/sum*100:0;return C[k%C.length]+" "+b+"% "+at+"%"}).join(",");
