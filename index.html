@@ -3033,7 +3033,7 @@ IC.mcnt=ic('<path d="M9 4.5H7A2 2 0 005 6.500V19a2 2 0 002 2h10a2 2 0 002-2V6.50
 IC.mrcv=ic('<path d="M12 3v10.500M8 9.700l4 4 4-4M4 14v4.500A1.500 1.500 0 005.500 20h13a1.500 1.500 0 001.500-1.500V14"/>');
 IC.mcart=ic('<path d="M3 4h2.300l2.300 11h10l2-8H6.200"/><circle cx="9" cy="19" r="1.500"/><circle cx="16.500" cy="19" r="1.500"/>');
 IC.mdeb=ic('<path d="M6 3.500h12V20.500l-2.400-1.500-2.400 1.500-2.400-1.500-2.400 1.500L6 20.500zM9.500 8.500h5M9.500 12.500h5"/>');
-function menu(){if(!ME.o&&!["buy","rcv","sups","debt","ret","exp","count","tinfo","arc"].some(seeTab)){tab="settings";setSec="";render();scrollTo(0,0);return}const o=$(`<div class="ov mv"><aside class="drw"><div class="dh"><b>Меню</b><button class="mset${tab==="settings"?" on":""}" type="button">${IC.gear}<span>Настройки</span></button></div><nav class="ml"></nav></aside></div>`);
+function menu(){if(!ME.o&&!["buy","rcv","sups","debt","ret","exp","count","tinfo","arc"].some(seeTab)){tab="settings";setSec="";render();scrollTo(0,0);return}const o=$(`<div class="ov mv"><aside class="drw"><div class="dh"><b>Меню</b><button class="mset${tab==="settings"?" on":""}" type="button"><span>Настройки</span></button></div><nav class="ml"></nav></aside></div>`);
  const close=()=>{o.classList.add("out");setTimeout(()=>o.remove(),250)},g=o.querySelector(".ml"),mon=allExp().filter(x=>x.d>=today().slice(0,8)+"01"&&x.d<=today()).reduce((q,x)=>q+x.a,0),nb=analyze().filter(x=>x.rec==="buy").length;
  const cur=({rcvE:"rcv"})[tab]||tab;
   const debt=(S.debts||[]).reduce((q,x)=>q+Math.max(0,dLeft(x)),0);
@@ -3043,7 +3043,7 @@ function menu(){if(!ME.o&&!["buy","rcv","sups","debt","ret","exp","count","tinfo
    ["Закупки","b",[["buy","mcart","Закуп"],["rcv","mrcv","Приход"],["sups","truck","Поставщики"]]],
    ["Деньги","c",[["exp","wallet","Расходы",mon>0.004?`<small>${m(mon)}</small>`:""],["debt","mdeb","Мои долги",debt>0.004?`<small class="bad">${m(debt)}</small>`:""],["arc","archive","Архив касс"]]]].forEach(([h,k,L])=>{L=L.filter(x=>seeTab(x[0]));if(!L.length)return;
    g.append($(`<h6>${h}</h6>`));const c=$(`<div class="mc g${k}"></div>`);g.append(c);
-   L.forEach(([t,i,l,v])=>{const b=$(`<button class="mr mrx${cur===t?" on":""}" type="button"><i>${IC[i]}</i><span>${l}</span>${v||""}</button>`);b.onclick=()=>go(t);c.append(b)})});
+   L.forEach(([t,i,l,v])=>{const b=$(`<button class="mr mrx${cur===t?" on":""}" type="button"><span>${l}</span>${v||""}</button>`);b.onclick=()=>go(t);c.append(b)})});
  o.onclick=e=>{if(e.target===o)close()};o.tabIndex=-1;o.onkeydown=e=>{if(e.key==="Escape")close()};document.body.append(o);o.focus({preventScroll:true})}
 /* окно настроек показывается страницей: «Назад» сверху, заголовок, поля, кнопка снизу. Короткое «вы уверены?» остаётся окном */
 function asPage(o){if(tab!=="settings"||!PIN||!o.querySelector(".dlg>.db")||o.querySelector(".db>.wrapok"))return;
@@ -3481,33 +3481,14 @@ function revChart(a,from,to,sh){
  a.append($(`<div class="card pad rch"><div class="sech" style="margin:0 0 2px;padding:0">Выручка за период</div><div class="mut" style="margin-bottom:4px">${unit}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Выручка за период">${g}${bars}</svg></div>`))}
 /* цвета прямоугольников: системные цвета Apple, светлые чуть плотнее, чтобы на них читался белый текст */
 const SYS={blue:"#0077F5",orange:"#DD6500",indigo:"#5856D6",green:"#2A9A46",cyan:"#168ACB",purple:"#A84FD6",pink:"#F02A55",mint:"#00958B",brown:"#977650",yellow:"#A87E00",gray:"#7A7A80",teal:"#2391AA"};
-/* «Продано за период» прямоугольниками: больше сумма — больше площадь, всё написано внутри.
-   Мелкие чуть увеличиваются ровно настолько, чтобы поместился текст; высота подбирается наименьшая, при которой помещается всё */
-const smW={},smC=document.createElement("canvas").getContext("2d"),SMF=[[17,25,14,14],[15,20,13,12],[14,17,13,11],[13,16,12,9],[12.5,15,12,7]];
-function smTiles(A,W,H,left,wide){const G=4,T=A.reduce((s,v)=>s+v,0),L=A.map((v,i)=>({i,z:v/T*(W+G)*(H+G)})),O=[];let x=0,y=0,w=W+G,h=H+G;
- while(L.length){const hz=left&&L.length===A.length||w>=h,sd=hz?h:w;let k=1,bs=1e9,s=0;for(let i=1;i<=L.length;i++){s+=L[i-1].z;const t=s/sd;let r=0;for(let q=0;q<i;q++){const u=L[q].z/t;const v=hz?t/u:u/t;r=Math.max(r,v/wide,wide/v)}if(r<=bs){bs=r;k=i}else break}
-  const g=L.splice(0,k),t=L.length?g.reduce((a,d)=>a+d.z,0)/sd:hz?w:h;let p=0;
-  g.forEach((d,q)=>{const u=q===k-1?sd-p:d.z/t;O[d.i]=hz?{x,y:y+p,w:t-G,h:u-G}:{x:x+p,y,w:u-G,h:t-G};p+=u});if(hz){x+=t;w-=t}else{y+=t;h-=t}}
- return O}
-function sumMap(L){const el=$(`<div class="tmap"></div>`),T=L.reduce((s,d)=>s+Math.max(0,d.a),0);
- L.forEach(d=>el.append($(`<div class="tmi" style="background:${T?d.c:"var(--fill)"}"><span>${esc(tr(d.n)).replace(/[/]/g,"/\u200b")}</span><p><b>${d.s}</b><small>${d.q}</small></p></div>`)));
- if(!T)el.classList.add("nul");
- let ow=0,oh=0;
- const lay=(W,free)=>{const E=[...el.children],cs=getComputedStyle(document.documentElement),fs=parseFloat(cs.getPropertyValue("--fs"))||1,fam=getComputedStyle(document.body).fontFamily,K={},
-   wd=(t,z,b)=>{const k=z+b+t;if(K[k]===undefined){smC.font=b+" "+z+"px "+fam;K[k]=smC.measureText(t).width*1.045+1}return K[k]},
-   X=E.map(e=>({t:tr(e.children[0].textContent.replace(/\u200b/g,"")).split(/(?<=[/\-])|\s+/).filter(Boolean).map((p,i,a)=>[p,i&&!/[/\-]$/.test(a[i-1])?" ":""]),s:e.querySelector("b").textContent.replace(/\d/g,"0"),q:tr(e.querySelector("small").textContent).replace(/\d/g,"0")})),
-   /* самый крупный размер текста, который помещается в прямоугольник; рвать слово можно только в крайнем случае */
-   fit=(d,b,from)=>{for(let l=from;l<SMF.length;l++){const [n,s,q,pd]=SMF[l].map((v,i)=>i<3?v*fs:v),w=b.w-2*pd,h=b.h-2*pd;if(wd(d.s,s,600)>w||wd(d.q,q,400)>w)continue;let c="",r=1,ok=true;for(const [t,g] of d.t){if(wd(t,n,500)>w){ok=false;break}if(c&&wd(c+g+t,n,500)>w){r++;c=t}else c+=(c?g:"")+t}if(ok&&r*n*1.2+s*1.2+(wd(d.s,s,600)+7+wd(d.q,q,400)<=w?0:q*1.25)+3<=h)return l}return 9},
-   A=L.map(d=>T?Math.max(0,d.a)/T:1/L.length),n=L.length,
-   tryH=(H,best)=>{for(let k=0;k<40;k++){const f=(k>>2)/9/n,lf=k&1,B=smTiles(A.map(v=>Math.max(v,f)),W,H,lf,k&2?1.7:1),F=[];let lv=0,bad=0,ar=0;B.forEach((b,i)=>{lv=Math.max(lv,fit(X[i],b,lv));F.push(Math.min(lv,4));if(lv>4)bad++;if(b.w<20||b.h<20)bad+=3;ar+=Math.max(0,Math.max(b.w/b.h,b.h/b.w)-2.6)});
-      const dis=A.reduce((s,v)=>s+Math.max(0,f-v),0),c=(H-240)/11-(lf?1:0)+dis*34+F.filter(v=>v>3).length*.9+F.filter(v=>v>2).length*.2+ar*1.2+bad*60;if(!best||c<best.c)best={c,B,F,H,bad}}return best};
-  let R=null;if(n===1||!T){const B=smTiles(A,W,free||(T?150:112)*fs,0,1);R={B,F:B.map((b,i)=>Math.min(4,fit(X[i],b,T?0:1))),H:(T?150:112)*fs}}
-  else{for(let H=240;H<=1400;H+=20){if(R&&!R.bad&&(H-240)/11-1>=R.c)break;R=tryH(H,R)}if(free&&free>R.H+6){const H=R.H,Q=tryH(free,null);if(!Q.bad)R=Object.assign(Q,{H})}}
-  el.style.minHeight=Math.round(R.H)+"px";E.forEach((e,i)=>{const b=R.B[i],z=SMF[R.F[i]];e.style.left=b.x.toFixed(1)+"px";e.style.top=b.y.toFixed(1)+"px";e.style.width=b.w.toFixed(1)+"px";e.style.height=b.h.toFixed(1)+"px";e.style.padding=z[3]+"px";["span","b","small"].forEach((t,q)=>e.querySelector(t).style.fontSize=(z[q]*fs).toFixed(2)+"px")});return R.H},
-  key=()=>innerWidth+LANG,fix=()=>{const W=el.clientWidth;if(!W)return;const H=el.clientHeight,fr=innerWidth>=900?H:0;smW[key()]=W;if(Math.abs(W-ow)<.6&&Math.abs(H-oh)<1.5)return;const need=lay(W,fr);ow=W;oh=Math.max(innerWidth>=900?H:0,Math.round(need))};
- ow=smW[key()]||(innerWidth<900?Math.max(240,innerWidth-64):Math.max(260,Math.min(innerWidth,1240)*.32));oh=lay(ow,0);
- new ResizeObserver(fix).observe(el);if(document.fonts&&document.fonts.status!=="loaded")document.fonts.ready.then(()=>{ow=0;fix()});
- return el}
+/* «Продано за период» кольцами, как «Активность» на Apple Watch: у каждой позиции своё кольцо, снаружи самая прибыльная.
+   Самая большая сумма — три четверти круга, остальные относительно неё. На телефоне в строке название и сумма, нажатие меняет суммы на штуки и обратно */
+let ringQ=false;
+function sumMap(L){const C=["#007AFF","#34C759","#FF9500","#FF2D55","#AF52DE","#30B0C7","#A2845E","#5856D6","#FFCC00","#FF6482","#00C7BE","#8E8E93"],M=Math.max(0,...L.map(d=>d.a)),n=L.length,st=Math.min(13,62/n),sw=st*.77,w=$(`<div class="rgs${n>5?" many":""}${ringQ?" qt":""}"></div>`);
+ const ring=L.map((d,i)=>{const r=74-sw/2-i*st,l=2*Math.PI*r,v=M>0&&d.a>0?l*Math.max(.03,d.a/M*.75):0,c=`<circle cx="75" cy="75" r="${r.toFixed(2)}" fill="none" stroke="${M>0?C[i%12]:"var(--mut)"}" stroke-width="${sw.toFixed(2)}"`;return c+` stroke-opacity=".15"/>`+(v?c+` stroke-linecap="round" stroke-dasharray="${v.toFixed(1)} ${l.toFixed(1)}" transform="rotate(-90 75 75)"/>`:"")}).join("");
+ w.append($(`<svg class="rgv" viewBox="0 0 150 150" aria-hidden="true">${ring}</svg>`),$(`<div class="rgl">${L.map((d,i)=>`<div style="--c:${C[i%12]}"><span>${esc(d.n)}</span><b>${d.s}</b><small>${d.q}</small></div>`).join("")}</div>`));
+ w.onclick=()=>{if(innerWidth<900){ringQ=!ringQ;w.classList.toggle("qt",ringQ)}};
+ return w}
 /* прошлый такой же период: месяц к месяцу, год к году, иначе столько же дней перед этим */
 function prevRange(f,t){const F=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),P=q=>{q=q.split("-");return new Date(+q[0],q[1]-1,+q[2])},a=P(f),b=P(t);if(isNaN(a)||isNaN(b)||b<a)return null;
  if(f.slice(5)==="01-01"&&f.slice(0,4)===t.slice(0,4)){const y=+f.slice(0,4)-1,l=new Date(y,b.getMonth()+1,0).getDate();return[y+"-01-01",F(new Date(y,b.getMonth(),Math.min(b.getDate(),l)))]}
@@ -7884,24 +7865,19 @@ html.kbd .ov.ov:not(.mv){padding:8px 14px!important}
 .ov.ov.mv .drw::before{flex:none!important;margin:0 auto 6px!important}
 .ov.ov.mv .dh{flex:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:4px 0 10px 6px!important;margin:0!important}
 .ov.ov.mv .dh b{font-size:calc(24px*var(--fs,1))!important;line-height:1.2!important;font-weight:700!important;letter-spacing:-.02em!important}
-.ov.ov.mv .mset{flex:none!important;display:inline-flex!important;align-items:center!important;gap:7px!important;height:38px!important;margin:0!important;padding:0 14px 0 11px!important;border:0!important;border-radius:99px!important;background:var(--card)!important;color:var(--tx)!important;font:inherit!important;font-size:calc(14px*var(--fs,1))!important;font-weight:500!important;cursor:pointer}
-.ov.ov.mv .mset svg{width:18px!important;height:18px!important;color:var(--mut)!important}
-.ov.ov.mv .mset.on,.ov.ov.mv .mset.on svg{color:var(--ac)!important}
+.ov.ov.mv .mset{flex:none!important;display:inline-flex!important;align-items:center!important;gap:7px!important;height:38px!important;margin:0!important;padding:0 15px!important;border:0!important;border-radius:99px!important;background:var(--card)!important;color:var(--tx)!important;font:inherit!important;font-size:calc(14px*var(--fs,1))!important;font-weight:500!important;cursor:pointer}
+.ov.ov.mv .mset.on{color:var(--ac)!important}
 .ov.ov.mv .ml{flex:0 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:0 0 14px!important;border-radius:16px 16px 0 0!important;scrollbar-width:none}
 .ov.ov.mv .ml::-webkit-scrollbar{display:none}
 .ov.ov.mv .ml h6{margin:14px 0 6px 6px!important;font-size:calc(13px*var(--fs,1))!important;line-height:16px!important;font-weight:500!important;color:var(--mut)!important}
 .ov.ov.mv .ml h6:first-child{margin-top:0!important}
 .ov.ov.mv .ml .mc{margin:0!important;border-radius:16px!important;overflow:hidden!important;background:var(--card)!important}
-.ov.ov.mv .ml .mr.mrx{height:auto!important;min-height:var(--rh)!important;padding:1px 14px 1px 12px!important;gap:12px!important;font-size:calc(16px*var(--fs,1))!important;font-weight:400!important;color:var(--tx)!important}
-.ov.ov.mv .ml .mr.mrx+.mr.mrx::before{left:56px!important}
-.ov.ov.mv .ml .mr i{flex:none!important;display:grid!important;place-items:center!important;width:32px!important;height:32px!important;border-radius:9px!important;background:color-mix(in srgb,var(--gc) 14%,transparent)!important}
+.ov.ov.mv .ml .mr.mrx{height:auto!important;min-height:var(--rh)!important;padding:1px 16px!important;gap:12px!important;font-size:calc(16px*var(--fs,1))!important;font-weight:400!important;color:var(--tx)!important}
+.ov.ov.mv .ml .mr.mrx+.mr.mrx::before{left:16px!important}
 .ov.ov.mv .ml .mr span{white-space:normal!important;line-height:1.18!important}
-.ov.ov.mv .ml .mr.mrx i svg{width:20px!important;height:20px!important;color:var(--gc)!important}
-.ov.ov.mv .ga{--gc:#007AFF}.ov.ov.mv .gb{--gc:#F07800}.ov.ov.mv .gc{--gc:#1F9D45}
-:root[data-theme=dark] .ov.ov.mv .ga{--gc:#409CFF}:root[data-theme=dark] .ov.ov.mv .gb{--gc:#FF9F0A}:root[data-theme=dark] .ov.ov.mv .gc{--gc:#30D158}
 .ov.ov.mv .ml .mr small{font-size:calc(14px*var(--fs,1))!important;color:var(--mut)!important;font-variant-numeric:tabular-nums!important}
 .ov.ov.mv .ml .mr small.bad{color:var(--bad)!important}
-.ov.ov.mv .ml .mr.mrx::after{content:""!important;flex:none!important;width:7px!important;height:7px!important;margin:0 2px 0 -2px!important;border:solid var(--tert)!important;border-width:2px 2px 0 0!important;transform:rotate(45deg)!important;background:none!important;position:static!important}
+.ov.ov.mv .ml .mr.mrx::after{content:none!important}
 .ov.ov.mv .ml .mr.mrx.on{color:var(--ac)!important;font-weight:600!important}
 }
 
@@ -8196,17 +8172,26 @@ body[data-tab=home] .fsel svg:not(:last-of-type){display:none!important}
 .ov .db .xc>.chev{flex:none!important;margin:0 1px 0 -4px!important;opacity:.6!important}
 @media (min-width:900px){#app .wk2 .wd.kx>.chev{bottom:20px!important}}
 
-#app .wso.sold{display:flex!important;flex-direction:column!important;padding-bottom:16px!important}
-#app .tmap{position:relative!important;flex:1 1 auto!important;margin:12px 0 0!important}
-#app .tmap>.tmi{position:absolute!important;box-sizing:border-box!important;margin:0!important;border-radius:12px!important;overflow:hidden!important;color:#fff!important}
-#app .tmap>.tmi>span{display:block!important}
-#app .tmap>.tmi :is(span,p,b,small){margin:0!important;padding:0!important;color:inherit!important;letter-spacing:0!important;text-align:left!important}
-#app .tmap>.tmi>p{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:0 6px!important;margin-top:1px!important}
-#app .tmap>.tmi>span{font-weight:500!important;line-height:1.2!important;overflow-wrap:anywhere!important;white-space:normal!important}
-#app .tmap>.tmi b{font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
-#app .tmap>.tmi small{font-weight:400!important;line-height:1.25!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
-#app .tmap.nul>.tmi{color:var(--tx)!important}
-@media (min-width:900px){#app .hrow>.wso.sold{padding-bottom:18px!important}}
+#app .wso.sold{display:flex!important;flex-direction:column!important}
+#app .rgs{display:flex!important;align-items:center!important;gap:12px!important;margin:8px 0 2px!important;padding:0!important;-webkit-tap-highlight-color:transparent!important}
+#app .rgv{display:block!important;flex:0 0 auto!important;width:min(170px,35%)!important;height:auto!important}
+#app .rgl{flex:1 1 0!important;min-width:0!important}
+#app .rgl>div{display:flex!important;align-items:baseline!important;gap:4px!important;padding:3.5px 0!important}
+#app .rgl span{flex:1 1 0!important;min-width:0!important;font-size:calc(13.5px*var(--fs,1))!important;line-height:1.2!important;color:var(--tx)!important;overflow-wrap:anywhere!important}
+#app .rgl b{flex:none!important;font-size:calc(14px*var(--fs,1))!important;line-height:1.2!important;font-weight:600!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important;color:color-mix(in srgb,var(--c) 64%,#000)!important}
+#app .rgl small{display:none!important;flex:none!important;font-size:calc(14px*var(--fs,1))!important;line-height:1.2!important;font-weight:600!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important;color:color-mix(in srgb,var(--c) 64%,#000)!important}
+:root[data-theme=dark] #app .rgl :is(b,small){color:color-mix(in srgb,var(--c) 78%,#fff)!important}
+@media (max-width:899px){#app .rgs.qt .rgl b{display:none!important}#app .rgs.qt .rgl small{display:block!important}}
+@media (min-width:900px){
+#app .hrow>.wso.sold{padding-bottom:16px!important}
+#app .hrow .rgs{flex:1!important;gap:18px!important;margin:8px 0 0!important}
+#app .hrow .rgv{width:min(230px,48%)!important}
+#app .hrow .rgl{align-self:stretch!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important}
+#app .hrow .rgl>div{flex-wrap:wrap!important;gap:0 8px!important;padding:2px 0!important}
+#app .hrow .rgl b{order:1!important;font-size:17px!important}
+#app .hrow .rgl small{order:2!important;display:block!important;margin-left:auto!important;font-size:13px!important;font-weight:400!important;color:var(--mut)!important}
+#app .hrow .rgl span{order:3!important;flex:1 0 100%!important;font-size:14px!important;color:var(--mut)!important}
+}
 
 html,body,#app{overflow-anchor:none!important}
 
