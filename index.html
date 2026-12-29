@@ -3,7 +3,7 @@
 (function(){const L=location,mem=k=>{try{return localStorage.getItem(k)}catch(e){return null}};let fr=true;try{fr=window.top!==window.self}catch(e){}
  const site=/\.(web\.app|firebaseapp\.com|github\.io)$/.test(L.hostname);
  window.TRY_AUTO=!site&&(fr||!/^(https?|file):$/.test(L.protocol)||/(^|\.)(claude|anthropic|claudeusercontent)\./.test(L.hostname)||(L.protocol==="file:"&&matchMedia("(pointer:coarse)").matches));
- window.TRY_LINK=!site&&!window.TRY_AUTO;window.TRY=window.TRY_AUTO||(window.TRY_LINK&&mem("proba")==="1");
+ window.TRY_LINK=false;window.TRY=window.TRY_AUTO;
  window.KD=TRY?"proba-draft":"draft-shiny-v1";window.KU=TRY?"proba-ui":"ui-v1";window.KL=TRY?"proba-lock":"elit-lock";
  /* экран PIN до первой отрисовки, если вход с PIN включён */
  try{if(mem(KL)&&(TRY||mem("elit-rt"))&&!(Date.now()-(+sessionStorage.getItem("elit-seen")||0)<6e5))document.documentElement.classList.add("lk")}catch(e){}})();</script><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Учёт шин"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no"><title>Учёт шин</title><link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2"><link rel="manifest" href="site.webmanifest?v=2"><meta name="description" content="Учёт шин, касса, закупы и итоги">
@@ -2765,6 +2765,7 @@ PAT.unshift([/Мне на руки (.+?): доход (.+?) и закуп (.+?)\.
 I18N5.push(["Шины и товары с закупом","Alışı olan təkər və mallar","Tires and goods with a cost"],["Делим с мастером","Usta ilə bölürük","To split with the master"],["Мой доход","Mənim gəlirim","My income"],["Чтобы изменить данные, закрытую смену нужно открыть.","Məlumatı dəyişmək üçün bağlı növbəni açmaq lazımdır.","To change the data, the closed shift has to be opened."],["Смена, которая открыта сейчас, закроется и откроется снова, когда вы закончите.","İndi açıq olan növbə bağlanacaq və siz bitirəndə yenidən açılacaq.","The shift that is open now will close and reopen when you finish."],["Расчёт мастеру вернётся к автоматическому. Если нужно, задайте его заново при закрытии.","Ustanın hesabı avtomatik qaydaya qayıdacaq. Lazımdırsa, bağlayanda yenidən yazın.","The master's share returns to automatic. If needed, set it again when closing."],["Сейчас открыта","İndi açıqdır","Open now"],["Суммы смены и доля мастера пересчитаются.","Növbənin məbləği və ustanın payı yenidən hesablanacaq.","The shift totals and the master's share will be recalculated."],["За возврат","Qaytarmaya görə","For the return"],["Должен вернуть","Qaytarmalıdır","Has to return"],["Спишется из долга","Borcdan silinəcək","Taken off the debt"],["Вернуть деньгами","Pulla qaytarmaq","Return in cash"],["Мастер вернёт","Usta qaytaracaq","Master returns"],["Отдать клиенту","Müştəriyə vermək","Give the client"],["С вас","Sizdən","From you"],["Смена ещё открыта: продажа удалится, будто её не было. Отдайте клиенту то, что он заплатил.","Növbə hələ açıqdır: satış silinəcək, sanki olmayıb. Müştəriyə ödədiyini qaytarın.","The shift is still open: the sale will be removed as if it never happened. Give the client back what they paid."],["Клиент ещё не расплатился.","Müştəri hələ borcunu bağlamayıb.","The client has not paid in full yet."],["Мастер долю за эту продажу не получал.","Usta bu satışdan pay almayıb.","The master did not receive a share of this sale."],["Оплата долга","Borcun ödənişi","Debt payment"],["вернёт сегодня","bu gün qaytaracaq","due today"],["Расчёт","Hesab","Calculation"]);
 PAT.unshift([/я должен до (\S+)/g,"mənim borcum, $1 tarixinədək","I owe by $1"],[/в среднем ([\d\s\u00a0.,]+ ₼)/g,"orta hesabla $1","$1 on average"],[/В процентах: сравнение с /g,"Faizlə müqayisə: ","Percentages: compared with "],[/^продажи (.+?) · смен ([\d.,]+)$/g,"satış $1 · növbə $2","sales $1 · shifts $2"]);
 I18N5.push(["Лучший месяц","Ən yaxşı ay","Best month"],["чистыми","xalis","net"],["Заработок мастеров","Ustaların qazancı","Masters' earnings"]);
+I18N5.push(["Все расходы","Bütün xərclər","All expenses"],["общие для всех смен","bütün növbələr üçün ümumi","shared by all shifts"],["За этот период расходов нет.","Bu dövrdə xərc yoxdur.","No expenses in this period."]);
 function trBuild(l){
  if(TR.l===l)return;const i=l==="az"?1:2,map={};
  I18N.concat(I18N2,I18N4,I18N5,I18NFIX).forEach(e=>{if(e[i]!=null&&e[0])map[e[0]]=e[i]});
@@ -2906,7 +2907,7 @@ function lockAsk(){if(!(window.crypto&&crypto.subtle)){toast("На этом ус
  const o=dlg("Включить вход с PIN-кодом",b,()=>{if(wait)return false;if(!/^\d{4,12}$/.test(p.value)){g.textContent=p.value?"PIN-код должен состоять из цифр":"Введите PIN-код";return false}wait=true;g.textContent="Проверка…";
   lockSet(p.value).then(()=>{o.querySelector(".cn").click();toast("Вход с PIN-кодом включён",3000);render()}).catch(e=>{g.textContent=e.message;p.value="";p.focus()}).finally(()=>{wait=false});return false},"Включить");setTimeout(()=>p.focus(),300)}
 function lockShow(){const R=document.documentElement;R.classList.add("lk");if(document.querySelector(".lkv"))return;try{document.activeElement.blur()}catch(e){}
- const n=lockLen(),FK=KL+"-f",F=()=>{try{return JSON.parse(localStorage.getItem(FK))||{n:0,t:0}}catch(e){return{n:0,t:0}}},v=$(`<div class="lkv" role="dialog" aria-modal="true" aria-label="Введите PIN-код"><div class="lkc"><b>Введите PIN-код</b><div class="lkd">${"<i></i>".repeat(n)}</div><p aria-live="polite"></p>${TRY?`<small class="lkt">Пробная версия: PIN-код ${esc(tryPin())}</small>`:""}<div class="lkk">${[1,2,3,4,5,6,7,8,9,"",0,"x"].map(d=>d===""?"<span></span>":d==="x"?`<button type="button" class="d" data-d="x" aria-label="Стереть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button>`:`<button type="button" data-d="${d}">${d}</button>`).join("")}</div></div></div>`),D=v.querySelector(".lkd"),msg=v.querySelector("p");let p="",busy=false,tm=0;
+ const n=lockLen(),FK=KL+"-f",F=()=>{try{return JSON.parse(localStorage.getItem(FK))||{n:0,t:0}}catch(e){return{n:0,t:0}}},v=$(`<div class="lkv" role="dialog" aria-modal="true" aria-label="Введите PIN-код"><div class="lkc"><b>Введите PIN-код</b><div class="lkd">${"<i></i>".repeat(n)}</div><p aria-live="polite"></p><div class="lkk">${[1,2,3,4,5,6,7,8,9,"",0,"x"].map(d=>d===""?"<span></span>":d==="x"?`<button type="button" class="d" data-d="x" aria-label="Стереть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button>`:`<button type="button" data-d="${d}">${d}</button>`).join("")}</div></div></div>`),D=v.querySelector(".lkd"),msg=v.querySelector("p");let p="",busy=false,tm=0;
  const draw=()=>D.querySelectorAll("i").forEach((e,i)=>e.classList.toggle("on",i<p.length)),say=t=>{msg.textContent=typeof tr==="function"&&LANG!=="ru"?tr(t):t},left=()=>Math.ceil((F().t-Date.now())/1000),
   hold=()=>{clearInterval(tm);const f=()=>{const s=left();if(s>0&&s<=600)say("Слишком много попыток. Подождите "+s+" с");else{clearInterval(tm);say("")}};f();tm=setInterval(f,1000)},
   done=()=>{clearInterval(tm);document.removeEventListener("keydown",key,true);try{localStorage.removeItem(FK)}catch(e){}lockSeen();v.remove();R.classList.remove("lk")},
@@ -3357,8 +3358,6 @@ function loginPage(){
   say("");wait(true);
   try{await(st===3?fbFirst("0"+d,k,inv):fbLogin("0"+d,k));if(TRY){tryIn();return}location.reload()}
   catch(z){wait(false);if(z.c==="used"){step(2);say(z.message);return}say(z.message||"Не удалось войти. Попробуйте позже",z.f?[n,p]:[]);if(z.f){p.focus();try{p.select()}catch(_){}}}};
- if(TRY){const t=$(`<div class="lgt"></div>`),P=trialLogins();t.innerHTML=`Пробная версия. Владелец: любой номер, PIN <b>${esc(P.pin)}</b>`+(P.inv?`<br>Новый сотрудник: <b>${phS(P.inv)}</b>, без PIN`:"");q("form").append(t)}
- else if(TRY_LINK){const t=$(`<button type="button" class="lgt l">Попробовать без входа</button>`);t.onclick=()=>{try{localStorage.setItem("proba","1");location.reload()}catch(e){}};q("form").append(t)}
  step(1);if(!matchMedia("(pointer:fine)").matches)n.blur();else setTimeout(()=>n.isConnected&&n.focus(),50);
  if(err){say(err);err=""}else if(out==="2")say("Владелец закрыл доступ для этого номера");else if(out)say("PIN-код изменили или сеанс закончился. Войдите снова.",[],1);
  return l}
@@ -3430,19 +3429,19 @@ function rSales(a,mid){
   const lf=R.net,lt=mk("thread",IC.trend,"Чистый профит"+dl("net",1),m(lf),"после закупа шин",ok2(lf));
   wk0.append(lt);
   {const BT=sumRegs("0000-01-01","9999-12-31","all"),bv=BT.inc-(BT.exp-BT.bx)-(S.rcpt||[]).reduce((q,r)=>q+(r.paid||0),0)-(S.purch||[]).filter(p=>!p.draft).reduce((q,p)=>q+(p.paid||0)-(p.back||0),0)-(S.cdebts||[]).filter(x=>!x.dm).reduce((q,x)=>q+Math.max(0,cdLeft(x)),0),bl=mk("balance",IC.wallet||IC.cash,"Баланс счёта",m(bv),"за всё время, без долгов",ok2(bv));bl.classList.add("bal");drow.append(bl)}
+  if(can("exp")){const x=wk0.children[3];x.classList.add("tp","kx");x.append($(`<i class="chev"></i>`));x.tabIndex=0;x.setAttribute("role","button");x.onclick=expPop;x.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();expPop()}}}
   hm.append(wk0);if(R0&&wk0.querySelector(".dl")){const P=q=>new Date(q+"T00:00:00"),y=pr[1].slice(0,4)!==today().slice(0,4),f=(q,o)=>P(q).toLocaleDateString(LOC(),Object.assign({day:"numeric",month:"short"},o&&y?{year:"numeric"}:{})),b=f(pr[1],1);hm.append($(`<div class="dlt">В процентах: сравнение с ${pr[0]===pr[1]?b:pr[0].slice(0,7)===pr[1].slice(0,7)?+pr[0].slice(8)+" — "+b:f(pr[0])+" — "+b}</div>`))}}
  revChart(a,hFrom,hTo,hSh);
  if(mid)mid();
  const STD=[["tire","Шины","tire"],["air","Воздух","air"],["thread","Нити","thread"],["patch","Латки","patch"],["disk","Диски","disk"],["balance","Баланс","balance"]],SK=STD.map(z=>z[0]),W={};
  const LS=L.filter(e=>!e.rf),wk=e=>isTire(e)?"tire":SK.includes(e.cat)?e.cat:"x:"+e.s;
- /* каждая услуга под своим именем, шины одной строкой; по количеству. Что не продавалось, не показываем, шины видны всегда */
- {const CL={tire:"#0A7AFF",disk:"#FF9500",balance:"#5E5CE6",patch:"#34C759",air:"#32ADE6",thread:"#AF52DE"},XC=["#FF2D55","#00A5A0","#A2845E","#E0A100","#8E8E93","#E667A5"],cm={},us={tire:1},G={tire:{n:"Шины",ic:"tire",c:CL.tire,a:0,q:0}};let xi=0;
+ /* каждая услуга под своим именем, шины одной строкой; больше денег — выше. Что не продавалось, не показываем, шины видны всегда */
+ {const CL={tire:SYS.blue,disk:SYS.orange,balance:SYS.indigo,patch:SYS.green,air:SYS.cyan,thread:SYS.purple},XC=[SYS.pink,SYS.mint,SYS.brown,SYS.yellow,SYS.gray,SYS.teal],cm={},us={tire:1},G={tire:{n:"Шины",ic:"tire",c:CL.tire,a:0,q:0}};let xi=0;
   const cf=(n,c)=>cm[n]||(cm[n]=CL[c]&&!us[c]?(us[c]=1,CL[c]):XC[xi++%XC.length]);(S.catalog||[]).forEach(x=>cf(x.n,x.c));
   LS.forEach(e=>{const t=isTire(e),k=t?"tire":"x:"+e.s,o=G[k]=G[k]||{n:e.s,ic:SK.includes(e.cat)?e.cat:((S.catalog||[]).find(x=>x.n===e.s)||{}).k==="g"?"goods":"service",a:0,q:0};o.a+=e.a;o.q+=e.q||1});
   Object.values(G).filter(z=>!z.c).sort((x,y)=>String(x.n).localeCompare(String(y.n))).forEach(z=>{z.c=cf(z.n,z.ic)});
-  const L2=Object.values(G).sort((x,y)=>y.q-x.q||y.a-x.a).map(z=>Object.assign(z,{sm:m(z.a)})),sum=L2.reduce((x,z)=>x+z.q,0),sw=Math.max(...L2.map(z=>z.sm.length)),mx=L2.length>10?8:99,
-   w=$(`<div class="wso sold"><div class="wst">Продано за период</div><div class="wsr">${soldRing(L2.map(z=>[z.q,z.c]))}<span><b>${sum.toLocaleString(LOC())}</b><small>шт</small></span></div><div class="wsl" style="--sw:${sw}ch">${L2.map((z,i)=>`<div${i>=mx?" hidden":""} style="--c:${z.c}"><span>${esc(nm(z.n))}</span><b>${z.q.toLocaleString(LOC())} шт</b><small>${z.sm}</small></div>`).join("")}</div>${mx<99?`<button type="button" class="wsm">Показать все · ${L2.length}</button>`:""}</div>`),bt=w.querySelector(".wsm");
-  if(bt)bt.onclick=()=>{w.querySelectorAll(".wsl [hidden]").forEach(e=>e.hidden=false);bt.remove()};a.append(w)}
+  const w=$(`<div class="wso sold"><div class="wst">Продано за период</div></div>`);
+  w.append(sumMap(Object.values(G).sort((x,y)=>y.a-x.a||y.q-x.q).map(z=>({n:nm(z.n),s:m(z.a),q:z.q.toLocaleString(LOC())+" шт",a:z.a,c:z.c}))));a.append(w)}
  const c=$(`<div class="wso rad"><div class="wst">Шины по радиусам</div></div>`);
  {
   const T={};
@@ -3480,12 +3479,35 @@ function revChart(a,from,to,sh){
   if(i%every===0||i===D.length-1&&every===1)bars+=`<text x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10" style="fill:var(--mut)">${esc(b.lb)}</text>`});
  const unit=mode==="d"?"по дням":mode==="w"?"по неделям":"по месяцам";
  a.append($(`<div class="card pad rch"><div class="sech" style="margin:0 0 2px;padding:0">Выручка за период</div><div class="mut" style="margin-bottom:4px">${unit}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Выручка за период">${g}${bars}</svg></div>`))}
-/* кольцо: доли со скруглёнными углами и небольшим зазором */
-function soldRing(P){const T=P.reduce((s,p)=>s+Math.max(0,p[0]),0),R=64,r=44,sw=4,g=1.500+sw/2,X=(a,q)=>(66+q*Math.sin(a)).toFixed(2)+" "+(66-q*Math.cos(a)).toFixed(2),L=P.filter(p=>p[0]>0);let at=0;
- const s=!T?`<circle cx="66" cy="66" r="54" fill="none" stroke="var(--fill)" stroke-width="20"/>`:L.length===1?`<circle cx="66" cy="66" r="54" fill="none" stroke="${L[0][1]}" stroke-width="20"/>`:L.map(p=>{const a0=at,a1=at+p[0]/T*Math.PI*2;at=a1;const O=R-sw/2,I=r+sw/2,o0=a0+g/O,o1=a1-g/O,i0=a0+g/I,i1=a1-g/I,big=+(a1-a0>Math.PI);
-  if(i1<=i0){const c=(a0+a1)/2;return`<path d="M${X(c,I)}L${X(c,O)}" stroke="${p[1]}" stroke-width="${Math.max(1.500,Math.min(sw,(a1-a0)*54-1)).toFixed(1)}" stroke-linecap="round"/>`}
-  return`<path d="M${X(o0,O)}A${O} ${O} 0 ${big} 1 ${X(o1,O)}L${X(i1,I)}A${I} ${I} 0 ${big} 0 ${X(i0,I)}Z" fill="${p[1]}" stroke="${p[1]}" stroke-width="${sw}" stroke-linejoin="round"/>`}).join("");
- return`<svg viewBox="0 0 132 132" aria-hidden="true">${s}</svg>`}
+/* цвета прямоугольников: системные цвета Apple, светлые чуть плотнее, чтобы на них читался белый текст */
+const SYS={blue:"#0077F5",orange:"#DD6500",indigo:"#5856D6",green:"#2A9A46",cyan:"#168ACB",purple:"#A84FD6",pink:"#F02A55",mint:"#00958B",brown:"#977650",yellow:"#A87E00",gray:"#7A7A80",teal:"#2391AA"};
+/* «Продано за период» прямоугольниками: больше сумма — больше площадь, всё написано внутри.
+   Мелкие чуть увеличиваются ровно настолько, чтобы поместился текст; высота подбирается наименьшая, при которой помещается всё */
+const smW={},smC=document.createElement("canvas").getContext("2d"),SMF=[[17,25,14,14],[15,20,13,12],[14,17,13,11],[13,16,12,9],[12.5,15,12,7]];
+function smTiles(A,W,H,left,wide){const G=4,T=A.reduce((s,v)=>s+v,0),L=A.map((v,i)=>({i,z:v/T*(W+G)*(H+G)})),O=[];let x=0,y=0,w=W+G,h=H+G;
+ while(L.length){const hz=left&&L.length===A.length||w>=h,sd=hz?h:w;let k=1,bs=1e9,s=0;for(let i=1;i<=L.length;i++){s+=L[i-1].z;const t=s/sd;let r=0;for(let q=0;q<i;q++){const u=L[q].z/t;const v=hz?t/u:u/t;r=Math.max(r,v/wide,wide/v)}if(r<=bs){bs=r;k=i}else break}
+  const g=L.splice(0,k),t=L.length?g.reduce((a,d)=>a+d.z,0)/sd:hz?w:h;let p=0;
+  g.forEach((d,q)=>{const u=q===k-1?sd-p:d.z/t;O[d.i]=hz?{x,y:y+p,w:t-G,h:u-G}:{x:x+p,y,w:u-G,h:t-G};p+=u});if(hz){x+=t;w-=t}else{y+=t;h-=t}}
+ return O}
+function sumMap(L){const el=$(`<div class="tmap"></div>`),T=L.reduce((s,d)=>s+Math.max(0,d.a),0);
+ L.forEach(d=>el.append($(`<div class="tmi" style="background:${T?d.c:"var(--fill)"}"><span>${esc(tr(d.n)).replace(/[/]/g,"/\u200b")}</span><p><b>${d.s}</b><small>${d.q}</small></p></div>`)));
+ if(!T)el.classList.add("nul");
+ let ow=0,oh=0;
+ const lay=(W,free)=>{const E=[...el.children],cs=getComputedStyle(document.documentElement),fs=parseFloat(cs.getPropertyValue("--fs"))||1,fam=getComputedStyle(document.body).fontFamily,K={},
+   wd=(t,z,b)=>{const k=z+b+t;if(K[k]===undefined){smC.font=b+" "+z+"px "+fam;K[k]=smC.measureText(t).width*1.045+1}return K[k]},
+   X=E.map(e=>({t:tr(e.children[0].textContent.replace(/\u200b/g,"")).split(/(?<=[/\-])|\s+/).filter(Boolean).map((p,i,a)=>[p,i&&!/[/\-]$/.test(a[i-1])?" ":""]),s:e.querySelector("b").textContent.replace(/\d/g,"0"),q:tr(e.querySelector("small").textContent).replace(/\d/g,"0")})),
+   /* самый крупный размер текста, который помещается в прямоугольник; рвать слово можно только в крайнем случае */
+   fit=(d,b,from)=>{for(let l=from;l<SMF.length;l++){const [n,s,q,pd]=SMF[l].map((v,i)=>i<3?v*fs:v),w=b.w-2*pd,h=b.h-2*pd;if(wd(d.s,s,600)>w||wd(d.q,q,400)>w)continue;let c="",r=1,ok=true;for(const [t,g] of d.t){if(wd(t,n,500)>w){ok=false;break}if(c&&wd(c+g+t,n,500)>w){r++;c=t}else c+=(c?g:"")+t}if(ok&&r*n*1.2+s*1.2+(wd(d.s,s,600)+7+wd(d.q,q,400)<=w?0:q*1.25)+3<=h)return l}return 9},
+   A=L.map(d=>T?Math.max(0,d.a)/T:1/L.length),n=L.length,
+   tryH=(H,best)=>{for(let k=0;k<40;k++){const f=(k>>2)/9/n,lf=k&1,B=smTiles(A.map(v=>Math.max(v,f)),W,H,lf,k&2?1.7:1),F=[];let lv=0,bad=0,ar=0;B.forEach((b,i)=>{lv=Math.max(lv,fit(X[i],b,lv));F.push(Math.min(lv,4));if(lv>4)bad++;if(b.w<20||b.h<20)bad+=3;ar+=Math.max(0,Math.max(b.w/b.h,b.h/b.w)-2.6)});
+      const dis=A.reduce((s,v)=>s+Math.max(0,f-v),0),c=(H-240)/11-(lf?1:0)+dis*34+F.filter(v=>v>3).length*.9+F.filter(v=>v>2).length*.2+ar*1.2+bad*60;if(!best||c<best.c)best={c,B,F,H,bad}}return best};
+  let R=null;if(n===1||!T){const B=smTiles(A,W,free||(T?150:112)*fs,0,1);R={B,F:B.map((b,i)=>Math.min(4,fit(X[i],b,T?0:1))),H:(T?150:112)*fs}}
+  else{for(let H=240;H<=1400;H+=20){if(R&&!R.bad&&(H-240)/11-1>=R.c)break;R=tryH(H,R)}if(free&&free>R.H+6){const H=R.H,Q=tryH(free,null);if(!Q.bad)R=Object.assign(Q,{H})}}
+  el.style.minHeight=Math.round(R.H)+"px";E.forEach((e,i)=>{const b=R.B[i],z=SMF[R.F[i]];e.style.left=b.x.toFixed(1)+"px";e.style.top=b.y.toFixed(1)+"px";e.style.width=b.w.toFixed(1)+"px";e.style.height=b.h.toFixed(1)+"px";e.style.padding=z[3]+"px";["span","b","small"].forEach((t,q)=>e.querySelector(t).style.fontSize=(z[q]*fs).toFixed(2)+"px")});return R.H},
+  key=()=>innerWidth+LANG,fix=()=>{const W=el.clientWidth;if(!W)return;const H=el.clientHeight,fr=innerWidth>=900?H:0;smW[key()]=W;if(Math.abs(W-ow)<.6&&Math.abs(H-oh)<1.5)return;const need=lay(W,fr);ow=W;oh=Math.max(innerWidth>=900?H:0,Math.round(need))};
+ ow=smW[key()]||(innerWidth<900?Math.max(240,innerWidth-64):Math.max(260,Math.min(innerWidth,1240)*.32));oh=lay(ow,0);
+ new ResizeObserver(fix).observe(el);if(document.fonts&&document.fonts.status!=="loaded")document.fonts.ready.then(()=>{ow=0;fix()});
+ return el}
 /* прошлый такой же период: месяц к месяцу, год к году, иначе столько же дней перед этим */
 function prevRange(f,t){const F=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),P=q=>{q=q.split("-");return new Date(+q[0],q[1]-1,+q[2])},a=P(f),b=P(t);if(isNaN(a)||isNaN(b)||b<a)return null;
  if(f.slice(5)==="01-01"&&f.slice(0,4)===t.slice(0,4)){const y=+f.slice(0,4)-1,l=new Date(y,b.getMonth()+1,0).getDate();return[y+"-01-01",F(new Date(y,b.getMonth(),Math.min(b.getDate(),l)))]}
@@ -3502,6 +3524,13 @@ function homeBest(rep){const FM=["Январь","Февраль","Март","А�
  if(H.length>4){const b=H.slice().sort((x,y)=>av(y)-av(x))[0];if(av(b)>0.004)card("Лучший день",DF[b],"в среднем "+m(Math.round(av(b))),WDO.map(w=>[WDN[w],av(w),w===b]),rep("d"))}
  if(!box.children.length)return null;if(box.children.length===1)box.classList.add("one");return box}
 sumRegs=dOnce(sumRegs);mastersOf=dOnce(mastersOf);
+function expPop(){const X=allExp().filter(x=>x.d>=hFrom&&x.d<=hTo),G={};
+ X.forEach(x=>{const k=x.c||"Без категории",o=G[k]=G[k]||{k,a:0,n:0};o.a+=x.a;o.n++});
+ const L=Object.values(G).sort((x,y)=>y.a-x.a||y.n-x.n),r2=v=>Math.round(v*100)/100,sum=r2(L.reduce((s,z)=>s+z.a,0)),
+  b=$(`<div class="xcat"><div class="zsum"><b>${m(sum)}</b><small>${rangeTxt(hFrom,hTo)}${hSh==="all"?"":" · общие для всех смен"}</small></div>${L.length?"":`<div class="foot">За этот период расходов нет.</div>`}</div>`);
+ const go=k=>{o.querySelector(".cn").click();backTo="home";tab="exp";expV="e";render();ef=hFrom;et=hTo;ecat=k?[k]:[];render();scrollTo(0,0)};
+ L.forEach(z=>{const r=$(`<div class="pr xc" role="button" tabindex="0"><span>${esc(z.k)}<small>записей: ${z.n}</small></span><b>${m(r2(z.a))}</b><i class="chev"></i></div>`);r.onclick=()=>go(z.k);r.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();go(z.k)}};b.append(r)});
+ const o=dlg("Расходы",b,()=>{setTimeout(()=>go(""),0)},"Все расходы");o.querySelector(".cn").textContent="Закрыть"}
 function rHome(a){return dOnce(rHome0)(a)}
 function rHome0(a){
 
@@ -8062,24 +8091,15 @@ html.kbd .ov.ov:not(.mv){padding:8px 14px!important}
 
 #app .wso{display:flex!important;flex-direction:column!important;min-width:0!important;margin:12px 0 0!important;padding:16px 16px 6px!important;box-sizing:border-box!important;border:0!important;border-radius:22px!important;background:var(--card)!important;box-shadow:2px 4px 12px rgba(0,0,0,.06)!important;color:var(--tx)!important}
 #app .wso>.wst{margin:0!important;font-size:calc(17px*var(--fs,1))!important;line-height:1.3!important;font-weight:600!important;letter-spacing:-.01em!important}
-#app .wso>.wsr{position:relative!important;align-self:center!important;width:148px!important;height:148px!important;margin:12px 0 10px!important}
-#app .wso>.wsr>svg{display:block!important;width:100%!important;height:100%!important}
-#app .wso>.wsr>span{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;pointer-events:none!important}
-#app .wso>.wsr b{font-size:26px!important;line-height:1.05!important;font-weight:700!important;letter-spacing:-.03em!important;font-variant-numeric:tabular-nums!important}
-#app .wso>.wsr small{margin-top:2px!important;font-size:13px!important;line-height:1.1!important;color:var(--mut)!important}
 #app .wso>.wsl{display:block!important;margin:0!important}
 #app .wso>.wsl>div{position:relative!important;display:flex!important;align-items:center!important;gap:11px!important;min-height:42px!important;margin:0!important;padding:5px 0!important;box-sizing:border-box!important;background-image:linear-gradient(var(--ln),var(--ln))!important;background-size:100% .5px!important;background-position:right top!important;background-repeat:no-repeat!important}
 #app .wso>.wsl>div:first-child{background-image:none!important}
 
-#app .wso.sold>.wsl>div{padding-left:13px!important;background-size:calc(100% - 13px) .5px!important}
-#app .wso.sold>.wsl>div::before{content:""!important;position:absolute!important;left:0!important;top:50%!important;width:3px!important;height:20px!important;margin:-10px 0 0!important;border-radius:2px!important;background:var(--c)!important}
 #app .wso>.wsl span{flex:1 1 auto!important;min-width:0!important;font-size:calc(16px*var(--fs,1))!important;line-height:1.22!important;font-weight:400!important;color:var(--tx)!important;white-space:normal!important;overflow-wrap:anywhere!important;-webkit-hyphens:auto!important;hyphens:auto!important}
 #app .wso>.wsl b:not([style*=color]){color:var(--tx)!important}
 #app .wso>.wsl b{flex:none!important;font-size:calc(16px*var(--fs,1))!important;font-weight:600!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
-#app .wso>.wsl small{flex:none!important;min-width:var(--sw,6ch)!important;font-size:calc(15px*var(--fs,1))!important;font-weight:400!important;color:var(--mut)!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#app .wso>.wsl small{flex:none!important;font-size:calc(15px*var(--fs,1))!important;font-weight:400!important;color:var(--mut)!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
 #app .dash-col>.wso{flex:1 1 auto!important;margin:0!important;padding:18px 20px 8px!important}
-#app .dash-col>.wso>.wsr{width:132px!important;height:132px!important;margin:8px 0 8px!important}
-#app .dash-col>.wso>.wsr b{font-size:23px!important}
 #app .dash-col>.wso>.wsl>div{min-height:35px!important;padding:3px 0!important}
 #app .dash-col>.wso>.wsl i{width:26px!important;height:26px!important}
 #app .dash-col>.wso>.wsl i svg{width:16px!important;height:16px!important}
@@ -8136,9 +8156,6 @@ html.kbd .ov.ov:not(.mv){padding:8px 14px!important}
 #app .hcol>.hb2>.wso{padding:16px 18px 14px!important}
 #app .hbr{height:64px!important;padding-top:10px!important}
 #app .hbr i{max-width:34px!important}
-#app .hrow>.sold>.wsr{width:132px!important;height:132px!important;margin:8px 0 8px!important}
-#app .hrow>.sold>.wsr b{font-size:23px!important}
-#app .hrow>.sold>.wsl>div{min-height:38px!important;padding:3px 0 3px 13px!important}
 #app .hrow .wsl :is(span,b){font-size:15px!important}#app .hrow .wsl small{font-size:14px!important}
 #app .hrow.r1>.stk>.stg{grid-template-columns:minmax(0,1fr)!important;gap:0!important;margin:6px 0 0!important}
 #app .hrow.r1>.stk>.stg>button{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;column-gap:12px!important;min-height:60px!important;padding:8px 0!important;border-top:1px solid var(--ln)!important;box-sizing:border-box!important}
@@ -8170,6 +8187,28 @@ html.kbd .ov.ov:not(.mv){padding:8px 14px!important}
 
 body[data-tab=home] #app :is(.hcmp,.hper) button svg,body[data-tab=home] #app .dpill>svg:first-child:not(:last-child){display:none!important}
 body[data-tab=home] .fsel svg:not(:last-of-type){display:none!important}
+
+#app .wk2 .wd.kx{position:relative!important;cursor:pointer!important}
+#app .wk2 .wd.kx>.chev{position:absolute!important;right:16px!important;bottom:21px!important;margin:0!important;opacity:.6!important}
+#app .wk2 .wd.kx:focus-visible{outline:2px solid var(--ac)!important;outline-offset:2px!important}
+.ov:not(.pg) .db .xc.zic{cursor:pointer!important}
+.ov:not(.pg) .db .xc.zic>b:not(.big):not(.dv):not([style*=color]){color:var(--tx)!important;font-weight:600!important}
+.ov .db .xc>.chev{flex:none!important;margin:0 1px 0 -4px!important;opacity:.6!important}
+@media (min-width:900px){#app .wk2 .wd.kx>.chev{bottom:20px!important}}
+
+#app .wso.sold{display:flex!important;flex-direction:column!important;padding-bottom:16px!important}
+#app .tmap{position:relative!important;flex:1 1 auto!important;margin:12px 0 0!important}
+#app .tmap>.tmi{position:absolute!important;box-sizing:border-box!important;margin:0!important;border-radius:12px!important;overflow:hidden!important;color:#fff!important}
+#app .tmap>.tmi>span{display:block!important}
+#app .tmap>.tmi :is(span,p,b,small){margin:0!important;padding:0!important;color:inherit!important;letter-spacing:0!important;text-align:left!important}
+#app .tmap>.tmi>p{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:0 6px!important;margin-top:1px!important}
+#app .tmap>.tmi>span{font-weight:500!important;line-height:1.2!important;overflow-wrap:anywhere!important;white-space:normal!important}
+#app .tmap>.tmi b{font-weight:600!important;line-height:1.2!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#app .tmap>.tmi small{font-weight:400!important;line-height:1.25!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#app .tmap.nul>.tmi{color:var(--tx)!important}
+@media (min-width:900px){#app .hrow>.wso.sold{padding-bottom:18px!important}}
+
+html,body,#app{overflow-anchor:none!important}
 
 }
 
