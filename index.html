@@ -3253,7 +3253,7 @@ function otherPop(){
   const ln={key:"x"+Date.now(),n,p,q:b.gq()},T=b.tot();if(T!=null)ln.tot=T;sell([ln])});
  easyPop(o,b)}
 function RGS(){const D=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
- return[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",today().slice(0,4)+"-01-01",today()],["Всё",S.cash.length?S.cash.map(c=>c.d).sort()[0]:today(),today()]]}
+ return[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",yearAgo(),today()],["Всё",S.cash.length?S.cash.map(c=>c.d).sort()[0]:today(),today()]]}
 const $=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const m=v=>(Math.round(v*100)/100).toLocaleString(LOC())+" ₼";
@@ -3501,6 +3501,8 @@ function prevRange(f,t){const F=d=>d.getFullYear()+"-"+String(d.getMonth()+1).pa
  if(f.slice(5)==="01-01"&&f.slice(0,4)===t.slice(0,4)){const y=+f.slice(0,4)-1,l=new Date(y,b.getMonth()+1,0).getDate();return[y+"-01-01",F(new Date(y,b.getMonth(),Math.min(b.getDate(),l)))]}
  if(a.getDate()===1&&f.slice(0,7)===t.slice(0,7)){const l0=new Date(b.getFullYear(),b.getMonth()+1,0).getDate(),p=new Date(a.getFullYear(),a.getMonth(),0),l=p.getDate();return[F(new Date(p.getFullYear(),p.getMonth(),1)),F(new Date(p.getFullYear(),p.getMonth(),b.getDate()===l0?l:Math.min(b.getDate(),l)))]}
  const n=Math.round((b-a)/864e5)+1;return[F(new Date(a.getFullYear(),a.getMonth(),a.getDate()-n)),F(new Date(a.getFullYear(),a.getMonth(),a.getDate()-1))]}
+/* начало последних 12 месяцев: 2 января 2027 -> 3 января 2026 */
+function yearAgo(){const q=today().split("-"),d=new Date(+q[0],q[1]-1,+q[2]+1);d.setFullYear(d.getFullYear()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dataFrom(){return [...S.cash.map(c=>c.d),...(S.regs||[]).map(g=>g.d)].sort()[0]||""}
 /* из «Итогов»: лучший месяц (последние шесть) и лучший день недели за выбранный период */
 function homeBest(rep){const FM=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],SM=["Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],DF=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"],box=$(`<div class="hb2"></div>`),net=can("cost"),
@@ -5098,7 +5100,7 @@ function rExp(a){
  ecat=ecat.filter(k=>cats.includes(k));
  const X=ecat.length?XP.filter(x=>ecat.includes(catOf(x))):XP,tot=X.reduce((s,x)=>s+x.a,0);
  const mn=E0.length?E0.map(x=>x.d).sort()[0]:today();
- const RG=[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",today().slice(0,4)+"-01-01",today()],["Всё",mn,today()]];
+ const RG=[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",yearAgo(),today()],["Всё",mn,today()]];
  const sg=$(`<div class="seg hsc hcmp hper"></div>`);RG.forEach(r=>{const b=$(`<button class="${ef===r[1]&&et===r[2]?"on":""}">${r[0]}</button>`);b.onclick=()=>{ef=r[1];et=r[2];render()};sg.append(b)});a.append(sg);
  a.append((()=>{const CHV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--mut)"><path d="M6 9l6 6 6-6"/></svg>',pl=$(`<div class="hmain"><div class="hleft"><div class="card form dint"><div class="dstack"><button type="button" class="dpill dsingle">${CALIC}<span class="dtx">${rangeTxt(ef,et)}</span>${CHV}</button></div></div></div></div>`);pl.querySelector("button").onclick=()=>rangePicker(ef,et,(x,y)=>{ef=x;et=y;render()});return pl})());
  const fr=$(`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><div class="mut" style="flex:1;min-width:0">${ecat.length?ecat.map(esc).join(", "):"Все категории"}</div>${ecat.length?`<button type="button" class="er" style="border:0;background:none;color:var(--ac);padding:8px">Сбросить</button>`:""}<button type="button" class="ek" aria-label="Фильтр по категориям" style="flex:none;width:44px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:${ecat.length?"var(--ac)":"var(--mut)"};font-size:22px;line-height:1">⋮</button></div>`);
@@ -5250,7 +5252,7 @@ let rdS="all";
 function rDay(a){
  const D=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
  const first=S.cash.length?S.cash.map(c=>c.d).sort()[0]:today();
- const RG=[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",today().slice(0,4)+"-01-01",today()],["Всё",first,today()]];
+ const RG=[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",yearAgo(),today()],["Всё",first,today()]];
  a.append(shSeg(rdS,k=>{rdS=k;render()},true));
  const sg=$(`<div class="seg hsc hper"></div>`);RG.forEach(r=>{const b=$(`<button class="${rdF===r[1]&&rdT===r[2]?"on":""}">${r[0]}</button>`);b.onclick=()=>{rdF=r[1];rdT=r[2];render()};sg.append(b)});a.append(sg);
  const cy=today().slice(0,4),YS=[...new Set([...S.cash.map(c=>c.d),...(S.regs||[]).map(g=>g.d)].map(d=>String(d).slice(0,4)))].filter(y=>y!==cy).sort().reverse().slice(0,4);
@@ -5326,7 +5328,7 @@ function rSum(a){
  const L=S.cash.filter(c=>c.d>=from&&c.d<=to&&(sSh==="all"||shOf(c)===sSh)),tot=L.reduce((x,c)=>x+c.a,0),mp=S.pct,mine=tot*(100-mp)/100,ms=tot*mp/100;
  const p=$(`<div class="card form"><label class="fr"><span>Доля мастера, %</span><input type="number" inputmode="decimal" value="${mp}"></label></div>`);
  const D=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
- const RG=[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",today().slice(0,4)+"-01-01",today()],["Всё",S.cash.length?S.cash.map(c=>c.d).sort()[0]:today(),today()]];
+ const RG=[["Сегодня",today(),today()],["Вчера",D(1),D(1)],["Неделя",D(6),today()],["Месяц",today().slice(0,8)+"01",today()],["Год",yearAgo(),today()],["Всё",S.cash.length?S.cash.map(c=>c.d).sort()[0]:today(),today()]];
  {const s0=shSeg(sSh,k=>{sSh=k;render()},true);s0.classList.add("hcmp");a.append(s0)}
  const sg=$(`<div class="seg hsc hcmp hper"></div>`);RG.forEach(r=>{const b=$(`<button class="${from===r[1]&&to===r[2]?"on":""}">${r[0]}</button>`);b.onclick=()=>{from=r[1];to=r[2];render()};sg.append(b)});a.append(sg);
  {const CHV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--mut)"><path d="M6 9l6 6 6-6"/></svg>',pl=$(`<div class="hmain"><div class="hleft"><div class="card form dint"><div class="dstack"><button type="button" class="dpill dsingle">${CALIC}<span class="dtx">${rangeTxt(from,to)}</span>${CHV}</button></div></div></div></div>`);
